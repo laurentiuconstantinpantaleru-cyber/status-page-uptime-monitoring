@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { quickWindow } from '../../src/shared/maintenance.js';
-import { days, monitorStatus, monitorUptime, nextChange, pastIncidents, worstOf, type MonitorData } from '../../src/web/status/model.js';
+import { days, monitorStatus, monitorUptime, nextChange, nextRender, pastIncidents, responseSeries, worstOf, type MonitorData } from '../../src/web/status/model.js';
 
 const NOW = new Date('2026-11-26T14:55:00.000Z');
 const HOUR = 60 * 60 * 1000;
@@ -257,3 +257,47 @@ describe('pastIncidents (Q-013)', () => {
     expect(pastIncidents({ groups: [{ name: 'A', monitors: [monitor()] }] }, NOW)).toEqual([]);
   });
 });
+
+describe('nextRender (D-047)', () => {
+  it('is the start of the next hour, so the response times stay at most an hour old', () => {
+    expect(nextRender({ groups: [{ name: 'A', monitors: [monitor()] }] }, NOW).toISOString()).toBe('2026-11-26T15:00:00.000Z');
+  });
+
+  it('is a maintenance boundary when that comes first', () => {
+    const m = monitor({ maintenance: [{ startsAt: new Date('2026-11-26T14:58:00.000Z'), endsAt: new Date('2026-11-26T16:00:00.000Z') }] });
+
+    expect(nextRender({ groups: [{ name: 'A', monitors: [m] }] }, NOW).toISOString()).toBe('2026-11-26T14:58:00.000Z');
+  });
+});
+
+describe('responseSeries (D-047)', () => {
+  const slot = (iso: string, checks: number, answered: number, sumMs: number, maxMs: number | null) => ({ start: new Date(iso), checks, answered, sumMs, maxMs });
+
+  it('fills the last 24 UTC hours and the last 30 UTC days, oldest first, with the mean and slowest of each', () => {
+    const series = responseSeries(monitor({ responseTimes: {
+      hourly: [slot('2026-11-25T15:00:00.000Z', 12, 10, 1500, 300), slot('2026-11-26T14:00:00.000Z', 11, 11, 1100, 150)],
+      daily: [slot('2026-10-28T00:00:00.000Z', 288, 288, 28800, 900), slot('2026-11-26T00:00:00.000Z', 178, 178, 21360, 210)],
+    } }), NOW)!;
+
+    expect(series.hours).toHaveLength(24);
+    expect(series.hours[0]).toEqual({ start: new Date('2026-11-25T15:00:00.000Z'), meanMs: 150, maxMs: 300, checks: 12 });
+    expect(series.hours[23]).toEqual({ start: new Date('2026-11-26T14:00:00.000Z'), meanMs: 100, maxMs: 150, checks: 11 });
+    expect(series.hours[12]).toEqual({ start: new Date('2026-11-26T03:00:00.000Z'), meanMs: null, maxMs: null, checks: 0 });
+    expect(series.days).toHaveLength(30);
+    expect(series.days[0]).toEqual({ start: new Date('2026-10-28T00:00:00.000Z'), meanMs: 100, maxMs: 900, checks: 288 });
+    expect(series.days[29]).toEqual({ start: new Date('2026-11-26T00:00:00.000Z'), meanMs: 120, maxMs: 210, checks: 178 });
+  });
+
+  it('keeps an hour with checks but no answer apart from one without checks', () => {
+    const series = responseSeries(monitor({ responseTimes: { hourly: [slot('2026-11-26T13:00:00.000Z', 12, 0, 0, null), slot('2026-11-26T14:00:00.000Z', 1, 1, 90, 90)], daily: [] } }), NOW)!;
+
+    expect(series.hours[22]).toEqual({ start: new Date('2026-11-26T13:00:00.000Z'), meanMs: null, maxMs: null, checks: 12 });
+    expect(series.hours[21].checks).toBe(0);
+  });
+
+  it('is null for a monitor without any answered check in either period', () => {
+    expect(responseSeries(monitor(), NOW)).toBeNull();
+    expect(responseSeries(monitor({ responseTimes: { hourly: [slot('2026-11-26T13:00:00.000Z', 12, 0, 0, null)], daily: [] } }), NOW)).toBeNull();
+  });
+});
+

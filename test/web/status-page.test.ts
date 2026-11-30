@@ -87,8 +87,8 @@ describe('GET /status', () => {
 
   it.each([
     ['operational', {}, 'Operational', 'All components operational'],
-    ['degraded', SLOW, 'Degraded', 'Some components are slow'],
-    ['down', OPEN_INCIDENT, 'Down', 'All components are down'],
+    ['degraded', SLOW, 'Degraded', '1 component slow'],
+    ['down', OPEN_INCIDENT, 'Down', '1 component down'],
     ['maintenance', IN_MAINTENANCE, 'Maintenance', 'Maintenance in progress'],
   ] as const)('shows the %s state on the badge and in the banner', async (_name, overrides, badge, headline) => {
     const response = await get({ groups: [{ name: 'Campus', monitors: [monitor('Bookings API', overrides)] }] });
@@ -107,8 +107,8 @@ describe('GET /status', () => {
       ] }],
     });
 
-    expect(h1(response.body)).toBe('Some components are down');
-    expect(response.body).toContain('Bookings API is down; 1 slow, 1 in maintenance. Everything else is working.');
+    expect(h1(response.body)).toBe('1 component down');
+    expect(response.body).toContain('Bookings API is down. Everything else is working.');
   });
 
   it('shows the 90- and 30-day uptime of each component, and "—" without checks', async () => {
@@ -139,9 +139,10 @@ describe('GET /status', () => {
       ])] }] });
       const body = response.body;
 
-      expect(body).toContain('Active incident · Identified');
+      expect(body).toContain('<h2 id="notices-title">Announcements</h2>');
+      expect(body).toContain('<span class="stage">Identified</span>');
       expect(body).toContain('<h2 id="active-title-0">Bookings API timed out</h2>');
-      expect(body).toContain('Affects Bookings API · Started <time datetime="2026-11-26T14:02:00.000Z">14:02 UTC</time> · Down for <span class="num">53 min</span>');
+      expect(body).toContain('Affects Bookings API · since <time datetime="2026-11-26T14:02:00.000Z">14:02 UTC</time> · down for <span class="num">53 min</span>');
       expect(body).toContain('Updates (2)');
       expect(body.indexOf('failed storage volume')).toBeLessThan(body.indexOf('Requests to the Bookings API time out'));
       expect(body).toContain('<time datetime="2026-11-26T14:31:00.000Z">14:31 UTC</time>');
@@ -150,7 +151,8 @@ describe('GET /status', () => {
     it('shows an active incident without updates as such, with no written text', async () => {
       const body = (await get({ groups: [{ name: 'Campus', monitors: [active([])] }] })).body;
 
-      expect(body).toContain('<p class="eyebrow">Active incident</p>');
+      expect(body).toContain('<h2 id="notices-title">Announcements</h2>');
+      expect(body).not.toContain('class="stage"');
       expect(body).toContain('No updates yet.');
       expect(body).not.toContain('class="timeline"');
     });
@@ -165,11 +167,11 @@ describe('GET /status', () => {
       ] })] }] });
       const body = response.body;
 
-      expect(body).toContain('<h2 id="past-title">Past incidents</h2>');
+      expect(body).toContain('<h2 id="past-title">Earlier announcements</h2>');
       expect(body).toContain('Last 90 days, newest first');
       const past = body.slice(body.indexOf('id="past-title"'));
       expect(past.indexOf('Tue 24 Nov 2026')).toBeLessThan(past.indexOf('Wed 18 Nov 2026'));
-      expect(body).toContain('Resolved · Lasted <span class="num">38 min</span> · Affects Corner bakery website');
+      expect(body).toContain('Resolved · lasted <span class="num">38 min</span> · affects Corner bakery website');
       expect(body).toContain('<p>The site is back.</p>');
       expect(body).toContain('Show all 2 updates');
       expect(count(body, 'class="past"')).toBe(2);
@@ -356,6 +358,87 @@ describe('GET /status/:slug (D-046)', () => {
     version += 1;
     clock.advance(30_000);
     expect((await get('/status/student-projects')).body).toContain('Renamed API');
+  });
+});
+
+describe('signal board (DS-p26-public-status, D-047)', () => {
+  const at = (iso: string) => new Date(`${iso}Z`);
+  const slot = (start: string, checks: number, answered: number, sumMs: number, maxMs: number | null) => ({ start: at(start), checks, answered, sumMs, maxMs });
+  const WITH_TIMES: Partial<MonitorData> = {
+    responseTimes: {
+      hourly: [slot('2026-11-26T13:00:00', 12, 12, 1440, 180), slot('2026-11-26T14:00:00', 11, 0, 0, null)],
+      daily: [slot('2026-11-25T00:00:00', 288, 288, 34560, 400)],
+    },
+  };
+
+  it('counts the components by status on the board, and names the worst in the headline', async () => {
+    const body = (await get({ groups: [{ name: 'Campus', monitors: [
+      monitor('A', OPEN_INCIDENT), monitor('B', OPEN_INCIDENT), monitor('C', SLOW), monitor('D'),
+    ] }] })).body;
+    const tally = [...body.matchAll(/<b class="num">(\d+)<\/b> (Down|Slow|Maintenance|Operational)</g)].map((m) => `${m[2]}:${m[1]}`);
+
+    expect(h1(body)).toBe('2 components down');
+    expect(tally).toEqual(['Down:2', 'Slow:1', 'Maintenance:0', 'Operational:1']);
+  });
+
+  it('announces active maintenance with its window, and a slow component with its last check, never a "since"', async () => {
+    const body = (await get({ groups: [{ name: 'Campus', monitors: [
+      monitor('Bistro table bookings', { maintenance: [{ startsAt: at('2026-11-26T14:00:00'), endsAt: at('2026-11-26T15:30:00') }] }),
+      monitor('Campus events app', { latencyThresholdMs: 300, lastCheck: { checkedAt: at('2026-11-26T14:50:00'), latencyMs: 1240 } }),
+    ] }] })).body;
+
+    expect(body).toContain('Planned maintenance on Bistro table bookings');
+    expect(body).toContain('Affects Bistro table bookings · from <time datetime="2026-11-26T14:00:00.000Z">14:00 UTC</time> to <time datetime="2026-11-26T15:30:00.000Z">15:30 UTC</time>');
+    expect(body).toContain('Planned work. Checks keep running; it does not count as downtime.');
+    expect(body).toContain('Campus events app is slow');
+    expect(body).toContain('Affects Campus events app · last check <time datetime="2026-11-26T14:50:00.000Z">14:50 UTC</time>, <span class="num">1240 ms</span>');
+    const slow = body.slice(body.indexOf('Campus events app is slow'));
+    expect(slow.slice(0, slow.indexOf('</li>'))).not.toContain('since');
+  });
+
+  it('draws each day of the band with its status, and the legend has no degraded day (D-023)', async () => {
+    const body = (await get({ groups: [{ name: 'Campus', monitors: [monitor('Bookings API', OPEN_INCIDENT)] }] })).body;
+    const legend = body.slice(body.indexOf('<ul class="legend"'), body.indexOf('</ul>', body.indexOf('<ul class="legend"')));
+
+    expect(count(body, '<li class="d-outage')).toBeGreaterThan(0);
+    expect(legend).toContain('Operational');
+    expect(legend).toContain('No data');
+    expect(legend).not.toContain('Degraded');
+  });
+
+  it('sends the response times of the monitors with data as JSON, and a table of the first one for no script', async () => {
+    const body = (await get({ groups: [{ name: 'Campus', monitors: [
+      monitor('Library seat map', NO_CHECKS),
+      monitor('Bookings </script><script>alert(1)</script>', WITH_TIMES),
+    ] }] })).body;
+    const raw = /<script type="application\/json" id="chart-data">([^<]*)<\/script>/.exec(body)?.[1];
+    const json = JSON.parse(raw!);
+
+    expect(body).not.toContain('</script><script>alert(1)');
+    expect(json.monitors.map((m: { name: string }) => m.name)).toEqual(['Bookings </script><script>alert(1)</script>']);
+    expect(json.monitors[0].hours).toHaveLength(24);
+    expect(json.monitors[0].days).toHaveLength(30);
+    expect(json.monitors[0].hours.slice(-2)).toEqual([[120, 180, 12], [null, null, 11]]);
+    expect(body).toContain('<th scope="col">Hour (UTC)</th>');
+    expect(body).toContain('<td>13:00</td><td>120 ms</td>');
+    expect(body).toContain('<td>14:00</td><td>no answers</td>');
+  });
+
+  it('has no chart when no monitor has response times', async () => {
+    const body = (await get({ groups: [{ name: 'Campus', monitors: [monitor('Bookings API')] }] })).body;
+
+    expect(body).not.toContain('id="chart-data"');
+    expect(body).not.toContain('Response times');
+  });
+
+  it('opens in the dark theme unless the visitor chose one; other pages follow the system', async () => {
+    const body = (await get({ groups: [] })).body;
+    const docs = (await app!.inject({ method: 'GET', url: '/docs' })).body;
+
+    expect(body).toContain('<html lang="en" class="board-page">');
+    expect(body).toContain("var fallback = 'dark';");
+    expect(docs).not.toContain('board-page');
+    expect(docs).toContain('var fallback = null;');
   });
 });
 

@@ -447,6 +447,55 @@ describe.skipIf(!url)('MySQL schema', () => {
       expect(names.indexOf('Hug The Mug')).toBeLessThan(names.indexOf('Status Org'));
     });
 
+    it('loads the response times of the last 24 hours from raw checks and of 30 days from the daily roll-ups, then raw checks (D-047)', async () => {
+      const org = await insertId(conn, 'INSERT INTO organizations (slug, name, created_at, updated_at) VALUES (?, ?, ?, ?)', ['times-org', 'Times Org', T0, T0]);
+      const site = await insertId(
+        conn,
+        `INSERT INTO monitors (organization_id, name, url, timeout_ms, check_tls, created_at, updated_at)
+         VALUES (?, 'Timed site', 'https://timed.example/', 10000, 0, ?, ?)`,
+        [org, T0, T0],
+      );
+      const hour = new Date(Math.floor(NOW.getTime() / (60 * MIN)) * 60 * MIN);
+      const today = new Date(Math.floor(NOW.getTime() / (24 * 60 * MIN)) * 24 * 60 * MIN);
+      const check = (at: Date, kind: string, latency: number | null) =>
+        conn.query('INSERT INTO checks (monitor_id, worker_id, checked_at, kind, outcome, latency_ms) VALUES (?, ?, ?, ?, ?, ?)',
+          [site, workerId, at, kind, latency === null ? 'down' : 'up', latency]);
+      await check(new Date(hour.getTime() - 50 * MIN), 'scheduled', 100); // the hour before this one
+      await check(new Date(hour.getTime() - 40 * MIN), 'scheduled', 300);
+      await check(new Date(hour.getTime() - 30 * MIN), 'confirmation', 9000); // not counted
+      await check(new Date(hour.getTime() - 20 * MIN), 'scheduled', null); // no answer
+      await check(new Date(hour.getTime() - 25 * 60 * MIN), 'scheduled', 700); // older than 24 hours
+      // Three days ago is rolled; its raw checks are already gone.
+      const rolledDay = new Date(today.getTime() - 3 * 24 * 60 * MIN);
+      await conn.query(
+        `INSERT INTO check_rollups_daily (monitor_id, day, checks, failed, latency_count, latency_sum_ms, latency_max_ms, first_checked_at)
+         VALUES (?, ?, 288, 0, 288, 57600, 950, ?)`, [site, rolledDay, rolledDay]);
+      await conn.query('UPDATE rollup_state SET hourly_until = ?, daily_until = ? WHERE id = 1', [new Date(rolledDay.getTime() + 24 * 60 * MIN), new Date(rolledDay.getTime() + 24 * 60 * MIN)]);
+      try {
+        const data = await loadStatusData(conn, NOW, 'times-org');
+        const times = data!.groups[0].monitors[0].responseTimes!;
+        const plain = (s: { start: Date; checks: number; answered: number; sumMs: number; maxMs: number | null }) =>
+          [s.start.toISOString(), s.checks, s.answered, s.sumMs, s.maxMs];
+
+        expect(times.hourly.map(plain)).toEqual([[new Date(hour.getTime() - 60 * MIN).toISOString(), 3, 2, 400, 300]]);
+        expect(times.daily.map(plain)).toEqual([
+          [rolledDay.toISOString(), 288, 288, 57600, 950],
+          ...[...new Set([new Date(hour.getTime() - 25 * 60 * MIN), new Date(hour.getTime() - 50 * MIN)]
+            .map((d) => Math.floor(d.getTime() / (24 * 60 * MIN)) * 24 * 60 * MIN))]
+            .sort((x, y) => x - y)
+            .map((day) => {
+              const inDay = [[hour.getTime() - 25 * 60 * MIN, 700], [hour.getTime() - 50 * MIN, 100], [hour.getTime() - 40 * MIN, 300], [hour.getTime() - 20 * MIN, null]]
+                .filter(([t]) => Math.floor((t as number) / (24 * 60 * MIN)) * 24 * 60 * MIN === day);
+              const answered = inDay.filter(([, l]) => l !== null).map(([, l]) => l as number);
+              return [new Date(day).toISOString(), inDay.length, answered.length, answered.reduce((a, b) => a + b, 0), Math.max(...answered)];
+            }),
+        ]);
+      } finally {
+        await conn.query('UPDATE rollup_state SET hourly_until = NULL, daily_until = NULL WHERE id = 1');
+        await conn.query('DELETE FROM check_rollups_daily WHERE monitor_id = ?', [site]);
+      }
+    });
+
     it('loads one public organization by its slug; an unknown or internal one is null and left out of /status (D-046)', async () => {
       const [[{ isPublic }]] = await conn.query<RowDataPacket[]>("SELECT is_public AS isPublic FROM organizations WHERE slug = 'status-org'");
       expect(isPublic).toBe(1);
