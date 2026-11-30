@@ -1,11 +1,12 @@
 import {
-  days, duration, hhmm, monitorStatus, monitorUptime, nextChange, pastIncidents, startOfUtcDay, worstOf,
-  type IncidentUpdate, type Period, type Status, type StatusData,
+  days, duration, hhmm, monitorStatus, monitorUptime, nextRender, pastIncidents, responseSeries, startOfUtcDay, worstOf,
+  type IncidentUpdate, type MonitorData, type Period, type SeriesPoint, type Status, type StatusData,
 } from './model.js';
 import type { RenderedPage } from './cache.js';
-import { STATUSES, css, render, type HeaderView } from '../page.js';
+import { STATUSES, css, publicFile, render, type HeaderView } from '../page.js';
 
 const CSS = css('status.css');
+const CHART_JS = publicFile('status-chart.js');
 export const LABEL: Record<Status, string> = { ok: 'Operational', degraded: 'Degraded', outage: 'Down', maint: 'Maintenance', nodata: 'No data yet' };
 const DAY_LABEL: Record<Status, string> = { ...LABEL, nodata: 'No data' };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -51,7 +52,7 @@ function listNames(names: string[]): string {
   return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
-/** The banner: the worst status by name, the rest as counts, in one line. */
+/** The main board (DS-p26-public-status): the worst status as a count, by name below it; the rest in the tally. */
 function banner(monitors: { name: string; status: Status }[]): { worst: Status; headline: string; summary: string } {
   const worst = worstOf(monitors.map((m) => m.status));
   const named = (s: Status) => monitors.filter((m) => m.status === s).map((m) => m.name);
@@ -64,23 +65,76 @@ function banner(monitors: { name: string; status: Status }[]): { worst: Status; 
   if (worst === 'ok') {
     return { worst, headline: 'All components operational', summary: 'Every component passed its last check.' };
   }
-  const withData = monitors.filter((m) => m.status !== 'nodata').length;
+  const names = named(worst);
+  const components = (n: number) => `${n} ${n === 1 ? 'component' : 'components'}`;
   const headline = {
-    outage: named('outage').length === withData ? 'All components are down' : 'Some components are down',
-    degraded: 'Some components are slow',
+    outage: `${components(names.length)} down`,
+    degraded: `${components(names.length)} slow`,
     maint: 'Maintenance in progress',
   }[worst];
-  const names = named(worst);
   const verb = { outage: 'down', degraded: 'slow', maint: 'in maintenance' }[worst];
-  const rest: string[] = [];
-  if (worst !== 'degraded' && named('degraded').length) rest.push(`${named('degraded').length} slow`);
-  if (worst !== 'maint' && named('maint').length) rest.push(`${named('maint').length} in maintenance`);
-  const summary = `${listNames(names)} ${names.length > 1 ? 'are' : 'is'} ${verb}${rest.length ? `; ${rest.join(', ')}` : ''}. Everything else is working.`;
+  const summary = `${listNames(names)} ${names.length > 1 ? 'are' : 'is'} ${verb}. Everything else is working.`;
   return { worst, headline, summary };
 }
 
+const TALLY: [Status, string][] = [['outage', 'Down'], ['degraded', 'Slow'], ['maint', 'Maintenance'], ['ok', 'Operational']];
+
+/** Active incidents, then slow components, then maintenance in progress, each with its time (D-047). */
+function announcements(data: StatusData, now: Date) {
+  const monitors = data.groups.flatMap((g) => g.monitors);
+  const incidents = monitors.flatMap((m) => m.incidents.filter((i) => i.resolvedAt === null).map((i) => {
+    const updates = i.updates ?? [];
+    return {
+      kind: 'incident', status: 'outage' as Status, at: utcTime(i.startedAt, now), clock: hhmm(i.startedAt),
+      title: incidentTitle(m.name, i), affects: m.name,
+      stage: updates.length ? stageLabel(updates[0].stage) : null,
+      downFor: duration(now.getTime() - i.startedAt.getTime()),
+      updates: timeline(updates, now),
+    };
+  }));
+  const slow = monitors.filter((m) => monitorStatus(m, now) === 'degraded').map((m) => ({
+    kind: 'slow', status: 'degraded' as Status, at: utcTime(m.lastCheck!.checkedAt, now), clock: hhmm(m.lastCheck!.checkedAt),
+    title: `${m.name} is slow`, affects: m.name, latencyMs: m.lastCheck!.latencyMs,
+  }));
+  const maintenance = monitors.filter((m) => monitorStatus(m, now) === 'maint').map((m) => {
+    const w = m.maintenance.find((x) => x.startsAt <= now && now < x.endsAt)!;
+    return {
+      kind: 'maint', status: 'maint' as Status, at: utcTime(w.startsAt, now), clock: hhmm(w.startsAt), until: utcTime(w.endsAt, now),
+      title: `Planned maintenance on ${m.name}`, affects: m.name,
+    };
+  });
+  return [...incidents, ...slow, ...maintenance];
+}
+
+/** JSON for a script element: no "<", ">" or "&" can end it or start markup. */
+const scriptJson = (value: unknown) => JSON.stringify(value)
+  .replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026')
+  .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+
+const point = (p: SeriesPoint) => [p.meanMs, p.maxMs, p.checks];
+const cell = (p: SeriesPoint) => (p.meanMs !== null ? `${p.meanMs} ms` : p.checks > 0 ? 'no answers' : 'no checks');
+
+/** The response time chart (D-047): every monitor with data; the first one's 24 hours also as a table. */
+function chart(monitors: MonitorData[], now: Date) {
+  const series = monitors.map((m) => ({ name: m.name, series: responseSeries(m, now) })).filter((m) => m.series !== null);
+  if (series.length === 0) return null;
+  const first = series[0].series!;
+  const answered = first.hours.filter((p) => p.meanMs !== null);
+  return {
+    json: scriptJson({
+      hourStart: first.hours[0].start.toISOString(),
+      dayStart: first.days[0].start.toISOString(),
+      monitors: series.map((m) => ({ name: m.name, hours: m.series!.hours.map(point), days: m.series!.days.map(point) })),
+    }),
+    names: series.map((m) => m.name),
+    mean: answered.length ? `${Math.round(answered.reduce((a, p) => a + p.meanMs!, 0) / answered.length)} ms` : '—',
+    slowest: answered.length ? `${Math.max(...answered.map((p) => p.maxMs ?? 0))} ms` : '—',
+    rows: first.hours.map((p) => ({ label: hhmm(p.start), value: cell(p) })),
+  };
+}
+
 function page(view: Record<string, unknown>): string {
-  return render('status.html', { css: CSS, header: HEADER, org: null, ...view });
+  return render('status.html', { css: CSS, header: HEADER, org: null, tally: [], chart: null, chartJs: '', defaultTheme: 'dark', ...view });
 }
 
 export function renderStatusPage(data: StatusData, now: Date): RenderedPage {
@@ -107,24 +161,14 @@ export function renderStatusPage(data: StatusData, now: Date): RenderedPage {
       };
     }),
   }));
-  const active = data.groups.flatMap((g) => g.monitors.flatMap((m) =>
-    m.incidents.filter((i) => i.resolvedAt === null).map((i) => {
-      const updates = i.updates ?? [];
-      return {
-        title: incidentTitle(m.name, i),
-        affects: m.name,
-        stage: updates.length ? stageLabel(updates[0].stage) : null,
-        started: utcTime(i.startedAt, now),
-        downFor: duration(now.getTime() - i.startedAt.getTime()),
-        updates: timeline(updates, now),
-      };
-    })));
+  const flat = groups.flatMap((g) => g.monitors);
   const past = pastIncidents(data, now).map((day) => ({
     iso: day.date.toISOString().slice(0, 10),
     label: longDay(day.date),
     items: day.items.map(({ monitor, incident }) => {
       const updates = incident.updates ?? [];
       return {
+        clock: hhmm(incident.startedAt),
         title: incidentTitle(monitor, incident),
         affects: monitor,
         lasted: duration(incident.resolvedAt!.getTime() - incident.startedAt.getTime()),
@@ -136,15 +180,19 @@ export function renderStatusPage(data: StatusData, now: Date): RenderedPage {
   const html = page({
     error: false,
     groups,
-    active,
+    active: announcements(data, now),
     past,
-    legend: STATUSES.map((s) => ({ status: s, label: DAY_LABEL[s] })),
+    tally: TALLY.map(([status, label]) => ({ status, label, n: flat.filter((m) => m.status === status).length })),
+    chart: chart(data.groups.flatMap((g) => g.monitors), now),
+    chartJs: CHART_JS,
+    // A day is never degraded (D-023), so the band's legend leaves it out.
+    legend: STATUSES.filter((s) => s !== 'degraded').map((s) => ({ status: s, label: DAY_LABEL[s] })),
     updatedIso: now.toISOString(),
     updatedHhmm: hhmm(now),
     org: data.organization ?? null,
-    ...banner(groups.flatMap((g) => g.monitors)),
+    ...banner(flat),
   });
-  return { html, validUntil: nextChange(data, now) };
+  return { html, validUntil: nextRender(data, now) };
 }
 
 export function renderErrorPage(): string {

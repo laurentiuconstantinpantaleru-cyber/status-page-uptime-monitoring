@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="board-page">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,40 +14,69 @@
 <%~ include('partials/site-header.html', it) %>
 
 <main class="page col">
-  <div class="lead">
+<%/* DS-p26-public-status, the signal board: the main board first (DESIGN.md → Signal board). */%>
+  <section class="board s-<%= it.worst %>" aria-labelledby="overall-title"<% if (it.error) { %> role="alert"<% } %>>
+<% if (!it.error) { %>
+    <div class="board-top">
 <% if (it.org) { %>
-    <p class="org"><%= it.org %></p>
+      <p class="org"><%= it.org %></p>
+<% } else { %>
+      <span class="board-scope">Every organization</span>
 <% } %>
-    <section class="overall card s-<%= it.worst %>" aria-labelledby="overall-title"<% if (it.error) { %> role="alert"<% } %>>
-      <%~ it.icons[it.worst] %>
+      <span class="clock num" aria-hidden="true"><%= it.updatedHhmm %> UTC</span>
+    </div>
+<% } %>
+    <div class="board-main">
+      <span class="lamp-lg s-<%= it.worst %>"><%~ it.icons[it.worst] %></span>
       <div class="o-body"><h1 id="overall-title"><%= it.headline %></h1><p class="o-sum"><%= it.summary %></p>
 <% if (!it.error) { %>
         <p class="o-updated">Updated <time datetime="<%= it.updatedIso %>"><%= it.updatedHhmm %> UTC</time></p>
+<% } else { %>
+        <p class="o-action"><a class="pill" href="/status">Try again</a></p>
 <% } %>
       </div>
-<% if (it.error) { %>
-      <a class="btn o-action" href="/status">Try again</a>
+    </div>
+<% if (!it.error && it.groups.length > 0) { %>
+    <ul class="tally" aria-label="Components by status">
+<% it.tally.forEach(function (t) { %>
+      <li><%~ it.smallIcons[t.status] %><b class="num"><%= t.n %></b> <%= t.label %></li>
+<% }) %>
+    </ul>
 <% } %>
-    </section>
-  </div>
+  </section>
 
 <% if (it.active.length > 0) { %>
-  <div class="notices">
+  <section class="section" aria-labelledby="notices-title">
+    <div class="section-head"><h2 id="notices-title">Announcements</h2><span class="meta">Happening now</span></div>
+    <ol class="notices panel">
 <% it.active.forEach(function (a, ai) { %>
-    <section class="notice card" style="--accent: var(--color-status-outage)" aria-labelledby="active-title-<%= ai %>">
-      <div class="n-head"><%~ it.icons.outage %><div>
-        <p class="eyebrow">Active incident<% if (a.stage) { %> · <%= a.stage %><% } %></p>
-        <h2 id="active-title-<%= ai %>"><%= a.title %></h2>
-        <p class="meta">Affects <%= a.affects %> · Started <time datetime="<%= a.started.iso %>"><%= a.started.text %></time> · Down for <span class="num"><%= a.downFor %></span></p>
-      </div></div>
-<% if (a.updates.length > 0) { %>
-      <details class="updates" open><summary>Updates (<%= a.updates.length %>)</summary><%~ include('partials/timeline.html', { updates: a.updates }) %></details>
-<% } else { %>
-      <p class="n-body">No updates yet.</p>
+      <li class="notice">
+        <p class="n-time"><time class="num" datetime="<%= a.at.iso %>"><%= a.clock %></time><small>UTC</small></p>
+        <span class="lamp s-<%= a.status %>"><%~ it.smallIcons[a.status] %></span>
+        <div class="n-body">
+<% if (a.stage) { %>
+          <span class="n-stage"><%= a.stage %></span>
 <% } %>
-    </section>
+          <h2 id="active-title-<%= ai %>"><%= a.title %></h2>
+<% if (a.kind === 'incident') { %>
+          <p class="meta">Affects <%= a.affects %> · since <time datetime="<%= a.at.iso %>"><%= a.at.text %></time> · down for <span class="num"><%= a.downFor %></span></p>
+<% if (a.updates.length > 0) { %>
+          <details class="updates" open><summary>Updates (<%= a.updates.length %>)</summary><%~ include('partials/timeline.html', { updates: a.updates }) %></details>
+<% } else { %>
+          <p class="n-text">No updates yet.</p>
+<% } %>
+<% } else if (a.kind === 'slow') { %>
+          <p class="meta">Affects <%= a.affects %> · last check <time datetime="<%= a.at.iso %>"><%= a.at.text %></time>, <span class="num"><%= a.latencyMs %> ms</span></p>
+          <p class="n-text">Responses are slower than this component's limit. Checks continue; it is not counted as downtime.</p>
+<% } else { %>
+          <p class="meta">Affects <%= a.affects %> · from <time datetime="<%= a.at.iso %>"><%= a.at.text %></time> to <time datetime="<%= a.until.iso %>"><%= a.until.text %></time></p>
+          <p class="n-text">Planned work. Checks keep running; it does not count as downtime.</p>
+<% } %>
+        </div>
+      </li>
 <% }) %>
-  </div>
+    </ol>
+  </section>
 <% } %>
 
 <% if (!it.error) { %>
@@ -58,18 +87,19 @@
 <% } %>
     </div>
 <% if (it.groups.length === 0) { %>
-    <div class="empty card"><p>Components will appear here after their first check, with their status and 90-day uptime.</p>
+    <div class="empty panel"><p>Components will appear here after their first check, with their status and 90-day uptime.</p>
       <a href="/admin">Manage monitors</a></div>
 <% } else { %>
-    <div class="groups">
+    <div class="panel groups">
+      <div class="cols" aria-hidden="true"><span></span><span>Component</span><span>Status</span><span>90 days</span><span>30 days</span></div>
 <% it.groups.forEach(function (group, gi) { %>
-      <section class="card" aria-labelledby="group-<%= gi %>">
+      <section class="group" aria-labelledby="group-<%= gi %>">
         <div class="group-head"><h3 id="group-<%= gi %>"><%= group.name %></h3><span class="meta"><%= group.count %></span></div>
         <ul>
 <% group.monitors.forEach(function (m) { %>
           <li class="component">
-            <div class="c-top"><p class="c-name"><%= m.name %></p><span class="badge"><%~ it.icons[m.status] %><span><%= m.label %></span></span></div>
-            <p class="c-uptime"><span class="u"><span class="num"><%= m.uptime90 %></span><span class="label">uptime, 90 days</span></span><span class="u"><span class="num"><%= m.uptime30 %></span><span class="label">uptime, 30 days</span></span></p>
+            <div class="c-top"><span class="lamp s-<%= m.status %>"><%~ it.smallIcons[m.status] %></span><p class="c-name"><%= m.name %></p><span class="badge"><span><%= m.label %></span></span>
+              <p class="c-uptime"><span class="u"><span class="num"><%= m.uptime90 %></span><span class="label">uptime, 90 days</span></span><span class="u"><span class="num"><%= m.uptime30 %></span><span class="label">uptime, 30 days</span></span></p></div>
             <ol class="bars" aria-label="<%= m.name %>, daily status, oldest first">
 <% m.days.forEach(function (d) { %>
               <li class="d-<%= d.status %><% if (d.older) { %> older<% } %>" tabindex="<%= d.tabindex %>" data-date="<%= d.date %>" data-s="<%= d.status %>" data-label="<%= d.label %>" data-detail="<%= d.detail %>"><span class="visually-hidden"><%= d.date %>: <%= d.label %>. <%= d.detail %></span></li>
@@ -84,32 +114,58 @@
     </div>
     <ul class="legend" aria-label="Legend">
 <% it.legend.forEach(function (l) { %>
-      <li><%~ it.smallIcons[l.status] %><%= l.label %></li>
+      <li><span class="sw d-<%= l.status %>" aria-hidden="true"><i></i><i></i><i></i></span><%~ it.smallIcons[l.status] %><%= l.label %></li>
 <% }) %>
     </ul>
-    <p class="hint">Point at, tap or move with the arrow keys across the bars to see each day.</p>
+    <p class="hint">Point at, tap or move with the arrow keys along a band to see each day.</p>
 <% } %>
   </section>
 
+<% if (it.chart) { %>
+  <section class="section" aria-labelledby="chart-title">
+    <div class="section-head"><h2 id="chart-title">Response times</h2></div>
+    <div class="panel chart-panel">
+      <div class="controls" id="chart-controls" hidden>
+        <label class="field">Component<select id="chart-monitor"><% it.chart.names.forEach(function (n, i) { %><option value="<%= i %>"><%= n %></option><% }) %></select></label>
+        <fieldset class="field"><legend>Period</legend><div class="seg-ctl">
+          <label><input type="radio" name="period" value="hours" checked>24 hours</label><label><input type="radio" name="period" value="days">30 days</label></div></fieldset>
+      </div>
+      <p class="chart-name" id="chart-name"><%= it.chart.names[0] %>, last 24 hours</p>
+      <dl class="figures"><div><dt>Mean</dt><dd class="num" id="chart-mean"><%= it.chart.mean %></dd></div><div><dt>Slowest</dt><dd class="num" id="chart-max"><%= it.chart.slowest %></dd></div></dl>
+      <div class="chart" id="chart"></div>
+      <p class="chart-note">Mean per hour or day, in milliseconds, of the scheduled checks that got an answer.</p>
+      <details class="as-table"><summary>Show as a table</summary><table><thead><tr><th scope="col">Hour (UTC)</th><th scope="col">Mean</th></tr></thead><tbody id="chart-rows">
+<% it.chart.rows.forEach(function (r) { %>
+        <tr><td><%= r.label %></td><td><%= r.value %></td></tr>
+<% }) %>
+      </tbody></table></details>
+    </div>
+    <script type="application/json" id="chart-data"><%~ it.chart.json %></script>
+  </section>
+<% } %>
+
   <section class="section" aria-labelledby="past-title">
-    <div class="section-head"><h2 id="past-title">Past incidents</h2><% if (it.past.length > 0) { %><span class="meta">Last 90 days, newest first</span><% } %></div>
+    <div class="section-head"><h2 id="past-title">Earlier announcements</h2><% if (it.past.length > 0) { %><span class="meta">Last 90 days, newest first</span><% } %></div>
 <% if (it.past.length === 0) { %>
-    <div class="empty card"><p>No incidents in the last 90 days.</p></div>
+    <div class="empty panel"><p>No incidents in the last 90 days.</p></div>
 <% } else { %>
     <ol class="days">
 <% it.past.forEach(function (day) { %>
       <li class="day"><h3><time datetime="<%= day.iso %>"><%= day.label %></time></h3>
-        <ul class="day-list">
+        <ul class="day-list panel">
 <% day.items.forEach(function (p) { %>
-          <li class="past" style="--accent: var(--color-status-outage)">
-            <div class="p-head"><%~ it.icons.outage %><h4><%= p.title %></h4>
-              <p class="meta">Resolved · Lasted <span class="num"><%= p.lasted %></span> · Affects <%= p.affects %></p></div>
+          <li class="past">
+            <p class="n-time"><span class="num"><%= p.clock %></span><small>UTC</small></p>
+            <span class="lamp s-outage"><%~ it.smallIcons.outage %></span>
+            <div class="n-body"><h4><%= p.title %></h4>
+              <p class="meta">Resolved · lasted <span class="num"><%= p.lasted %></span> · affects <%= p.affects %></p>
 <% if (p.summary !== null) { %>
             <p><%= p.summary %></p>
 <% } %>
 <% if (p.updates.length > 1) { %>
             <details><summary>Show all <%= p.updates.length %> updates</summary><%~ include('partials/timeline.html', { updates: p.updates }) %></details>
 <% } %>
+            </div>
           </li>
 <% }) %>
         </ul>
@@ -127,6 +183,11 @@
 </main>
 
 <%~ include('partials/theme-toggle.html', it) %>
+<% if (it.chart) { %>
+<script>
+<%~ it.chartJs %>
+</script>
+<% } %>
 <% if (!it.error && it.groups.length > 0) { %>
 <div class="tip" id="tip" aria-hidden="true" hidden></div>
 <template id="tip-icons"><%~ it.icons.ok %><%~ it.icons.degraded %><%~ it.icons.outage %><%~ it.icons.maint %><%~ it.icons.nodata %></template>

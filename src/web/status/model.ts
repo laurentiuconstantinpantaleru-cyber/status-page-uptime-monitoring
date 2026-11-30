@@ -37,6 +37,25 @@ export interface MonitorData {
   incidents: Period[];
   /** Maintenance windows overlapping the 90 × 24 h before now. */
   maintenance: MaintenanceWindow[];
+  /** The chart's rows that exist (D-047): UTC hours of the last 24 hours and UTC days of the last 30. */
+  responseTimes?: { hourly: LatencySlot[]; daily: LatencySlot[] };
+}
+
+/** Scheduled checks of one UTC hour or day; `answered` of them got a response, with `sumMs` and `maxMs`. */
+export interface LatencySlot {
+  start: Date;
+  checks: number;
+  answered: number;
+  sumMs: number;
+  maxMs: number | null;
+}
+
+/** One point of the chart: null mean when nothing answered (with checks: "No answers"; without: a gap). */
+export interface SeriesPoint {
+  start: Date;
+  meanMs: number | null;
+  maxMs: number | null;
+  checks: number;
 }
 
 /** One card per organization, in creation order. */
@@ -199,3 +218,40 @@ export function pastIncidents(data: StatusData, now: Date): PastDay[] {
   }
   return result;
 }
+
+const HOUR_MS = 60 * MINUTE;
+export const CHART_HOURS = 24;
+export const CHART_DAYS = 30;
+
+/** When the cached page must render again: its own next change, or the next hour for the chart (D-047). */
+export function nextRender(data: StatusData, now: Date): Date {
+  const nextHour = Math.floor(now.getTime() / HOUR_MS) * HOUR_MS + HOUR_MS;
+  return new Date(Math.min(nextChange(data, now).getTime(), nextHour));
+}
+
+/** The first hour and the first day the chart shows: 24 UTC hours and 30 UTC days ending with the current ones. */
+export function chartStarts(now: Date): { hour: Date; day: Date } {
+  const hour = Math.floor(now.getTime() / HOUR_MS) * HOUR_MS - (CHART_HOURS - 1) * HOUR_MS;
+  return { hour: new Date(hour), day: new Date(startOfUtcDay(now).getTime() - (CHART_DAYS - 1) * DAY_MS) };
+}
+
+function fill(slots: LatencySlot[], first: Date, n: number, stepMs: number): SeriesPoint[] {
+  const at = new Map(slots.map((s) => [s.start.getTime(), s]));
+  return Array.from({ length: n }, (_, i) => {
+    const start = new Date(first.getTime() + i * stepMs);
+    const s = at.get(start.getTime());
+    if (!s) return { start, meanMs: null, maxMs: null, checks: 0 };
+    return { start, meanMs: s.answered > 0 ? Math.round(s.sumMs / s.answered) : null, maxMs: s.answered > 0 ? s.maxMs : null, checks: s.checks };
+  });
+}
+
+/** The monitor's chart series (D-047), or null when no check got an answer in either period. */
+export function responseSeries(monitor: MonitorData, now: Date): { hours: SeriesPoint[]; days: SeriesPoint[] } | null {
+  const times = monitor.responseTimes;
+  if (!times) return null;
+  const { hour, day } = chartStarts(now);
+  const hours = fill(times.hourly, hour, CHART_HOURS, HOUR_MS);
+  const days = fill(times.daily, day, CHART_DAYS, DAY_MS);
+  return [...hours, ...days].some((p) => p.meanMs !== null) ? { hours, days } : null;
+}
+

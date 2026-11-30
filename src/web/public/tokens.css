@@ -62,3 +62,41 @@
   --shadow-card: 0 1px 2px 0 rgba(0,0,0,0.5);
   --wash-mix: 14%;
 }
+
+/* ---------- Signal board (DESIGN.md → Signal board): DS-p26-public-status only ----------
+   Dark is this page's default (the head script always sets data-theme on it). The shared tokens
+   are mapped onto the board's, so the shared header and styles follow without changes. */
+:root.board-page {
+  --board-bg: #0b0d10; --board-panel: #14171c; --board-row: #1c2027; --board-rule: #2a2f38;
+  --board-text: #f3efe4; --board-text-2: #c9c3b4; --board-muted: #9a968c;
+  --board-display: #ffb020; --board-focus: #ffb020;
+  --signal-ok: #3ddc84; --signal-degraded: #ffc23d; --signal-outage: #ff6b5e;
+  --signal-maint: #5aa9ff; --signal-nodata: #7b8190;
+  --color-on-brand: #0b0d10;
+  color-scheme: dark;
+}
+:root.board-page[data-theme="light"] {
+  --board-bg: #f3f0e8; --board-panel: #fffdf8; --board-row: #ebe7dc; --board-rule: #d8d2c4;
+  --board-text: #111418; --board-text-2: #454a52; --board-muted: #5f646c;
+  --board-display: #111418; --board-focus: #1f5fbf;
+  --signal-ok: #0a7d3e; --signal-degraded: #a35f00; --signal-outage: #c62a1f;
+  --signal-maint: #1f5fbf; --signal-nodata: #757a83;
+  --color-on-brand: #ffffff;
+  color-scheme: light;
+}
+:root.board-page, :root.board-page[data-theme="light"], :root.board-page[data-theme="dark"] {
+  --color-bg-base: var(--board-bg); --color-bg-surface: var(--board-panel); --color-bg-subtle: var(--board-row);
+  --color-border: var(--board-rule); --color-border-strong: var(--board-muted);
+  --color-text-primary: var(--board-text); --color-text-secondary: var(--board-text-2); --color-text-muted: var(--board-muted);
+  --color-brand: var(--board-focus);
+  --color-status-ok: var(--signal-ok); --color-status-degraded: var(--signal-degraded); --color-status-outage: var(--signal-outage);
+  --color-status-maint: var(--signal-maint); --color-status-nodata: var(--signal-nodata);
+  --text-board-display: 700 40px/44px var(--font-mono);
+  --text-board-figure: 600 15px/22px var(--font-mono);
+  --signal-lamp: 12px;
+  --board-segment-h: 10px;
+  --board-segment-gap: 1px;
+}
+@media (max-width: 640px) {
+  :root.board-page, :root.board-page[data-theme="light"], :root.board-page[data-theme="dark"] { --text-board-display: 700 28px/32px var(--font-mono); }
+}

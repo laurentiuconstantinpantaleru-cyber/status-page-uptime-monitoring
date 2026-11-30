@@ -1,9 +1,11 @@
 <script>
-/* Theme (D-024): the visitor's saved choice, else the system's; set before the page paints. */
+/* Theme (D-024): the visitor's saved choice, else the page's default (dark on the status page,
+   DESIGN.md → Signal board), else the system's; set before the page paints. */
 (function () {
   var saved = localStorage.getItem('theme');
-  if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
-  document.documentElement.dataset.effective = saved === 'light' || saved === 'dark'
-    ? saved : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  var fallback = <%~ it.defaultTheme ? "'" + it.defaultTheme + "'" : 'null' %>;
+  var pick = saved === 'light' || saved === 'dark' ? saved : fallback;
+  if (pick) document.documentElement.dataset.theme = pick;
+  document.documentElement.dataset.effective = pick || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 })();
 </script>

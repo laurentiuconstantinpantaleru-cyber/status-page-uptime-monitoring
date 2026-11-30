@@ -19,6 +19,9 @@ export function css(pageFile: string): string {
     .join('\n');
 }
 
+/** A file of `src/web/public/`, read once, to inline into a page (a script). */
+export const publicFile = (file: string) => readFileSync(new URL(`public/${file}`, WEB_DIR), 'utf8');
+
 /* Status icons: shape and text together, never color alone (DESIGN.md). */
 export const ICON_PATHS: Record<Status, string> = {
   ok: '<circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.5 8.2l2.3 2.3 4.7-4.8" fill="none" stroke="var(--color-bg-surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -52,5 +55,5 @@ export interface HeaderView {
 
 /** Renders a view from `src/web/views/` with what every page needs. */
 export function render(template: string, view: Record<string, unknown>): string {
-  return eta.render(template, { product: PRODUCT, icons: ICONS, smallIcons: SMALL_ICONS, ...view });
+  return eta.render(template, { product: PRODUCT, icons: ICONS, smallIcons: SMALL_ICONS, defaultTheme: null, ...view });
 }
