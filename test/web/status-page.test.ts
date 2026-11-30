@@ -140,7 +140,7 @@ describe('GET /status', () => {
       const body = response.body;
 
       expect(body).toContain('<h2 id="notices-title">Announcements</h2>');
-      expect(body).toContain('<span class="stage">Identified</span>');
+      expect(body).toContain('<span class="n-stage">Identified</span>');
       expect(body).toContain('<h2 id="active-title-0">Bookings API timed out</h2>');
       expect(body).toContain('Affects Bookings API · since <time datetime="2026-11-26T14:02:00.000Z">14:02 UTC</time> · down for <span class="num">53 min</span>');
       expect(body).toContain('Updates (2)');
@@ -152,7 +152,7 @@ describe('GET /status', () => {
       const body = (await get({ groups: [{ name: 'Campus', monitors: [active([])] }] })).body;
 
       expect(body).toContain('<h2 id="notices-title">Announcements</h2>');
-      expect(body).not.toContain('class="stage"');
+      expect(body).not.toContain('class="n-stage"');
       expect(body).toContain('No updates yet.');
       expect(body).not.toContain('class="timeline"');
     });
