@@ -37,4 +37,4 @@
 - **Rejected:** 401 for a visitor (a browser shows nothing useful); 403 for another organization's resources (confirms that the id exists).
 - **Evidence:** src/web/auth/access.ts, test/web/access-matrix.test.ts
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-30

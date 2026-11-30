@@ -27,4 +27,4 @@
 - **Rejected:** As D-018; a per-organization report schedule (not asked for; D-019 fixes the 1st).
 - **Evidence:** docs/brief.md:17, src/web/auth/access.ts, test/web/access-matrix.test.ts
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-30

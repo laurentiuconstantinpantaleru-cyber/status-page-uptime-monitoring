@@ -27,6 +27,7 @@
 - **Blocks:** The grouped component cards on DS-p26-public-status ("Local businesses", "Student projects"); `monitors` has no group column today (`db/migrations/0001_initial_schema.sql`).
 - **Who answers:** user
 - **Answer:** For now `GET /status` shows every monitor, one card per organization, in the order organizations were created; no schema change. A group name per monitor (the earlier proposed answer) can come later.
+- **Recorded as:** D-046 (2026-11-30: one page per organization at `/status/:slug`; `/status` stays the page of every public organization)
 
 ## Q-015 · Which status wins when several apply, in the overall banner and in a daily bar?
 - **Status:** answered 2026-11-26
@@ -39,3 +40,9 @@
 - **Blocks:** Building the header partial (`src/web/views/partials/header.html`) for DS-p26-public-status.
 - **Who answers:** user
 - **Context:** DS-p26-public-status draws a header with Status, Dashboard, API, Docs, a Login pill and a theme toggle, not sticky. DS-p26-header has a Features menu and a "Get started" pill, is sticky and has no theme toggle.
+
+## Q-024 · What is the slug of the live test organization "Uptime test"?
+- **Status:** open
+- **Blocks:** Marking it `is_public = FALSE` (D-046) by a migration; until then it shows on `/status` and has its own public page.
+- **Who answers:** user
+- **Context:** No CLI creates organizations and the public page does not show slugs; `SELECT slug FROM organizations WHERE name = 'Uptime test';` on the live database gives it.

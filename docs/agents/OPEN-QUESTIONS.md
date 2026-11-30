@@ -45,4 +45,5 @@
 - Q-014 · How are monitors grouped on the public status page? · _answered_
 - Q-015 · Which status wins when several apply, in the overall banner and in a daily bar? · _answered_
 - Q-017 · Does the public status page share DS-p26-header or keep its own header variant?
+- Q-024 · What is the slug of the live test organization "Uptime test"?
 

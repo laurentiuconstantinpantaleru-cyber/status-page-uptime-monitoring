@@ -110,3 +110,12 @@
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-26
 
+## D-046 · A public status page per organization
+- **Status:** approved
+- **Date:** 2026-11-30
+- **Rule:** Each public organization has its page at `GET /status/:slug`: its monitors only, its name in the header (DS-p26-public-status), cached per slug and invalidated by `status_version` (D-020). `GET /status` stays the page of every public organization. An organization with `is_public = FALSE` has no public page (404) and is left out of `/status`; the admin pages still show it. An unknown, internal or malformed slug gets a plain 404 and no cache entry.
+- **Why:** docs/brief.md:14 asks for a public status page per organization, and the test organization "Uptime test" showed on the public page. The user approved the plan on 2026-11-30, with `/status` kept as the page of every organization.
+- **Rejected:** Turning `/status` into a list of links or a redirect (the combined page keeps working); a list of internal slugs in the configuration (one more option to keep in step on the server); hiding by organization name (not unique).
+- **Evidence:** src/web/app.ts, src/web/status/data.ts, src/web/status/render.ts, db/migrations/0014_public_organizations.sql, test/web/status-page.test.ts, test/db/schema.test.ts
+- **Source:** user · confidence high
+- **Confirmed:** 2026-11-30
