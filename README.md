@@ -17,7 +17,8 @@ Done, with tests:
 - Uptime from incidents and maintenance, across month boundaries (D-030, `test/shared/uptime.test.ts`).
 - Maintenance: one-off, recurring and the quick 15/30/60 min button (D-012, D-031); only the
   quick button has a page.
-- Public status page `/status`, cached in memory and dropped on a state change (D-020, D-032).
+- Public status page `/status` for every public organization and `/status/<slug>` for one,
+  cached in memory and dropped on a state change (D-020, D-032, D-046).
 - Sign-in, roles, the monitors dashboard and human-written incident updates (D-034–D-038, D-042).
 - API `/api/v1/monitors` with read/write Bearer keys, 60 requests per minute, and the public
   badge `/badge/:monitor_id.svg` (D-025, D-039, C-004; `API.md`).

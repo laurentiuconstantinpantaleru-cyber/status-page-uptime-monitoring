@@ -5,7 +5,8 @@ designs:
   - id: DS-p26-public-status
     kind: screen
     source: src/web/views/status.html
-    screenshots: [screens/DS-p26-public-status.light.png, screens/DS-p26-public-status.dark.png]
+    # .org: one organization's page at /status/:slug, its name in the header (D-046)
+    screenshots: [screens/DS-p26-public-status.light.png, screens/DS-p26-public-status.dark.png, screens/DS-p26-public-status.org.light.png, screens/DS-p26-public-status.org.dark.png]
     design_ref: mocks/DS-p26-public-status.html
     status: implemented
   - id: DS-p26-admin-monitors
