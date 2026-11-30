@@ -45,3 +45,30 @@ endpoint; Vitest with an injectable Clock; docker-compose with PostgreSQL;
 - Left as is: `env_file: .env` also passes `PORT` and `DATABASE_URL` into the
   PostgreSQL container; harmless, not changed.
 - Merged the foundation branch into `main` locally after the checks passed.
+
+## 2026-11-30 · Live deploy and incident drill
+
+**Unealta:** Claude Code (Claude Opus 5.5).
+
+**Ce am cerut:** A check of the first live alert from the incident drill, without running
+anything on the server, and then `SUBMISSION.md` and this log updated with the day's state.
+
+**Ce am primit:**
+- A comparison of the drill's opened alert with `alertMessage` in `src/shared/alerts.ts` and
+  with D-013 / D-044: subject `[DOWN] <monitor>: <cause>`, HTTP code, down since, last
+  successful check ("none yet", as the endpoint never answered 200), acknowledge link built
+  from `PUBLIC_URL`, organization. All fields matched.
+- A note to leave the acknowledge link unused while escalation is tested, and to keep its
+  token out of files, commits and logs.
+- `SUBMISSION.md` updated: live URL, start date, the drill on Telegram.
+
+**Ce am făcut cu ea:**
+- Deployed the app live at https://status.up-time.dev on 30.11.2026, ~17:55 (UTC+2), on an
+  AWS EC2 server, with the 5 real monitors that have consent.
+- Configured Telegram for alerts.
+- Ran an incident drill: organization "Uptime test", a contact for it, an endpoint that
+  answers HTTP 500 and a monitor "Incident drill". The incident was detected and alerted on
+  Telegram at 16:59 UTC.
+- Kept as PARTIAL in `SUBMISSION.md`: the 14 days live (started 30.11.2026) and the drill
+  row, until the automatic close is confirmed.
+- No tokens, chat ids or acknowledge links were written to the repo.

@@ -1,19 +1,19 @@
 # SUBMISSION — P26 · Status page + uptime monitoring
 
-Stare la commit-ul `c7a5114` (26.11.2026). Toate dovezile de mai jos sunt fișiere, teste,
+Stare la 30.11.2026, pe commit-ul `032fcac`. Toate dovezile de mai jos sunt fișiere, teste,
 endpoint-uri sau commit-uri din acest repo; unde nu există dovadă, rândul spune asta.
 
 ## Linkuri
 
 | Ce | Valoare |
 |---|---|
-| URL live | **Nu există încă.** Niciun deploy nu a rulat: job-ul `deploy` din CI este sărit pentru că secretele mediului `production` lipsesc (ultima rulare: GitHub Actions run `45898872093`, notice „Deploy skipped: missing secrets in the production environment”). După configurare, pagina publică va fi la `https://<DOMAIN>/status` (README.md → Deploy). |
+| URL live | https://status.up-time.dev/status, live din 30.11.2026, ~17:55 (UTC+2), adică ~15:55 UTC. Rulează pe un server AWS EC2 cu `deploy/compose.prod.yml` (D-029), cu cele 5 monitoare reale care au acord (vezi „Clienții reali”). |
 | Repo | https://github.com/laurentiuconstantinpantaleru-cyber/status-page-uptime-monitoring |
 | CI | `.github/workflows/ci.yml`; rularea `45898872093` pe `36dc73c`: `lint-and-test` success, `image` success, `deploy` skipped |
 
 ## Conturi de test
 
-**Nu există conturi pe live**, pentru că nu există live. Conturile se creează din linia de
+**Conturile de test de pe live nu sunt încă listate aici.** Conturile se creează din linia de
 comandă (D-034), cu parola citită din stdin, niciodată din argumente:
 
 ```bash
@@ -86,8 +86,8 @@ Detaliile sunt în `INTERVIEW.md`, `MONITORS.md` și `docs/survey-results.md`.
 
 | # | Cerință | Stare | Dovadă |
 |---|---|---|---|
-| 1 | Minim 12 monitoare reale rulează pe live de minim 14 zile; status page-ul public e accesibil | **PARTIAL** | Nu există live (vezi „URL live”). `MONITORS.md`: 5 din 12 monitoare au acord (`db/migrations/0002_seed_local_businesses.sql`, `0011_seed_student_projects.sql`). Pagina publică merge local: `GET /status` (`src/web/app.ts`, test `test/web/status-page.test.ts:114` „shows the 90- and 30-day uptime of each component…”), commit `1d7b4ac` |
-| 2 | Un incident real (sau provocat) detectat, alertat pe Telegram și închis automat | **PARTIAL** | Detectarea și închiderea automată: `test/worker/worker.test.ts:102` „opens an incident after 2 confirmed failures and resolves it after 2 successes”, commit `476f3a3`. Alertarea pe email și Telegram, o dată la deschidere și o dată la rezolvare: `test/web/alerts.test.ts:113`, `:131`, `:187`; cererea `sendMessage`: `test/web/telegram.test.ts:19`; commit `94ff6c9`. **Lipsește dovada reală:** nu există live și Telegram nu a fost apelat cu un bot real, deci niciun incident real nu a fost alertat |
+| 1 | Minim 12 monitoare reale rulează pe live de minim 14 zile; status page-ul public e accesibil | **PARTIAL** | Live din **30.11.2026, ~17:55 (UTC+2)** pe https://status.up-time.dev/status (AWS EC2); cele 14 zile se împlinesc pe 14.12.2026. Pe live rulează 5 monitoare reale; `MONITORS.md`: 5 din 12 monitoare au acord (`db/migrations/0002_seed_local_businesses.sql`, `0011_seed_student_projects.sql`). Pagina publică: `GET /status` (`src/web/app.ts`, test `test/web/status-page.test.ts:114` „shows the 90- and 30-day uptime of each component…”), commit `1d7b4ac` |
+| 2 | Un incident real (sau provocat) detectat, alertat pe Telegram și închis automat | **PARTIAL** | Detectarea și închiderea automată: `test/worker/worker.test.ts:102` „opens an incident after 2 confirmed failures and resolves it after 2 successes”, commit `476f3a3`. Alertarea pe email și Telegram, o dată la deschidere și o dată la rezolvare: `test/web/alerts.test.ts:113`, `:131`, `:187`; cererea `sendMessage`: `test/web/telegram.test.ts:19`; commit `94ff6c9`. **Pe live, incident provocat:** monitorul „Incident drill” (organizația de test „Uptime test”, endpoint care răspunde HTTP 500) a fost detectat și alertat pe Telegram la 30.11.2026, 16:59 UTC (`[DOWN] Incident drill: Server errors (5xx)`). **Lipsește:** închiderea automată pe live nu e încă confirmată |
 | 3 | Calculul de uptime cu mentenanță și incidente peste granița lunii are minim 5 teste | **OK** | `test/shared/uptime.test.ts`: 12 teste `uptime`, între care `:30` „counts for November only the part of a crossing incident outside maintenance: (719 - 1) / 719”, `:37` (aceeași întâmplare pe octombrie), `:44`, `:55`, `:67` (mentenanță suprapusă), `:81` (fereastră recurentă peste miezul nopții), `:159` (30 de zile peste granița lunii). Cod: `src/shared/uptime.ts`, commit `40da385` |
 | 4 | Scheduler-ul nu driftează și nu suprapune (test cu timp simulat) | **OK** | `test/worker/scheduler.test.ts:41` „runs a 1-minute monitor exactly 60 times in an hour”, `:51` „keeps every start on the grid when checks take 40 seconds”, `:61` „skips a slot while the previous check of the monitor still runs”, `:86` „runs 300 1-minute monitors 60 times each in an hour…”. `FakeClock` în `src/shared/clock.ts` (PATTERN-001), commit `476f3a3` |
 | 5 | Colegii intervievați au cerut ceva ce ai implementat (DECISIONS.md) | **OK, cu o rezervă** | Formularul (4 respondenți, `docs/survey-results.md`), nu 3 interviuri: <br>• închidere după 2–3 succese (3 din 4) și deschidere după 2 eșecuri (2 din 4) → D-006 (`docs/agents/decisions/incidents.md:3`, dovada `docs/survey-results.md:7`, `:12`), test `test/worker/worker.test.ts:102`; <br>• statusuri scrise de om pe etape (3 din 4) → D-014 (`incidents.md:43`, `docs/survey-results.md:14`), `POST /admin/incidents/:id/updates`, test `test/web/admin-incidents.test.ts:98`, commit `d76523a`; <br>• buton rapid 15/30/60 min (2 din 4) → D-012 (`incidents.md:23`, `docs/survey-results.md:16`), `POST /admin/monitors/:id/maintenance`, test `test/web/admin-monitors.test.ts:110` |
@@ -101,13 +101,12 @@ Detaliile sunt în `INTERVIEW.md`, `MONITORS.md` și `docs/survey-results.md`.
 
 ## Ce nu am terminat și de ce
 
-- **Deploy și URL live.** Infrastructura e scrisă (`deploy/compose.prod.yml`, `deploy/Caddyfile`,
-  job-ul `deploy` din `.github/workflows/ci.yml`), dar serverul și secretele mediului `production` nu
-  sunt configurate, așa că job-ul e sărit. Fără live nu pot exista nici cele 14 zile de monitorizare.
+- **14 zile live.** Live-ul a pornit pe 30.11.2026, ~17:55 (UTC+2); cele 14 zile se împlinesc pe
+  14.12.2026.
 - **10 proiecte ale colegilor.** 3 din 10 au acord și sunt în migrări; restul de 7 lipsesc (`MONITORS.md`).
-- **Alerte reale pe Telegram și email.** Dispecerul, escaladarea și confirmarea sunt construite și
-  testate cu clienți falși (D-044), dar fără live, fără bot Telegram (`TELEGRAM_BOT_TOKEN`) și fără
-  SMTP configurat nu a plecat nicio alertă reală.
+- **Incidentul de test, cap-coadă.** Telegram e configurat pe live și alerta de deschidere a
+  incidentului „Incident drill” a plecat (30.11.2026, 16:59 UTC); închiderea automată și alerta de
+  rezolvare nu sunt încă confirmate. Alertele pe email nu au fost verificate pe live.
 - **Avertizările de expirare TLS (D-010).** Zilele rămase se calculează, dar trimiterea are un plan
   separat, neconstruit încă.
 - **Retenția de 7 zile și roll-up-ul orar / zilnic.** Jobul nu e construit (D-011). Graficele pe
