@@ -28,7 +28,7 @@
 - **Rejected:** Infinite raw data retention (causes table bloat and slow aggregation queries).
 - **Evidence:** docs/brief.md:21, docs/survey-results.md:11
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-30
 
 ## D-022 · Default check timeout of 30 seconds
 - **Status:** approved
@@ -48,7 +48,7 @@
 - **Rejected:** Counting an unconfirmed failed check as Down (false alarms, D-005).
 - **Evidence:** src/web/status/model.ts, test/web/status-model.test.ts
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-30
 
 ## D-026 · HTTP client behaviour of a check
 - **Status:** approved
@@ -59,3 +59,13 @@
 - **Evidence:** src/worker/http-client.ts, test/worker/http-client.test.ts
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-26
+
+## D-045 · What a check roll-up holds, how the job fills it, and when raw checks go
+- **Status:** approved
+- **Date:** 2026-11-30
+- **Rule:** Roll-up rows hold, per monitor and UTC hour (`check_rollups_hourly`) or UTC day (`check_rollups_daily`), scheduled checks only: `checks`, `failed`, `latency_count`, `latency_sum_ms`, `latency_max_ms`, `first_checked_at`; a mean is `latency_sum_ms / latency_count`, never stored. A job in the web process (at start and every hour) rolls the hours closed for at least 5 minutes, then the whole days from their hours, under the `rollup_state` row locked `FOR UPDATE`, moving `hourly_until` / `daily_until` in the same transaction; values are replaced, never added, so a re-run changes nothing. Raw checks are deleted only before min(now − 7 days, `daily_until`); hourly rows after 60 days; daily rows are kept. A reader of a month or of a monitor's history start reads the daily roll-ups before `daily_until` and the raw checks after it.
+- **Why:** The user approved the plan on 2026-11-30: scheduled checks only (a confirmation repeats the other worker's failure, D-027; the report already counts only scheduled checks, D-041), daily rows kept (any closed month can be downloaded, D-041), hourly rows pruned at 60 days (D-011). A mean cannot be rebuilt from hourly means without their counts (Q-023).
+- **Rejected:** Adding to the counters on each run (a second run would double them); marking each raw check as rolled (more writes on the busiest table); running the job in the workers (two of them, D-027); counting confirmations; deleting daily rows after 90 days (older reports would lose their latency); bars or uptime from check counts (D-030).
+- **Evidence:** db/migrations/0012_check_rollups.sql, src/shared/rollup.ts, src/web/rollups/job.ts, src/web/rollups/store.ts, src/web/reports/store.ts, src/web/status/data.ts, test/shared/rollup.test.ts, test/web/rollup-job.test.ts, test/db/schema.test.ts
+- **Source:** user · confidence high
+- **Confirmed:** 2026-11-30

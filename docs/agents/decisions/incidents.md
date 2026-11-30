@@ -88,7 +88,7 @@
 - **Rejected:** A `title` column on `incidents` (a migration and an admin field nobody writes yet); a stock "We are looking into it." update (D-014 rejects automated messages); only the 90-day number (the request asks for 30 too).
 - **Evidence:** src/web/status/model.ts (`monitorUptime`, `pastIncidents`), src/web/status/render.ts, src/web/views/status.html, test/web/status-page.test.ts
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-30
 
 ## D-033 · Writing an incident update bumps the status version
 - **Status:** approved
