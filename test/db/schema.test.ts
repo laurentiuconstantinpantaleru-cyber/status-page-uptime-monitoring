@@ -107,6 +107,7 @@ describe.skipIf(!url)('MySQL schema', () => {
       '0011_seed_student_projects.sql',
       '0012_check_rollups.sql',
       '0013_seed_more_student_projects.sql',
+      '0014_public_organizations.sql',
     ]);
 
     const applied = await rows<{ version: string; applied_at: Date }>(
@@ -444,6 +445,36 @@ describe.skipIf(!url)('MySQL schema', () => {
       const names = (await loadStatusData(conn, NOW)).groups.map((g) => g.name);
 
       expect(names.indexOf('Hug The Mug')).toBeLessThan(names.indexOf('Status Org'));
+    });
+
+    it('loads one public organization by its slug; an unknown or internal one is null and left out of /status (D-046)', async () => {
+      const [[{ isPublic }]] = await conn.query<RowDataPacket[]>("SELECT is_public AS isPublic FROM organizations WHERE slug = 'status-org'");
+      expect(isPublic).toBe(1);
+
+      const one = await loadStatusData(conn, NOW, 'status-org');
+      expect(one?.organization).toBe('Status Org');
+      expect(one?.groups.map((g) => g.name)).toEqual(['Status Org']);
+      expect(one?.groups[0].monitors.map((m) => m.name)).toEqual(['No checks yet', 'Slow site', 'Down site', 'Site in maintenance']);
+      expect(await loadStatusData(conn, NOW, 'no-such-org')).toBeNull();
+
+      const hidden = await insertId(conn, 'INSERT INTO organizations (slug, name, is_public, created_at, updated_at) VALUES (?, ?, FALSE, ?, ?)', [
+        'internal-org', 'Internal Org', T0, T0,
+      ]);
+      await conn.query(
+        `INSERT INTO monitors (organization_id, name, url, timeout_ms, check_tls, created_at, updated_at)
+         VALUES (?, 'Internal drill', 'https://drill.example/', 10000, 0, ?, ?)`,
+        [hidden, T0, T0],
+      );
+      expect(await loadStatusData(conn, NOW, 'internal-org')).toBeNull();
+      const all = await loadStatusData(conn, NOW);
+      expect(all?.groups.map((g) => g.name)).not.toContain('Internal Org');
+      expect(all?.organization).toBeUndefined();
+
+      const empty = await insertId(conn, 'INSERT INTO organizations (slug, name, created_at, updated_at) VALUES (?, ?, ?, ?)', [
+        'empty-org', 'Empty Org', T0, T0,
+      ]);
+      expect(empty).toBeGreaterThan(0);
+      expect(await loadStatusData(conn, NOW, 'empty-org')).toEqual({ organization: 'Empty Org', groups: [] });
     });
   });
 

@@ -275,3 +275,87 @@ describe('GET /status', () => {
     expect(response.statusCode).toBe(404);
   });
 });
+
+describe('GET /status/:slug (D-046)', () => {
+  const campus = (name = 'Bookings API'): StatusData => ({ organization: 'Student projects', groups: [{ name: 'Student projects', monitors: [monitor(name)] }] });
+
+  function appWith(load: (now: Date, slug?: string) => Promise<StatusData | null>, clock = new FakeClock(NOW), version = () => 1) {
+    app = buildApp({}, { clock, status: { load, readVersion: async () => version() } });
+    return (url: string) => app!.inject({ method: 'GET', url });
+  }
+
+  it('shows one organization\'s monitors with its name in the header', async () => {
+    const asked: (string | undefined)[] = [];
+    const get = appWith(async (_now, slug) => { asked.push(slug); return campus(); });
+
+    const response = await get('/status/student-projects');
+
+    expect(response.statusCode).toBe(200);
+    expect(asked).toEqual(['student-projects']);
+    expect(response.body).toContain('<p class="org">Student projects</p>');
+    expect(count(response.body, 'class="component"')).toBe(1);
+  });
+
+  it('still shows the organization\'s name when it has no monitors', async () => {
+    const get = appWith(async () => ({ organization: 'Student projects', groups: [] }));
+
+    const response = await get('/status/student-projects');
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body).toContain('<p class="org">Student projects</p>');
+    expect(h1(response.body)).toBe('No components yet');
+  });
+
+  it('the combined /status page has no organization in the header', async () => {
+    const asked: (string | undefined)[] = [];
+    const get = appWith(async (_now, slug) => { asked.push(slug); return { groups: [] }; });
+
+    const response = await get('/status');
+
+    expect(response.statusCode).toBe(200);
+    expect(asked).toEqual([undefined]);
+    expect(response.body).not.toContain('<p class="org">');
+  });
+
+  it('answers 404 for an unknown or internal organization and keeps nothing for it', async () => {
+    let loads = 0;
+    const get = appWith(async () => { loads += 1; return null; });
+
+    const first = await get('/status/uptime-test');
+    const second = await get('/status/uptime-test');
+
+    expect(first.statusCode).toBe(404);
+    expect(first.headers['content-type']).toMatch(/^text\/plain/);
+    expect(second.statusCode).toBe(404);
+    expect(loads).toBe(2);
+  });
+
+  it('answers 404 for a malformed slug without loading anything', async () => {
+    let loads = 0;
+    const get = appWith(async () => { loads += 1; return campus(); });
+
+    for (const url of ['/status/Student_Projects', '/status/a%20b', `/status/${'a'.repeat(65)}`]) {
+      expect((await get(url)).statusCode).toBe(404);
+    }
+    expect(loads).toBe(0);
+  });
+
+  it('caches each organization\'s page apart, and shows a change within 30 seconds of a version bump', async () => {
+    const clock = new FakeClock(NOW);
+    let version = 1;
+    let name = 'Bookings API';
+    const loads: (string | undefined)[] = [];
+    const get = appWith(async (_now, slug) => { loads.push(slug); return campus(slug === 'student-projects' ? name : 'Other'); }, clock, () => version);
+
+    await get('/status/student-projects');
+    await get('/status/hug-the-mug');
+    await get('/status/student-projects');
+    expect(loads).toEqual(['student-projects', 'hug-the-mug']);
+
+    name = 'Renamed API';
+    version += 1;
+    clock.advance(30_000);
+    expect((await get('/status/student-projects')).body).toContain('Renamed API');
+  });
+});
+

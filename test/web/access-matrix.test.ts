@@ -20,6 +20,8 @@ const ALL_SIGNED_IN = { member: 'ok', orgAdmin: 'ok', otherAdmin: 'ok', global: 
 const ROUTES: Route[] = [
   { method: 'GET', url: '/status', ok: { status: 200 },
     roles: { visitor: 'ok', ...ALL_SIGNED_IN } },
+  { method: 'GET', url: '/status/campus', ok: { status: 200 },
+    roles: { visitor: 'ok', ...ALL_SIGNED_IN } },
   { method: 'GET', url: '/login', ok: { status: 200 },
     roles: { visitor: 'ok', ...ALL_SIGNED_IN } },
   { method: 'GET', url: '/admin', ok: { status: 303, location: '/admin/monitors' },
