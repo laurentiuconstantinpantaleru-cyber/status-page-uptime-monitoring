@@ -26,6 +26,8 @@ import { mysqlReportStore } from '../../src/web/reports/store.js';
 import { loadMaintenance } from '../../src/db/maintenance.js';
 import { createContact, mysqlAlertStore } from '../../src/web/alerts/store.js';
 import { mysqlAckStore } from '../../src/web/alerts/ack.js';
+import { runRollups } from '../../src/web/rollups/job.js';
+import { mysqlRollupStore } from '../../src/web/rollups/store.js';
 
 // Integration tests against a real MySQL 8. CI always sets TEST_DATABASE_URL.
 // The database is wiped, so its name must end in `_test`.
@@ -103,6 +105,7 @@ describe.skipIf(!url)('MySQL schema', () => {
       '0009_checks_latency_index.sql',
       '0010_alerts.sql',
       '0011_seed_student_projects.sql',
+      '0012_check_rollups.sql',
     ]);
 
     const applied = await rows<{ version: string; applied_at: Date }>(
@@ -1173,6 +1176,177 @@ describe.skipIf(!url)('MySQL schema', () => {
       await store.markSent(incident, 'resolved', ana, NOW);
       expect((await store.resolvedIncidents()).map((i) => i.id)).not.toContain(incident);
       expect((await store.openIncidents()).map((i) => i.id)).not.toContain(incident);
+    });
+  });
+
+  // Last in the file: the job works on the whole checks table and deletes old raw checks.
+  describe('check roll-ups and raw retention (D-011, D-045)', () => {
+    const NOW = new Date('2026-12-20T00:10:00.000Z');
+    /** The hours closed for 5 minutes at NOW, and the whole days before them. */
+    const HOURLY_UNTIL = new Date('2026-12-20T00:00:00.000Z');
+    const DAILY_UNTIL = HOURLY_UNTIL;
+    /** NOW − 7 days: older raw checks go once their days are rolled. */
+    const RAW_BEFORE = new Date('2026-12-13T00:10:00.000Z');
+    /** The hour of NOW − 60 days: older hourly rows go. */
+    const PRUNE_BEFORE = new Date('2026-10-21T00:00:00.000Z');
+    const LATER = new Date('2027-01-20T00:10:00.000Z');
+    let pool: ReturnType<typeof createPool>;
+    let a: number;
+    let b: number;
+    let reportOrg: number;
+    let expectedHourly: Rollup[];
+    let expectedDaily: Rollup[];
+    let monthBefore: unknown;
+    let historyBefore: Date | null;
+
+    interface Rollup { monitor: number; at: string; checks: number; failed: number; latencyCount: number; latencySum: number; latencyMax: number | null; first: string }
+
+    const HOUR = 3_600_000;
+    const DAY = 24 * HOUR;
+    const floor = (d: Date, ms: number) => new Date(Math.floor(d.getTime() / ms) * ms);
+
+    /** The roll-up rows as counted here from raw checks, independent of the job's SQL. */
+    async function fromRaw(bucket: number, before: Date, notBefore: Date): Promise<Rollup[]> {
+      const raw = await rows(conn, "SELECT monitor_id, checked_at, outcome, latency_ms FROM checks WHERE kind = 'scheduled' AND checked_at < ?", [before]);
+      const byKey = new Map<string, Rollup>();
+      for (const c of raw) {
+        const start = floor(c.checked_at as Date, bucket);
+        if (start < notBefore) continue;
+        const key = `${c.monitor_id}/${start.toISOString()}`;
+        const r = byKey.get(key) ?? { monitor: Number(c.monitor_id), at: start.toISOString(), checks: 0, failed: 0, latencyCount: 0, latencySum: 0, latencyMax: null, first: (c.checked_at as Date).toISOString() };
+        r.checks++;
+        if (c.outcome === 'down') r.failed++;
+        if (c.latency_ms !== null) {
+          r.latencyCount++;
+          r.latencySum += Number(c.latency_ms);
+          r.latencyMax = Math.max(r.latencyMax ?? 0, Number(c.latency_ms));
+        }
+        if ((c.checked_at as Date).toISOString() < r.first) r.first = (c.checked_at as Date).toISOString();
+        byKey.set(key, r);
+      }
+      return [...byKey.values()].sort((x, y) => x.monitor - y.monitor || x.at.localeCompare(y.at));
+    }
+
+    async function stored(table: 'check_rollups_hourly' | 'check_rollups_daily'): Promise<Rollup[]> {
+      const at = table === 'check_rollups_hourly' ? 'hour_start' : 'day';
+      const found = await rows(conn,
+        `SELECT monitor_id, ${at} AS at, checks, failed, latency_count, latency_sum_ms, latency_max_ms, first_checked_at FROM ${table} ORDER BY monitor_id, ${at}`);
+      return found.map((r) => ({
+        monitor: Number(r.monitor_id),
+        at: (r.at as Date).toISOString(),
+        checks: Number(r.checks),
+        failed: Number(r.failed),
+        latencyCount: Number(r.latency_count),
+        latencySum: Number(r.latency_sum_ms),
+        latencyMax: r.latency_max_ms === null ? null : Number(r.latency_max_ms),
+        first: (r.first_checked_at as Date).toISOString(),
+      }));
+    }
+
+    const snapshot = async () => ({
+      hourly: await stored('check_rollups_hourly'),
+      daily: await stored('check_rollups_daily'),
+      state: await rows(conn, 'SELECT hourly_until, daily_until FROM rollup_state'),
+      raw: (await rows(conn, 'SELECT COUNT(*) AS n FROM checks'))[0].n,
+    });
+    const job = (now: Date, store = mysqlRollupStore(pool)) => runRollups({ clock: new FakeClock(now), store, log: () => {} });
+    const history = async (now: Date) =>
+      (await loadStatusData(pool, now)).groups.flatMap((g) => g.monitors).find((m) => m.name === 'Bibliotecă')!.firstCheckAt;
+
+    beforeAll(async () => {
+      pool = createPool(url!);
+      const org = await insertId(conn, 'INSERT INTO organizations (slug, name, created_at, updated_at) VALUES (?, ?, ?, ?)', ['roll', 'Roll', T0, T0]);
+      const monitor = (name: string) => insertId(conn,
+        `INSERT INTO monitors (organization_id, name, url, timeout_ms, check_tls, created_at, updated_at)
+         VALUES (?, ?, 'https://roll.example/', 10000, 1, ?, ?)`, [org, name, T0, T0]);
+      a = await monitor('Roll A');
+      b = await monitor('Roll B');
+      const check = (monitorId: number, iso: string, kind: string, outcome: string, latency: number | null) =>
+        conn.query('INSERT INTO checks (monitor_id, worker_id, checked_at, kind, outcome, latency_ms) VALUES (?, ?, ?, ?, ?, ?)',
+          [monitorId, workerId, new Date(iso), kind, outcome, latency]);
+      await check(a, '2026-12-15T10:00:00.000Z', 'scheduled', 'up', 100);
+      await check(a, '2026-12-15T10:30:00.000Z', 'confirmation', 'down', 9999); // a confirmation: not counted
+      await check(a, '2026-12-15T10:59:59.999Z', 'scheduled', 'down', 500);
+      await check(a, '2026-12-15T11:00:00.000Z', 'scheduled', 'down', null); // no response: no latency
+      await check(b, '2026-12-15T10:15:00.000Z', 'scheduled', 'up', 50);
+      await check(a, '2026-12-25T08:00:00.000Z', 'scheduled', 'up', 70); // after NOW's hours
+      await check(a, '2026-12-25T09:00:00.000Z', 'scheduled', 'up', 90);
+
+      reportOrg = Number((await rows(conn, "SELECT id FROM organizations WHERE slug = 'rep-a'"))[0].id);
+      expectedHourly = await fromRaw(HOUR, HOURLY_UNTIL, PRUNE_BEFORE);
+      expectedDaily = await fromRaw(DAY, DAILY_UNTIL, new Date(0));
+      monthBefore = await mysqlReportStore(pool).loadMonth(reportOrg, 2026, 11, NOW);
+      historyBefore = await history(NOW);
+    });
+
+    afterAll(async () => {
+      await pool?.end();
+    });
+
+    it('a failed roll-up stores nothing and deletes nothing', async () => {
+      const before = await snapshot();
+      const failing = { ...mysqlRollupStore(pool), rollHours: async () => { throw new Error('lost the connection'); } };
+
+      await expect(job(NOW, failing)).rejects.toThrow('lost the connection');
+
+      const after = await snapshot();
+      expect(after.raw).toBe(before.raw);
+      expect(after.hourly).toEqual([]);
+      expect(after.daily).toEqual([]);
+    });
+
+    it('the hourly and daily roll-ups equal the scheduled raw checks they count', async () => {
+      await job(NOW);
+
+      expect(await stored('check_rollups_hourly')).toEqual(expectedHourly);
+      expect(await stored('check_rollups_daily')).toEqual(expectedDaily);
+      expect((await stored('check_rollups_hourly')).filter((r) => r.monitor === a || r.monitor === b)).toEqual([
+        { monitor: a, at: '2026-12-15T10:00:00.000Z', checks: 2, failed: 1, latencyCount: 2, latencySum: 600, latencyMax: 500, first: '2026-12-15T10:00:00.000Z' },
+        { monitor: a, at: '2026-12-15T11:00:00.000Z', checks: 1, failed: 1, latencyCount: 0, latencySum: 0, latencyMax: null, first: '2026-12-15T11:00:00.000Z' },
+        { monitor: b, at: '2026-12-15T10:00:00.000Z', checks: 1, failed: 0, latencyCount: 1, latencySum: 50, latencyMax: 50, first: '2026-12-15T10:15:00.000Z' },
+      ]);
+      expect((await stored('check_rollups_daily')).filter((r) => r.monitor === a)).toEqual([
+        { monitor: a, at: '2026-12-15T00:00:00.000Z', checks: 3, failed: 2, latencyCount: 2, latencySum: 600, latencyMax: 500, first: '2026-12-15T10:00:00.000Z' },
+      ]);
+      expect(await rows(conn, 'SELECT hourly_until, daily_until FROM rollup_state')).toEqual([{ hourly_until: HOURLY_UNTIL, daily_until: DAILY_UNTIL }]);
+    });
+
+    it('a second run, in the same hour or a minute later, changes nothing', async () => {
+      const before = await snapshot();
+
+      await job(NOW);
+      expect(await snapshot()).toEqual(before);
+      await job(new Date(NOW.getTime() + 60_000));
+      expect(await snapshot()).toEqual(before);
+    });
+
+    it('deletes the raw checks older than 7 days and keeps the newer ones', async () => {
+      expect((await rows(conn, 'SELECT COUNT(*) AS n FROM checks WHERE checked_at < ?', [RAW_BEFORE]))[0].n).toBe(0);
+      expect((await rows(conn, 'SELECT COUNT(*) AS n FROM checks WHERE monitor_id IN (?, ?)', [a, b]))[0].n).toBe(7);
+    });
+
+    it('the monthly report reads the same latency and history once the month\'s raw checks are gone (Q-023)', async () => {
+      expect((await rows(conn, 'SELECT COUNT(*) AS n FROM checks c JOIN monitors m ON m.id = c.monitor_id WHERE m.organization_id = ?', [reportOrg]))[0].n).toBe(0);
+
+      expect(await mysqlReportStore(pool).loadMonth(reportOrg, 2026, 11, NOW)).toEqual(monthBefore);
+    });
+
+    it('the status page keeps the monitor\'s history start once its raw checks are gone (D-023)', async () => {
+      expect(historyBefore).toEqual(new Date('2026-10-20T00:00:00.000Z'));
+      expect(await history(NOW)).toEqual(historyBefore);
+    });
+
+    it('never deletes a raw check whose day is not rolled; once rolled, it goes', async () => {
+      const daysStuck = { ...mysqlRollupStore(pool), rollDays: async () => false };
+
+      await job(LATER, daysStuck);
+      expect((await rows(conn, "SELECT COUNT(*) AS n FROM checks WHERE monitor_id = ? AND checked_at >= '2026-12-25'", [a]))[0].n).toBe(2);
+
+      await job(LATER);
+      expect((await rows(conn, "SELECT COUNT(*) AS n FROM checks WHERE monitor_id = ? AND checked_at >= '2026-12-25'", [a]))[0].n).toBe(0);
+      expect((await stored('check_rollups_daily')).filter((r) => r.monitor === a && r.at === '2026-12-25T00:00:00.000Z')).toEqual([
+        { monitor: a, at: '2026-12-25T00:00:00.000Z', checks: 2, failed: 0, latencyCount: 2, latencySum: 160, latencyMax: 90, first: '2026-12-25T08:00:00.000Z' },
+      ]);
     });
   });
 });
