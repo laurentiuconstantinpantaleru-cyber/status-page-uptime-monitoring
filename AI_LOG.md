@@ -64,8 +64,11 @@ anything on the server, and then `SUBMISSION.md` and this log updated with the d
 
 **Ce am făcut cu ea:**
 - Deployed the app live at https://status.up-time.dev on 30.11.2026, ~17:55 (UTC+2), on an
-  AWS EC2 server, with the 5 real monitors that have consent.
-- Configured Telegram for alerts.
+  AWS EC2 server, with the 5 real monitors that have consent, through CI run `45903515895`
+  (a re-run after the `production` secrets were added).
+- Configured Telegram for alerts. SMTP is not configured, so email alerts are not active live.
+- Test accounts are not created yet; they will have limited roles and their passwords go only
+  in the Classroom form, never in the repo.
 - Ran an incident drill: organization "Uptime test", a contact for it, an endpoint that
   answers HTTP 500 and a monitor "Incident drill". The incident was detected and alerted on
   Telegram at 16:59 UTC.
