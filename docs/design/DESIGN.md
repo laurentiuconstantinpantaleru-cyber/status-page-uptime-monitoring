@@ -120,6 +120,39 @@ Status colors are for icons, bars, dots and borders only (≥ 3:1). Status *text
 | `--bg-dots` | `radial-gradient(circle, var(--color-border) 1px, transparent 1.5px) 0 0 / var(--space-6) var(--space-6)` | Very subtle dotted page background on DS-p26-home and DS-p26-public-status | decorative |
 | `--gradient-brand-soft` | `linear-gradient(to bottom, color-mix(in srgb, var(--color-brand) var(--wash-mix), var(--color-bg-base)) 0, var(--color-bg-base) 320px)`; `--wash-mix` is `6%` light, `14%` dark | Soft brand wash at the top of DS-p26-public-status, behind the header and under `--bg-dots`. Fallback: `--color-bg-base` | Top edge (worst case) light `#ebf1fb`: text-primary 15+, brand 4.56; **no `--color-text-muted` on the wash** (4.19). Dark `#162130`: text-muted 6.33, brand 6.38 |
 
+### Signal board (DS-p26-public-status only)
+Approved 2026-11-30 for the public status page's own style, after railway departure boards and
+signals. These tokens apply to DS-p26-public-status only; every other screen keeps the shared
+tokens above. Dark is the default theme of this page. Contrast is WCAG 2.x against
+`--board-panel` · `--board-bg` · `--board-row`. Signal colors are for lamps, icons and band
+segments (≥ 3:1); the written status uses `--board-text` next to the icon.
+
+| Token | Dark (default) | Light | Purpose | Contrast dark / light |
+|---|---|---|---|---|
+| `--board-bg` | `#0b0d10` | `#f3f0e8` (enamel cream) | Page background | — |
+| `--board-panel` | `#14171c` | `#fffdf8` | Main board, component rows, notices | — |
+| `--board-row` | `#1c2027` | `#ebe7dc` | Row hover and focus, band track | — |
+| `--board-rule` | `#2a2f38` | `#d8d2c4` | Rules between rows (decorative) | — |
+| `--board-text` | `#f3efe4` | `#111418` | Names, written status, headings | 15.63 · 16.94 · 14.22 / 18.17 · 16.22 · 14.95 |
+| `--board-text-2` | `#c9c3b4` | `#454a52` | Notice text | 10.22 · 11.07 · 9.30 / 8.77 · 7.83 · 7.22 |
+| `--board-muted` | `#9a968c` | `#5f646c` | Times, legends | 6.09 · 6.59 · 5.54 / 5.86 · 5.23 · 4.82 |
+| `--board-display` | `#ffb020` (display amber) | `#111418` | Figures of the main board, the clock | 9.82 · 10.64 · 8.93 / 18.17 · 16.22 · 14.95 |
+| `--board-focus` | `#ffb020` | `#1f5fbf` | Focus ring | 9.82 · 10.64 · 8.93 / 5.99 · 5.35 · 4.93 |
+| `--signal-ok` | `#3ddc84` | `#0a7d3e` | Operational | 10.07 · 10.90 · 9.16 / 5.14 · 4.59 · 4.23 |
+| `--signal-degraded` | `#ffc23d` | `#a35f00` | Degraded | 11.15 · 12.08 · 10.14 / 4.93 · 4.40 · 4.05 |
+| `--signal-outage` | `#ff6b5e` | `#c62a1f` | Down | 6.43 · 6.96 · 5.85 / 5.51 · 4.91 · 4.53 |
+| `--signal-maint` | `#5aa9ff` | `#1f5fbf` | Maintenance | 7.32 · 7.93 · 6.66 / 5.99 · 5.35 · 4.93 |
+| `--signal-nodata` | `#7b8190` (unlit lamp) | `#757a83` | No data (hollow ring) | 4.61 · 4.99 · 4.19 / 4.24 · 3.79 · 3.49 |
+
+| Token | Value | Purpose |
+|---|---|---|
+| `--text-board-display` | `--font-mono`, `40px / 44px`, 700; ≤ 640 px: `28px / 32px` | The overall status on the main board (the one primary heading) |
+| `--text-board-figure` | `--font-mono`, `15px / 22px`, 600, `tabular-nums` | Uptime 30 / 90 days, times, response times in a row |
+| `--signal-lamp` | `12px`; a `3px` ring of the signal color mixed 25 % with transparent | The signal lamp (the ring is decorative, around the icon) |
+| `--board-segment` | height `10px`, gap `1px`, radius `0` | The 90-day band as one continuous segmented line |
+
+Sentence case stays (Typography guardrail), unlike the all-caps of real departure boards.
+
 ### Typography
 System fonts stay (no download, which keeps the public page within its budget).
 Every number uses `font-variant-numeric: tabular-nums`, so columns of values line up.
