@@ -437,7 +437,7 @@ describe('signal board (DS-p26-public-status, D-047)', () => {
 
     expect(body).toContain('<html lang="en" class="board-page">');
     expect(body).toContain("var fallback = 'dark';");
-    expect(docs).not.toContain('board-page');
+    expect(docs).toContain('<html lang="en">');
     expect(docs).toContain('var fallback = null;');
   });
 });
