@@ -29,6 +29,10 @@ export async function loadStatusData(db: Queryable, now: Date): Promise<StatusDa
        FROM checks
      ) latest WHERE n = 1`,
   );
+  // Raw checks go after 7 days once their day is rolled; the daily roll-ups keep the first one (D-045).
+  const [rolledFirsts] = await db.query<RowDataPacket[]>(
+    'SELECT monitor_id, MIN(first_checked_at) AS first_at FROM check_rollups_daily GROUP BY monitor_id',
+  );
   const [incidents] = await db.query<RowDataPacket[]>(
     `SELECT id, monitor_id, started_at, resolved_at, cause FROM incidents
      WHERE started_at < ? AND (resolved_at IS NULL OR resolved_at > ?)
@@ -45,6 +49,9 @@ export async function loadStatusData(db: Queryable, now: Date): Promise<StatusDa
   const windowsOf = await loadMaintenance(db, from, new Date(startOfUtcDay(now).getTime() + DAY_MS));
 
   const lastCheck = new Map(checks.map((c) => [Number(c.monitor_id), c]));
+  const rolledFirstOf = new Map(rolledFirsts.map((r) => [Number(r.monitor_id), r.first_at as Date]));
+  const earliest = (...dates: (Date | undefined)[]) =>
+    dates.reduce<Date | null>((min, d) => (d && (min === null || d < min) ? d : min), null);
   const byMonitor = <T>(rows: RowDataPacket[], map: (row: RowDataPacket) => T) => {
     const result = new Map<number, T[]>();
     for (const row of rows) {
@@ -78,7 +85,7 @@ export async function loadStatusData(db: Queryable, now: Date): Promise<StatusDa
       name: row.name as string,
       createdAt: row.created_at as Date,
       latencyThresholdMs: row.latency_threshold_ms === null ? null : Number(row.latency_threshold_ms),
-      firstCheckAt: check ? (check.first_at as Date) : null,
+      firstCheckAt: earliest(check?.first_at as Date | undefined, rolledFirstOf.get(id)),
       lastCheck: check
         ? { checkedAt: check.checked_at as Date, latencyMs: check.latency_ms === null ? null : Number(check.latency_ms) }
         : null,

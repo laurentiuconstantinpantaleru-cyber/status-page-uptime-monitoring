@@ -10,6 +10,8 @@ import { PdfCache } from './reports/cache.js';
 import { reportPdf, startMonthlyReports } from './reports/job.js';
 import { mailerFromEnv } from './mail.js';
 import { mysqlReportStore } from './reports/store.js';
+import { startRollups } from './rollups/job.js';
+import { mysqlRollupStore } from './rollups/store.js';
 import { mysqlAuthStore } from './auth/store.js';
 import { loadStatusData, readStatusVersion } from './status/data.js';
 import { buildApp } from './app.js';
@@ -42,10 +44,11 @@ const app = buildApp(
 );
 if (!pool) app.log.warn('DATABASE_URL is not set: GET /status, the admin pages and the API are not served');
 
-// Monthly reports (D-019, D-041) and alerts (D-007, D-044): run in this process, the only web
-// process (D-029). Without SMTP or a Telegram token, that channel waits.
+// Monthly reports (D-019, D-041), alerts (D-007, D-044) and check roll-ups (D-045): run in this
+// process, the only web process (D-029). Without SMTP or a Telegram token, that channel waits.
 let stopReports = () => {};
 let stopAlerts = () => {};
+let stopRollups = () => {};
 if (reportStore && pool) {
   const { mailer, missing } = mailerFromEnv(process.env);
   if (!mailer) app.log.warn(`${missing.join(' and ')} not set: monthly reports are stored but not emailed, and email alerts wait`);
@@ -61,6 +64,12 @@ if (reportStore && pool) {
     publicUrl,
     log: (message, fields) => app.log.error(fields, message),
   });
+  // Check roll-ups and the 7-day raw retention (D-011, D-045).
+  stopRollups = startRollups({
+    clock: systemClock,
+    store: mysqlRollupStore(pool),
+    log: (message, error) => app.log.error(error, message),
+  });
   stopReports = startMonthlyReports({
     clock: systemClock,
     store: reportStore,
@@ -72,6 +81,7 @@ if (reportStore && pool) {
 app.addHook('onClose', async () => {
   stopReports();
   stopAlerts();
+  stopRollups();
   await pool?.end();
 });
 
