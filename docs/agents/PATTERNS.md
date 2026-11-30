@@ -20,6 +20,7 @@
 - PATTERN-012 · A JSON API route group: its own plugin, the key checked in onRequest, its own error handler · candidate
 - PATTERN-013 · A once-per-period job: a unique key per (owner, period), and its side effect claimed by one UPDATE · candidate
 - PATTERN-014 · A catch-up job: a progress row locked FOR UPDATE, rows recounted and replaced, deletes until a batch deletes nothing · candidate
+- PATTERN-015 · A status band whose segments differ in shape as well as color · candidate
 
 ---
 
@@ -142,4 +143,12 @@
 - **How:** Keep how far it got in a one-row table. A pure function takes that point and `clock.now()` (PATTERN-001) and returns the spans to do. Do each span in one transaction: `SELECT … FOR UPDATE` the progress row, go on only if it still holds the span's start, `INSERT … SELECT * FROM (…) AS r ON DUPLICATE KEY UPDATE col = r.col` (recount from the source, replace, never `col = col + …`), then move the progress. Delete source rows only behind the progress read back from the database, in `LIMIT` batches, until a batch deletes nothing.
 - **Example:** db/migrations/0012_check_rollups.sql, src/shared/rollup.ts, src/web/rollups/job.ts, src/web/rollups/store.ts, test/db/schema.test.ts (`check roll-ups and raw retention`)
 - **Why:** A second run finds the progress moved and does nothing, a failed span moves nothing, and nothing is deleted before it is summarised. On `checks`, a `DELETE … ORDER BY … LIMIT` that also deletes confirmations by cascade stopped short without an error (16 of 20 rows), so a short batch does not mean none are left.
+- **Source:** session 2026-11-30 · confidence medium
+
+## PATTERN-015 · A status band whose segments differ in shape as well as color
+- **Status:** candidate
+- **Use when:** A row of small segments shows one status per day or hour, too small for an icon each.
+- **How:** Give each status its own shape on top of its color: full height for operational, a short segment for degraded, a taller one for down, hatched for maintenance, an outline for no data. Repeat the shapes in the legend next to the icon and the label, and keep the day's text in a visually hidden span and in the tooltip.
+- **Example:** docs/design/mocks/DS-p26-public-status.html (`.band li.d-*`, `.legend .sw`)
+- **Why:** Color never carries meaning alone (DESIGN.md), and a segment 6 px wide has no room for an icon.
 - **Source:** session 2026-11-30 · confidence medium
