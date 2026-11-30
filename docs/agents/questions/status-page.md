@@ -13,6 +13,7 @@
 - **Who answers:** user
 - **Partial answer:** Two periods, the last 24 hours and the last 30 days (user, 2026-11-26).
 - **Answer:** One monitor at a time, picked from a list of the monitors that have data. 24 hours: mean per hour from raw checks (inside the 7-day raw retention, D-011). 30 days: mean per day from the daily roll-ups (D-045). The mean and the slowest value are shown above the chart, as in the signal board mock (DS-p26-public-status, 2026-11-30): the roll-ups keep sum, count and maximum, not a median or a 95th percentile.
+- **Recorded as:** D-047
 
 ## Q-013 · How far back does the public status page list past incidents?
 - **Status:** answered 2026-11-26

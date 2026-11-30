@@ -46,6 +46,7 @@
 - D-033 · Writing an incident update bumps the status version
 - D-044 · The alert dispatcher: who gets which alert, once, and how they acknowledge it
 - D-046 · A public status page per organization
+- D-047 · The public response time chart and the slow-component announcement
 
 ### [Monitoring](decisions/monitoring.md)
 - D-016 · Default check interval of 5 minutes, range 1–60 minutes

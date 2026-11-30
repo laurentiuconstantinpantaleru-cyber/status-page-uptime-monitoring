@@ -58,7 +58,7 @@
 - **Rejected:** Pausing checks during maintenance (gaps in the charts).
 - **Evidence:** src/shared/incidents.ts, test/shared/incidents.test.ts
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-11-30
 
 ## D-030 · Uptime ratio from incidents and maintenance
 - **Status:** approved
@@ -117,5 +117,15 @@
 - **Why:** docs/brief.md:14 asks for a public status page per organization, and the test organization "Uptime test" showed on the public page. The user approved the plan on 2026-11-30, with `/status` kept as the page of every organization.
 - **Rejected:** Turning `/status` into a list of links or a redirect (the combined page keeps working); a list of internal slugs in the configuration (one more option to keep in step on the server); hiding by organization name (not unique).
 - **Evidence:** src/web/app.ts, src/web/status/data.ts, src/web/status/render.ts, db/migrations/0014_public_organizations.sql, test/web/status-page.test.ts, test/db/schema.test.ts
+- **Source:** user · confidence high
+- **Confirmed:** 2026-11-30
+
+## D-047 · The public response time chart and the slow-component announcement
+- **Status:** approved
+- **Date:** 2026-11-30
+- **Rule:** The chart on DS-p26-public-status shows one monitor at a time, from the page's monitors that have data. 24 hours: mean and slowest latency per UTC hour of the scheduled checks with an answer, from raw checks. 30 days: mean and slowest per UTC day, from the daily roll-ups before `daily_until` and raw checks after it (D-045). The values travel as JSON in the cached page and a small script draws the chart (D-024); without script a table shows the first monitor's 24 hours. An hour or day with checks but no answer is marked "No answers"; one without checks breaks the line. The page also renders again at the start of every hour. A slow component (D-023) gets an announcement with its last check's time and latency, never a "since".
+- **Why:** The user answered Q-012 and approved the signal board mock and this plan on 2026-11-30; the roll-ups keep sum, count and maximum, so no median or 95th percentile; the time a component became slow is not stored.
+- **Rejected:** A JSON endpoint for the chart (one more route and request per visitor); server-rendered SVG for every monitor and period (N × 2 charts in each page); median and 95th percentile (not in the roll-ups); "slow since" (not in the data).
+- **Evidence:** src/web/status/data.ts, src/web/status/model.ts, src/web/status/render.ts, src/web/views/status.html, src/web/public/status-chart.js, test/web/status-page.test.ts, test/web/status-model.test.ts, test/db/schema.test.ts
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-30
