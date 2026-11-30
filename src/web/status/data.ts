@@ -11,15 +11,29 @@ export async function readStatusVersion(db: Queryable): Promise<number> {
   return Number(rows[0]?.version ?? 0);
 }
 
-/** Every monitor, grouped by organization, with what its status, uptime and 90 daily bars need. */
-export async function loadStatusData(db: Queryable, now: Date): Promise<StatusData> {
+/**
+ * Every monitor of the public organizations, grouped by organization, with what its status, uptime
+ * and 90 daily bars need. With a slug, one public organization only, or null when there is none
+ * by that slug (D-046).
+ */
+export async function loadStatusData(db: Queryable, now: Date): Promise<StatusData>;
+export async function loadStatusData(db: Queryable, now: Date, slug: string): Promise<StatusData | null>;
+export async function loadStatusData(db: Queryable, now: Date, slug?: string): Promise<StatusData | null> {
   // The 90-day uptime reaches 90 × 24 h back, a little before the first daily bar.
   const { from } = lastDays(now, DAYS_SHOWN);
 
+  let organization: string | undefined;
+  if (slug !== undefined) {
+    const [orgs] = await db.query<RowDataPacket[]>('SELECT name FROM organizations WHERE slug = ? AND is_public', [slug]);
+    if (!orgs[0]) return null;
+    organization = orgs[0].name as string;
+  }
   const [monitors] = await db.query<RowDataPacket[]>(
     `SELECT m.id, m.name, m.created_at, m.latency_threshold_ms, o.id AS org_id, o.name AS org_name
      FROM monitors m JOIN organizations o ON o.id = m.organization_id
+     WHERE o.is_public${slug === undefined ? '' : ' AND o.slug = ?'}
      ORDER BY o.id, m.id`,
+    slug === undefined ? [] : [slug],
   );
   const [checks] = await db.query<RowDataPacket[]>(
     `SELECT monitor_id, first_at, checked_at, latency_ms FROM (
@@ -94,5 +108,5 @@ export async function loadStatusData(db: Queryable, now: Date): Promise<StatusDa
     };
     groups[groups.length - 1].monitors.push(monitor);
   }
-  return { groups };
+  return organization === undefined ? { groups } : { organization, groups };
 }

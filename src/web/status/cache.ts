@@ -9,6 +9,15 @@ export interface RenderedPage {
   validUntil: Date;
 }
 
+/** Thrown by `render` when the page no longer exists (an organization made internal, D-046):
+ *  unlike a database failure, the last copy is not served. */
+export class PageGone extends Error {
+  constructor() {
+    super('This status page does not exist.');
+    this.name = 'PageGone';
+  }
+}
+
 export interface StatusCacheDeps {
   clock: Clock;
   readVersion(): Promise<number>;
@@ -50,7 +59,7 @@ export class StatusCache {
       }
       return this.page.html;
     } catch (error) {
-      if (this.page) return this.page.html;
+      if (this.page && !(error instanceof PageGone)) return this.page.html;
       throw error;
     }
   }

@@ -41,6 +41,8 @@ export interface MonitorData {
 
 /** One card per organization, in creation order. */
 export interface StatusData {
+  /** Set on one organization's page (D-046): its name, shown in the header. */
+  organization?: string;
   groups: { name: string; monitors: MonitorData[] }[];
 }
 

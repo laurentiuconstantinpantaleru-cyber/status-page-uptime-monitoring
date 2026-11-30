@@ -141,6 +141,7 @@ export function renderStatusPage(data: StatusData, now: Date): RenderedPage {
     legend: STATUSES.map((s) => ({ status: s, label: DAY_LABEL[s] })),
     updatedIso: now.toISOString(),
     updatedHhmm: hhmm(now),
+    org: data.organization ?? null,
     ...banner(groups.flatMap((g) => g.monitors)),
   });
   return { html, validUntil: nextChange(data, now) };

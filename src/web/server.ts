@@ -26,7 +26,10 @@ const app = buildApp(
   { logger: true },
   pool
     ? {
-      status: { load: (now) => loadStatusData(pool, now), readVersion: () => readStatusVersion(pool) },
+      status: {
+        load: (now, slug) => (slug === undefined ? loadStatusData(pool, now) : loadStatusData(pool, now, slug)),
+        readVersion: () => readStatusVersion(pool),
+      },
       admin: {
         auth: mysqlAuthStore(pool),
         store: mysqlAdminStore(pool, systemClock),
