@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FakeClock } from '../../src/shared/clock.js';
-import { StatusCache } from '../../src/web/status/cache.js';
+import { PageGone, StatusCache } from '../../src/web/status/cache.js';
 
 const START = new Date('2026-11-26T14:55:00.000Z');
 const FAR = new Date('2026-12-31T00:00:00.000Z');
@@ -88,6 +88,27 @@ describe('StatusCache', () => {
     clock.advance(30_000);
 
     expect(await cache.get()).toBe('page');
+  });
+
+  it('does not serve the old copy once the page is gone (an organization made internal, D-046)', async () => {
+    const clock = new FakeClock(START);
+    let version = 1;
+    let gone = false;
+    const cache = new StatusCache({
+      clock,
+      readVersion: async () => version,
+      render: async () => {
+        if (gone) throw new PageGone();
+        return { html: 'page', validUntil: FAR };
+      },
+    });
+
+    await cache.get();
+    gone = true;
+    version += 1;
+    clock.advance(30_000);
+
+    await expect(cache.get()).rejects.toBeInstanceOf(PageGone);
   });
 
   it('rejects when the database fails before any copy exists', async () => {
