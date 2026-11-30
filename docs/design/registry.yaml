@@ -8,7 +8,9 @@ designs:
     # .org: one organization's page at /status/:slug, its name in the header (D-046)
     screenshots: [screens/DS-p26-public-status.light.png, screens/DS-p26-public-status.dark.png, screens/DS-p26-public-status.org.light.png, screens/DS-p26-public-status.org.dark.png]
     design_ref: mocks/DS-p26-public-status.html
-    status: implemented
+    # 2026-11-30: redrawn as the signal board (DESIGN.md → Signal board), not built yet; the code
+    # and the .org screenshots still follow the previous mock (git history of the mock file).
+    status: draft
   - id: DS-p26-admin-monitors
     kind: screen
     source: src/web/views/admin/monitors.html
