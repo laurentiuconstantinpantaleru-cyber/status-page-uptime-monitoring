@@ -19,6 +19,7 @@
 - PATTERN-011 · A form posts, then redirects with 303 to a page that says what happened · candidate
 - PATTERN-012 · A JSON API route group: its own plugin, the key checked in onRequest, its own error handler · candidate
 - PATTERN-013 · A once-per-period job: a unique key per (owner, period), and its side effect claimed by one UPDATE · candidate
+- PATTERN-014 · A catch-up job: a progress row locked FOR UPDATE, rows recounted and replaced, deletes until a batch deletes nothing · candidate
 
 ---
 
@@ -134,3 +135,11 @@
 - **Example:** db/migrations/0008_monthly_reports.sql, src/web/reports/store.ts (`saveReport`, `claimEmail`), src/web/reports/job.ts, test/web/report-job.test.ts
 - **Why:** No lock or queue is needed for the result to be made once, and the effect is sent once except when a process dies between the send and the UPDATE.
 - **Source:** session 2026-11-26 · confidence medium
+
+## PATTERN-014 · A catch-up job: a progress row locked FOR UPDATE, rows recounted and replaced, deletes until a batch deletes nothing
+- **Status:** candidate
+- **Use when:** A job summarises or compacts rows up to a moving point in time (roll-ups, retention) and may be re-run, restarted or run twice at once.
+- **How:** Keep how far it got in a one-row table. A pure function takes that point and `clock.now()` (PATTERN-001) and returns the spans to do. Do each span in one transaction: `SELECT … FOR UPDATE` the progress row, go on only if it still holds the span's start, `INSERT … SELECT * FROM (…) AS r ON DUPLICATE KEY UPDATE col = r.col` (recount from the source, replace, never `col = col + …`), then move the progress. Delete source rows only behind the progress read back from the database, in `LIMIT` batches, until a batch deletes nothing.
+- **Example:** db/migrations/0012_check_rollups.sql, src/shared/rollup.ts, src/web/rollups/job.ts, src/web/rollups/store.ts, test/db/schema.test.ts (`check roll-ups and raw retention`)
+- **Why:** A second run finds the progress moved and does nothing, a failed span moves nothing, and nothing is deleted before it is summarised. On `checks`, a `DELETE … ORDER BY … LIMIT` that also deletes confirmations by cascade stopped short without an error (16 of 20 rows), so a short batch does not mean none are left.
+- **Source:** session 2026-11-30 · confidence medium

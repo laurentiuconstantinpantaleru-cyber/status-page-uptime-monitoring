@@ -47,7 +47,7 @@ Telegram doar cu `TELEGRAM_BOT_TOKEN`, iar linkurile de confirmare au nevoie de 
 ## Comanda de teste
 
 ```bash
-npm test                                   # 580 de teste; cele MySQL (58) sunt sărite fără bază
+npm test                                   # 663 de teste; cele MySQL (66) sunt sărite fără bază
 npm run lint                               # tsc --noEmit + ledger-lint.py
 ```
 
@@ -56,7 +56,7 @@ Cu testele MySQL (o bază de aruncat, cu numele terminat în `_test`):
 ```bash
 docker run -d --rm --name uptime-schema-test -e MYSQL_ROOT_PASSWORD=change-me \
   -e MYSQL_DATABASE=uptime_test -p 127.0.0.1:3308:3306 mysql:8.4
-TEST_DATABASE_URL=mysql://root:change-me@localhost:3308/uptime_test npm test   # 638 de teste
+TEST_DATABASE_URL=mysql://root:change-me@localhost:3308/uptime_test npm test   # 663 de teste
 ```
 
 ## Clienții reali
@@ -79,7 +79,7 @@ Detaliile sunt în `INTERVIEW.md`, `MONITORS.md` și `docs/survey-results.md`.
 | M (succese până la închidere) | 2 | D-006, `docs/agents/decisions/incidents.md:3` | `src/shared/incidents.ts:6` (`CLOSE_AFTER = 2`); test `test/shared/incidents.test.ts:67` „resolves after 2 consecutive successes” |
 | Avertizare TLS | 30 de zile (și 7) | D-010, `docs/agents/decisions/monitoring.md:13` | **PARTIAL:** zilele rămase se calculează la fiecare check (`src/worker/check.ts:73`, test `test/worker/check.test.ts:85`), dar avertizarea nu se trimite: dispecerul de alerte există (D-044), avertizările TLS au un plan separat, neconstruit |
 | Interval implicit | 5 minute (1–60) | D-016, `docs/agents/decisions/monitoring.md:3` | `db/migrations/0001_initial_schema.sql:35` (`DEFAULT 5`), `:46` (`CHECK 1–60`); API: `src/web/api/monitor-input.ts` (implicit 5) |
-| Date brute | 7 zile, apoi roll-up orar / zilnic | D-011, `docs/agents/decisions/monitoring.md:23` | **PARTIAL:** jobul de retenție și roll-up nu există; azi niciun check nu se șterge. Q-023 (`docs/agents/questions/monitoring.md`) leagă roll-up-ul de raportul lunar |
+| Date brute | 7 zile, apoi roll-up orar (păstrat 60 de zile) / zilnic (păstrat) | D-011, D-045 (`docs/agents/decisions/monitoring.md`), Q-023 answered | `src/shared/rollup.ts` (`RAW_RETENTION_MS`, `HOURLY_RETENTION_MS`), `src/web/rollups/job.ts`, `db/migrations/0012_check_rollups.sql`; teste `test/shared/rollup.test.ts`, `test/web/rollup-job.test.ts`, `test/db/schema.test.ts` „check roll-ups and raw retention”: agregatele egale cu datele brute, a doua rulare nu schimbă nimic, nimic neagregat nu se șterge, raportul lunar dă aceeași latență după ștergere |
 | Escaladare | al doilea contact după 15 min fără confirmare (configurabil până la 60, per organizație) | D-007, `docs/agents/decisions/incidents.md:13`; D-044 | `src/shared/alerts.ts:35` (`dueKinds`); test `test/web/alerts.test.ts:147` „escalates to the secondary contacts 15 minutes after the primary alert, once; acknowledged in time, it does not”; confirmarea: `test/web/ack.test.ts:33`; commit-uri `94ff6c9`, `c7a5114` |
 
 ## Self-check — Definition of Done (brief)
@@ -110,8 +110,6 @@ Detaliile sunt în `INTERVIEW.md`, `MONITORS.md` și `docs/survey-results.md`.
   `/admin/reports`.
 - **Avertizările de expirare TLS (D-010).** Zilele rămase se calculează, dar trimiterea are un plan
   separat, neconstruit încă.
-- **Retenția de 7 zile și roll-up-ul orar / zilnic.** Jobul nu e construit (D-011). Graficele pe
-  90 de zile nu citesc agregate: pagina publică calculează uptime-ul din incidente. Q-023 e deschisă.
 - **Graficul de timp de răspuns pe pagina publică.** Nu e construit: Q-012 (perioada și monitorul
   afișat) are un răspuns propus, dar e încă `investigating`, fără confirmare.
 - **Adăugare / editare de monitoare din dashboard.** Butoanele sunt dezactivate, „coming soon” (D-037);

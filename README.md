@@ -23,6 +23,8 @@ Done, with tests:
   badge `/badge/:monitor_id.svg` (D-025, D-039, C-004; `API.md`).
 - Monthly PDF reports per organization, emailed to org admins and downloadable at
   `/admin/reports` (D-019, D-041, D-043).
+- Hourly and daily roll-ups of the scheduled checks; raw checks are deleted after 7 days, only
+  once their day is rolled; the report's mean latency reads the roll-ups (D-011, D-045).
 - Alerts by email and Telegram: the opened alert to the primary contacts, escalation to the
   secondary ones after the organization's timeout, one resolved alert; acknowledged from the
   alert's link or on `/admin/incidents` (D-007, D-044, C-002). Contacts come from
@@ -31,7 +33,6 @@ Done, with tests:
 Not done yet:
 
 - TLS expiry warnings (D-010): the days left are measured, nothing is sent yet.
-- Raw-check retention (7 days) and the hourly / daily roll-ups (D-011, Q-023).
 - The response time chart on the status page (Q-012).
 - Adding and editing monitors in the dashboard (the API can create them), scheduled maintenance,
   alert contacts and API keys from the web pages (they come from `npm run contact:add` and
