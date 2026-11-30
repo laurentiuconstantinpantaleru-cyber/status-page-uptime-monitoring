@@ -121,12 +121,12 @@ describe('runRollups', () => {
     expect(store.calls.filter((c) => c.startsWith('delete'))).toEqual(['delete raw before 2026-11-01T00:00:00.000Z']);
   });
 
-  it('deletes in batches until a batch comes back short', async () => {
+  it('deletes in batches until a batch deletes nothing', async () => {
     const store = fakeStore({ rawRows: 2 * DELETE_BATCH + 1 });
 
     await runRollups(deps(store, at('2026-12-03T00:10:00')));
 
-    expect(store.calls.filter((c) => c.startsWith('delete'))).toHaveLength(3);
+    expect(store.calls.filter((c) => c.startsWith('delete'))).toHaveLength(4);
   });
 });
 
@@ -140,14 +140,19 @@ describe('startRollups', () => {
     let release = () => {};
     let runs = 0;
     const store = fakeStore();
+    const rolled = { hourlyUntil: at('2026-12-03T00:00:00'), dailyUntil: at('2026-12-03T00:00:00') };
+    // A run reads the Clock once, at its start; its first read of the progress waits for release().
+    let held = false;
+    const clock = { now: () => { runs++; held = true; return at('2026-12-03T00:10:00'); } };
     store.progress = () => {
-      runs++;
+      if (!held) return Promise.resolve({ ...rolled });
+      held = false;
       return new Promise((resolve) => {
-        release = () => resolve({ hourlyUntil: at('2026-12-03T00:00:00'), dailyUntil: at('2026-12-03T00:00:00') });
+        release = () => resolve({ ...rolled });
       });
     };
 
-    const stop = startRollups(deps(store, at('2026-12-03T00:10:00')));
+    const stop = startRollups({ clock, store, log: () => {} });
     expect(runs).toBe(1);
     await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
     expect(runs).toBe(1);

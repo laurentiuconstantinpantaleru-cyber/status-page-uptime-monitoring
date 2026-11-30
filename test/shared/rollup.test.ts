@@ -14,7 +14,8 @@ describe('hoursToRoll', () => {
   });
 
   it('leaves an hour closed for less than 5 minutes for the next run', () => {
-    expect(hoursToRoll(at('2026-12-01T01:00:00'), at('2026-12-01T02:04:59.999'))).toEqual([
+    expect(hoursToRoll(at('2026-12-01T01:00:00'), at('2026-12-01T02:04:59.999'))).toEqual([]);
+    expect(hoursToRoll(at('2026-12-01T01:00:00'), at('2026-12-01T02:05:00'))).toEqual([
       { from: at('2026-12-01T01:00:00'), to: at('2026-12-01T02:00:00') },
     ]);
     expect(hoursToRoll(at('2026-12-01T02:00:00'), at('2026-12-01T02:59:00'))).toEqual([]);

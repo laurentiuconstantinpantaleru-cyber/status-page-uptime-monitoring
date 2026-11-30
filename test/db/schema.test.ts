@@ -1309,6 +1309,8 @@ describe.skipIf(!url)('MySQL schema', () => {
         { monitor: a, at: '2026-12-15T00:00:00.000Z', checks: 3, failed: 2, latencyCount: 2, latencySum: 600, latencyMax: 500, first: '2026-12-15T10:00:00.000Z' },
       ]);
       expect(await rows(conn, 'SELECT hourly_until, daily_until FROM rollup_state')).toEqual([{ hourly_until: HOURLY_UNTIL, daily_until: DAILY_UNTIL }]);
+      // Old confirmations deleted by cascade must not leave older raw checks behind.
+      expect((await rows(conn, 'SELECT COUNT(*) AS n FROM checks WHERE checked_at < ?', [RAW_BEFORE]))[0].n).toBe(0);
     });
 
     it('a second run, in the same hour or a minute later, changes nothing', async () => {
