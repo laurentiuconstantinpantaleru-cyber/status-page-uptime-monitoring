@@ -47,7 +47,7 @@ Telegram doar cu `TELEGRAM_BOT_TOKEN`, iar linkurile de confirmare au nevoie de 
 ## Comanda de teste
 
 ```bash
-npm test                                   # 677 de teste; cele MySQL (68) sunt sărite fără bază
+npm test                                   # 689 de teste; cele MySQL (69) sunt sărite fără bază
 npm run lint                               # tsc --noEmit + ledger-lint.py
 ```
 
@@ -56,7 +56,7 @@ Cu testele MySQL (o bază de aruncat, cu numele terminat în `_test`):
 ```bash
 docker run -d --rm --name uptime-schema-test -e MYSQL_ROOT_PASSWORD=change-me \
   -e MYSQL_DATABASE=uptime_test -p 127.0.0.1:3308:3306 mysql:8.4
-TEST_DATABASE_URL=mysql://root:change-me@localhost:3308/uptime_test npm test   # 677 de teste
+TEST_DATABASE_URL=mysql://root:change-me@localhost:3308/uptime_test npm test   # 689 de teste
 ```
 
 ## Clienții reali
@@ -111,8 +111,6 @@ Detaliile sunt în `INTERVIEW.md`, `MONITORS.md` și `docs/survey-results.md`.
   `/admin/reports`.
 - **Avertizările de expirare TLS (D-010).** Zilele rămase se calculează, dar trimiterea are un plan
   separat, neconstruit încă.
-- **Graficul de timp de răspuns pe pagina publică.** Nu e construit: Q-012 (perioada și monitorul
-  afișat) are un răspuns propus, dar e încă `investigating`, fără confirmare.
 - **Adăugare / editare de monitoare din dashboard.** Butoanele sunt dezactivate, „coming soon” (D-037);
   crearea merge prin API (`POST /api/v1/monitors`, C-004).
 - **Mentenanță programată din interfață.** Regulile recurente și ferestrele unice sunt în store și

@@ -18,7 +18,8 @@ Done, with tests:
 - Maintenance: one-off, recurring and the quick 15/30/60 min button (D-012, D-031); only the
   quick button has a page.
 - Public status page `/status` for every public organization and `/status/<slug>` for one,
-  cached in memory and dropped on a state change (D-020, D-032, D-046).
+  cached in memory and dropped on a state change (D-020, D-032, D-046), in the signal board style
+  (dark by default) with a response time chart per monitor over 24 hours or 30 days (D-047).
 - Sign-in, roles, the monitors dashboard and human-written incident updates (D-034–D-038, D-042).
 - API `/api/v1/monitors` with read/write Bearer keys, 60 requests per minute, and the public
   badge `/badge/:monitor_id.svg` (D-025, D-039, C-004; `API.md`).
@@ -34,7 +35,6 @@ Done, with tests:
 Not done yet:
 
 - TLS expiry warnings (D-010): the days left are measured, nothing is sent yet.
-- The response time chart on the status page (Q-012).
 - Adding and editing monitors in the dashboard (the API can create them), scheduled maintenance,
   alert contacts and API keys from the web pages (they come from `npm run contact:add` and
   `npm run apikey:create`).

@@ -5,12 +5,11 @@ designs:
   - id: DS-p26-public-status
     kind: screen
     source: src/web/views/status.html
-    # .org: one organization's page at /status/:slug, its name in the header (D-046)
+    # plain: the signal board mock; .org: the built page of one organization (/status/:slug, D-046), sample data
     screenshots: [screens/DS-p26-public-status.light.png, screens/DS-p26-public-status.dark.png, screens/DS-p26-public-status.org.light.png, screens/DS-p26-public-status.org.dark.png]
     design_ref: mocks/DS-p26-public-status.html
-    # 2026-11-30: redrawn as the signal board (DESIGN.md → Signal board) and confirmed by the user;
-    # not built yet: the code and the .org screenshots still follow the previous mock.
-    status: approved
+    # 2026-11-30: the signal board (DESIGN.md → Signal board), confirmed by the user and built (D-047)
+    status: implemented
   - id: DS-p26-admin-monitors
     kind: screen
     source: src/web/views/admin/monitors.html
