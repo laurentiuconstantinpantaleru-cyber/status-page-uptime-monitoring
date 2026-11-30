@@ -106,6 +106,7 @@ describe.skipIf(!url)('MySQL schema', () => {
       '0010_alerts.sql',
       '0011_seed_student_projects.sql',
       '0012_check_rollups.sql',
+      '0013_seed_more_student_projects.sql',
     ]);
 
     const applied = await rows<{ version: string; applied_at: Date }>(
@@ -235,14 +236,20 @@ describe.skipIf(!url)('MySQL schema', () => {
   });
 
   it('seeds the student projects that gave consent, once even when run twice', async () => {
+    // 0011's own three; 0013 adds more to the same organization.
     const seeded = () =>
       rows(
         conn,
         `SELECT o.name AS org_name, m.name, m.url, m.interval_minutes, m.expected_status, m.timeout_ms,
                 m.check_tls, m.keyword, m.latency_threshold_ms
          FROM monitors m JOIN organizations o ON o.id = m.organization_id
-         WHERE o.slug = 'student-projects'
+         WHERE o.slug = 'student-projects' AND m.url IN (?)
          ORDER BY m.id`,
+        [[
+          'https://peer-review-double-blind-pentru-proiecte.onrender.com/',
+          'https://pricemonitor-ma.onrender.com/catalog',
+          'https://proiectweb1-production.up.railway.app/',
+        ]],
       );
     const monitor = (name: string, url: string, keyword: string) => ({
       org_name: 'Student projects',
@@ -263,6 +270,48 @@ describe.skipIf(!url)('MySQL schema', () => {
 
     expect(await seeded()).toEqual(expected);
 
+    await conn.query(await readFile(join(MIGRATIONS_DIR, '0011_seed_student_projects.sql'), 'utf8'));
+
+    expect(await seeded()).toEqual(expected);
+    const [[{ orgs }]] = await conn.query<RowDataPacket[]>(
+      "SELECT COUNT(*) AS orgs FROM organizations WHERE slug = 'student-projects'",
+    );
+    expect(orgs).toBe(1);
+  });
+
+  it('seeds three more consenting student projects in the same organization, once even when run twice', async () => {
+    const seeded = () =>
+      rows(
+        conn,
+        `SELECT o.name AS org_name, m.name, m.url, m.interval_minutes, m.expected_status, m.timeout_ms,
+                m.check_tls, m.keyword, m.latency_threshold_ms
+         FROM monitors m JOIN organizations o ON o.id = m.organization_id
+         WHERE o.slug = 'student-projects'
+         ORDER BY m.id`,
+      );
+    const monitor = (name: string, url: string, keyword: string | null) => ({
+      org_name: 'Student projects',
+      name,
+      url,
+      interval_minutes: 5,
+      expected_status: 200,
+      timeout_ms: 30000,
+      check_tls: 1,
+      keyword,
+      latency_threshold_ms: null,
+    });
+    const expected = [
+      monitor('Peer review', 'https://peer-review-double-blind-pentru-proiecte.onrender.com/', 'Peer review'),
+      monitor('P23 Sneaker Price Monitor', 'https://pricemonitor-ma.onrender.com/catalog', 'PriceMonitor'),
+      monitor('StudRide', 'https://proiectweb1-production.up.railway.app/', 'StudRide'),
+      monitor('Portal Practică Inginerie', 'https://internshipportalwebapp-production.up.railway.app/', 'Portal Practică'),
+      monitor('web2-lab-demo', 'https://web2-lab-demo.onrender.com/', null),
+      monitor('Evaluare Digitală', 'https://exam-platform-web-ip0s.onrender.com/', 'Evaluare Digitală'),
+    ];
+
+    expect(await seeded()).toEqual(expected);
+
+    await conn.query(await readFile(join(MIGRATIONS_DIR, '0013_seed_more_student_projects.sql'), 'utf8'));
     await conn.query(await readFile(join(MIGRATIONS_DIR, '0011_seed_student_projects.sql'), 'utf8'));
 
     expect(await seeded()).toEqual(expected);

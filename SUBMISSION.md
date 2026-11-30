@@ -47,7 +47,7 @@ Telegram doar cu `TELEGRAM_BOT_TOKEN`, iar linkurile de confirmare au nevoie de 
 ## Comanda de teste
 
 ```bash
-npm test                                   # 663 de teste; cele MySQL (66) sunt sărite fără bază
+npm test                                   # 664 de teste; cele MySQL (67) sunt sărite fără bază
 npm run lint                               # tsc --noEmit + ledger-lint.py
 ```
 
@@ -56,7 +56,7 @@ Cu testele MySQL (o bază de aruncat, cu numele terminat în `_test`):
 ```bash
 docker run -d --rm --name uptime-schema-test -e MYSQL_ROOT_PASSWORD=change-me \
   -e MYSQL_DATABASE=uptime_test -p 127.0.0.1:3308:3306 mysql:8.4
-TEST_DATABASE_URL=mysql://root:change-me@localhost:3308/uptime_test npm test   # 663 de teste
+TEST_DATABASE_URL=mysql://root:change-me@localhost:3308/uptime_test npm test   # 664 de teste
 ```
 
 ## Clienții reali
@@ -68,8 +68,9 @@ Detaliile sunt în `INTERVIEW.md`, `MONITORS.md` și `docs/survey-results.md`.
   la 5 minute.
 - **Proprietari de aplicații (colegi):** un formular online cu 10 întrebări, 4 respondenți
   (`INTERVIEW.md`). Este un formular, nu 3 interviuri față în față.
-- **Proiecte ale colegilor:** 3 din 10 confirmate (`MONITORS.md`, „Student Projects (3/10
-  Confirmed — In Progress)”), în migrarea `db/migrations/0011_seed_student_projects.sql`.
+- **Proiecte ale colegilor:** 6 din 10 confirmate (`MONITORS.md`, „Student Projects (6/10
+  Confirmed — In Progress)”), în migrările `db/migrations/0011_seed_student_projects.sql` și
+  `0013_seed_more_student_projects.sql`.
 
 ## Variabilele mele
 
@@ -86,7 +87,7 @@ Detaliile sunt în `INTERVIEW.md`, `MONITORS.md` și `docs/survey-results.md`.
 
 | # | Cerință | Stare | Dovadă |
 |---|---|---|---|
-| 1 | Minim 12 monitoare reale rulează pe live de minim 14 zile; status page-ul public e accesibil | **PARTIAL** | Live din **30.11.2026, ~17:55 (UTC+2)** pe https://status.up-time.dev/status (AWS EC2); cele 14 zile se împlinesc pe 14.12.2026. Pe live rulează 5 monitoare reale; `MONITORS.md`: 5 din 12 monitoare au acord (`db/migrations/0002_seed_local_businesses.sql`, `0011_seed_student_projects.sql`). Pagina publică: `GET /status` (`src/web/app.ts`, test `test/web/status-page.test.ts:114` „shows the 90- and 30-day uptime of each component…”), commit `1d7b4ac` |
+| 1 | Minim 12 monitoare reale rulează pe live de minim 14 zile; status page-ul public e accesibil | **PARTIAL** | Live din **30.11.2026, ~17:55 (UTC+2)** pe https://status.up-time.dev/status (AWS EC2); cele 14 zile se împlinesc pe 14.12.2026. Pe live rulează 5 monitoare reale; `MONITORS.md`: 8 din 12 monitoare au acord (`db/migrations/0002_seed_local_businesses.sql`, `0011_seed_student_projects.sql`, `0013_seed_more_student_projects.sql`); cele 3 din `0013` ajung pe live la următorul deploy. Pagina publică: `GET /status` (`src/web/app.ts`, test `test/web/status-page.test.ts:114` „shows the 90- and 30-day uptime of each component…”), commit `1d7b4ac` |
 | 2 | Un incident real (sau provocat) detectat, alertat pe Telegram și închis automat | **OK** | Detectarea și închiderea automată: `test/worker/worker.test.ts:102` „opens an incident after 2 confirmed failures and resolves it after 2 successes”, commit `476f3a3`. Alertarea pe email și Telegram, o dată la deschidere și o dată la rezolvare: `test/web/alerts.test.ts:113`, `:131`, `:187`; cererea `sendMessage`: `test/web/telegram.test.ts:19`; commit `94ff6c9`. **Pe live, incident provocat:** monitorul „Incident drill” (organizația de test „Uptime test”, endpoint care răspunde HTTP 500) a fost detectat și alertat pe Telegram la 30.11.2026, 16:59 UTC (`[DOWN] Incident drill: Server errors (5xx)`), apoi închis automat pe 30.11.2026: în baza de pe live incidentul are `resolved_at` completat și alerta `resolved` trimisă, iar mesajul de rezolvare (`[RESOLVED] Incident drill is up again`) a venit pe Telegram. Alertele pe email nu sunt active pe live: SMTP (`SMTP_URL`, `MAIL_FROM`) nu e configurat |
 | 3 | Calculul de uptime cu mentenanță și incidente peste granița lunii are minim 5 teste | **OK** | `test/shared/uptime.test.ts`: 12 teste `uptime`, între care `:30` „counts for November only the part of a crossing incident outside maintenance: (719 - 1) / 719”, `:37` (aceeași întâmplare pe octombrie), `:44`, `:55`, `:67` (mentenanță suprapusă), `:81` (fereastră recurentă peste miezul nopții), `:159` (30 de zile peste granița lunii). Cod: `src/shared/uptime.ts`, commit `40da385` |
 | 4 | Scheduler-ul nu driftează și nu suprapune (test cu timp simulat) | **OK** | `test/worker/scheduler.test.ts:41` „runs a 1-minute monitor exactly 60 times in an hour”, `:51` „keeps every start on the grid when checks take 40 seconds”, `:61` „skips a slot while the previous check of the monitor still runs”, `:86` „runs 300 1-minute monitors 60 times each in an hour…”. `FakeClock` în `src/shared/clock.ts` (PATTERN-001), commit `476f3a3` |
@@ -103,7 +104,7 @@ Detaliile sunt în `INTERVIEW.md`, `MONITORS.md` și `docs/survey-results.md`.
 
 - **14 zile live.** Live-ul a pornit pe 30.11.2026, ~17:55 (UTC+2); cele 14 zile se împlinesc pe
   14.12.2026.
-- **10 proiecte ale colegilor.** 3 din 10 au acord și sunt în migrări; restul de 7 lipsesc (`MONITORS.md`).
+- **10 proiecte ale colegilor.** 6 din 10 au acord și sunt în migrări; restul de 4 lipsesc (`MONITORS.md`).
 - **Alerte pe email (PARTIAL).** SMTP (`SMTP_URL`, `MAIL_FROM`) nu e configurat pe live, deci
   alertele pe email nu sunt active acolo; contactele de email își primesc alertele abia după ce
   SMTP e setat (D-044). Tot fără SMTP, rapoartele lunare nu pleacă pe email; se descarcă din
