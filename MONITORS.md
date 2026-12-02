@@ -12,7 +12,7 @@ Live monitoring targets for the project. Minimum 12 monitors required (10 studen
 | 2 | Cafe Wien Sibiu | http://cafewien.ro/ | 25.11.2026, telefon | HTTP 200, timp de răspuns | 5 min |
 
 
-## Student Projects (6/10 Confirmed — In Progress)
+## Student Projects (9/10 Confirmed — In Progress)
 
 | # | Project Name / Colleague | URL | Interval | Check Types | Agreement Date |
 |---|---|---|---|---|---|
@@ -22,7 +22,7 @@ Live monitoring targets for the project. Minimum 12 monitors required (10 studen
 | 4 | Portal Practică Inginerie | https://internshipportalwebapp-production.up.railway.app/ | 5 min | HTTP 200, TLS, keyword "Portal Practică", timeout 30 s | Agreed (reported 2026-11-30) |
 | 5 | web2-lab-demo | https://web2-lab-demo.onrender.com/ | 5 min | HTTP 200, TLS, no keyword, timeout 30 s | Agreed (reported 2026-11-30) |
 | 6 | Evaluare Digitală | https://exam-platform-web-ip0s.onrender.com/ | 5 min | HTTP 200, TLS, keyword "Evaluare Digitală", timeout 30 s | Agreed (reported 2026-11-30) |
-| 7 | Pending | TBD | 5 min | HTTP, TLS, Latency | Pending |
-| 8 | Pending | TBD | 5 min | HTTP, TLS, Latency | Pending |
-| 9 | Pending | TBD | 5 min | HTTP, TLS, Latency | Pending |
+| 7 | UniSpace | https://unispace-ulbs.duckdns.org/ | 5 min | HTTP 200 (after the redirect to /login), TLS, keyword "UniSpace", timeout 30 s | Agreed (reported 2026-12-02) |
+| 8 | App Cămin | https://app-camin-rehearsal.vercel.app/ | 5 min | HTTP 200, TLS, keyword "Căminul Meu", timeout 30 s | Agreed (reported 2026-12-02) |
+| 9 | Arhivar | http://arhivar.swedencentral.cloudapp.azure.com/ | 5 min | HTTP 200 (the site redirects to https), no TLS check, keyword "Arhivă digitală", timeout 30 s | Agreed (reported 2026-12-02) |
 | 10 | Pending | TBD | 5 min | HTTP, TLS, Latency | Pending |

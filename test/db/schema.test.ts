@@ -108,6 +108,7 @@ describe.skipIf(!url)('MySQL schema', () => {
       '0012_check_rollups.sql',
       '0013_seed_more_student_projects.sql',
       '0014_public_organizations.sql',
+      '0015_seed_student_projects_unispace_camin_arhivar.sql',
     ]);
 
     const applied = await rows<{ version: string; applied_at: Date }>(
@@ -287,8 +288,16 @@ describe.skipIf(!url)('MySQL schema', () => {
         `SELECT o.name AS org_name, m.name, m.url, m.interval_minutes, m.expected_status, m.timeout_ms,
                 m.check_tls, m.keyword, m.latency_threshold_ms
          FROM monitors m JOIN organizations o ON o.id = m.organization_id
-         WHERE o.slug = 'student-projects'
+         WHERE o.slug = 'student-projects' AND m.url IN (?)
          ORDER BY m.id`,
+        [[
+          'https://peer-review-double-blind-pentru-proiecte.onrender.com/',
+          'https://pricemonitor-ma.onrender.com/catalog',
+          'https://proiectweb1-production.up.railway.app/',
+          'https://internshipportalwebapp-production.up.railway.app/',
+          'https://web2-lab-demo.onrender.com/',
+          'https://exam-platform-web-ip0s.onrender.com/',
+        ]],
       );
     const monitor = (name: string, url: string, keyword: string | null) => ({
       org_name: 'Student projects',
@@ -314,6 +323,46 @@ describe.skipIf(!url)('MySQL schema', () => {
 
     await conn.query(await readFile(join(MIGRATIONS_DIR, '0013_seed_more_student_projects.sql'), 'utf8'));
     await conn.query(await readFile(join(MIGRATIONS_DIR, '0011_seed_student_projects.sql'), 'utf8'));
+
+    expect(await seeded()).toEqual(expected);
+    const [[{ orgs }]] = await conn.query<RowDataPacket[]>(
+      "SELECT COUNT(*) AS orgs FROM organizations WHERE slug = 'student-projects'",
+    );
+    expect(orgs).toBe(1);
+  });
+
+  it('seeds UniSpace, App Cămin and Arhivar in the same organization, Arhivar without TLS, once even when run twice', async () => {
+    const urls = ['https://unispace-ulbs.duckdns.org/', 'https://app-camin-rehearsal.vercel.app/', 'http://arhivar.swedencentral.cloudapp.azure.com/'];
+    const seeded = () =>
+      rows(
+        conn,
+        `SELECT o.name AS org_name, m.name, m.url, m.interval_minutes, m.expected_status, m.timeout_ms,
+                m.check_tls, m.keyword, m.latency_threshold_ms
+         FROM monitors m JOIN organizations o ON o.id = m.organization_id
+         WHERE o.slug = 'student-projects' AND m.url IN (?)
+         ORDER BY m.id`,
+        [urls],
+      );
+    const monitor = (name: string, url: string, keyword: string, checkTls: number) => ({
+      org_name: 'Student projects',
+      name,
+      url,
+      interval_minutes: 5,
+      expected_status: 200,
+      timeout_ms: 30000,
+      check_tls: checkTls,
+      keyword,
+      latency_threshold_ms: null,
+    });
+    const expected = [
+      monitor('UniSpace', urls[0], 'UniSpace', 1),
+      monitor('App Cămin', urls[1], 'Căminul Meu', 1),
+      monitor('Arhivar', urls[2], 'Arhivă digitală', 0),
+    ];
+
+    expect(await seeded()).toEqual(expected);
+
+    await conn.query(await readFile(join(MIGRATIONS_DIR, '0015_seed_student_projects_unispace_camin_arhivar.sql'), 'utf8'));
 
     expect(await seeded()).toEqual(expected);
     const [[{ orgs }]] = await conn.query<RowDataPacket[]>(
