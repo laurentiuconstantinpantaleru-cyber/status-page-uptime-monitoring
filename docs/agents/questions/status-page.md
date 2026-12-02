@@ -4,8 +4,8 @@
 - **Status:** answered 2026-11-26
 - **Blocks:** Time formatting on DS-p26-public-status (incident updates, maintenance banner, "Updated" time, chart axis).
 - **Who answers:** user
-- **Answer:** UTC, labelled "UTC" next to each time, and the footer states that all times are in UTC (user's redesign brief for DS-p26-public-status, 2026-11-26).
-- **Confirmed:** 2026-11-26
+- **Answer:** UTC, labelled "UTC" next to each time, and the footer states that all times are in UTC (user's redesign brief for DS-p26-public-status, 2026-11-26). Replaced on 2026-12-02: times are shown in Romania time (D-049).
+- **Recorded as:** D-049
 
 ## Q-012 · What period and which monitor does the public response time chart show?
 - **Status:** answered 2026-11-30

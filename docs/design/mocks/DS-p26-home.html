@@ -348,7 +348,7 @@ const HOME = {
   },
 };
 HOME.long.cards = HOME.normal.cards.map(([i, t, d, l], n) => n === 1
-  ? [i, 'Incidents with human-written updates that go from Investigating to Identified, Monitoring and Resolved', d + ' Every update has its time in UTC and is kept on the status page after the incident closes.', 'How incidents open, update and close']
+  ? [i, 'Incidents with human-written updates that go from Investigating to Identified, Monitoring and Resolved', d + ' Every update has its time in Romania time and is kept on the status page after the incident closes.', 'How incidents open, update and close']
   : n === 4 ? [i, t, d + ' The page drops its cache within 30 seconds of a status change.', 'About the public status page and its cache'] : [i, t, d, l]);
 
 const corners = '<span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>';

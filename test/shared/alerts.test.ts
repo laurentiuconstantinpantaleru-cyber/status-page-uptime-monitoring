@@ -69,8 +69,8 @@ describe('alertMessage (D-013)', () => {
       'Bookings API is down: Timeout.',
       'URL: https://api.bookings.example/health',
       'Error: no HTTP response',
-      'Down since: 2026-12-01 10:02 UTC',
-      'Last successful check: 15 min ago (2026-12-01 09:57 UTC)',
+      'Down since: 2026-12-01 12:02 EET',
+      'Last successful check: 15 min ago (2026-12-01 11:57 EET)',
       'Acknowledge: https://status.example/ack/abc',
       'Organization: Campus projects',
     ].join('\n'));
@@ -106,7 +106,7 @@ describe('alertMessage (D-013)', () => {
     expect(m.text).toBe([
       'Bookings API is up again after 1 h 5 min.',
       'URL: https://api.bookings.example/health',
-      'Down from 2026-12-01 10:02 UTC to 2026-12-01 11:07 UTC (Timeout).',
+      'Down from 2026-12-01 12:02 EET to 2026-12-01 13:07 EET (Timeout).',
       'Organization: Campus projects',
     ].join('\n'));
   });

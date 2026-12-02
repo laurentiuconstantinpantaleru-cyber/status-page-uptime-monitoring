@@ -92,7 +92,7 @@
 </div>
 <div id="content"></div>
   <footer class="site-footer">
-    <div class="f-notes"><p>All times are in UTC.</p></div>
+    <div class="f-notes"><p>Times are Romania time (EET, EEST in summer).</p></div>
     <a href="DS-p26-public-status.html">Back to the status page</a>
   </footer>
 </main>
@@ -133,7 +133,7 @@
     return out;
   }
   var SENT = {
-    emailed: function (y, m) { return I.ok + '<span>Emailed to 2 org admins on 1 ' + MONTHS[m % 12].slice(0, 3) + ' ' + (m === 12 ? y + 1 : y) + ', 00:00 UTC.</span>'; },
+    emailed: function (y, m) { return I.ok + '<span>Emailed to 2 org admins on 1 ' + MONTHS[m % 12].slice(0, 3) + ' ' + (m === 12 ? y + 1 : y) + ', 00:00 EET.</span>'; },
     retrying: function () { return I.degraded + '<span>Not emailed yet: the mail server did not take it. It is tried again every hour.</span>'; },
     ondemand: function () { return I.nodata + '<span>Made when you download it. Months before reports existed were not emailed.</span>'; }
   };

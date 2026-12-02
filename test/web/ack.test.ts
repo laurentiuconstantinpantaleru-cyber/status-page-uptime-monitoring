@@ -25,7 +25,7 @@ describe('GET /ack/:token (DS-p26-ack)', () => {
     expect(response.headers['x-robots-tag']).toBe('noindex');
     expect(response.body).toContain('<h1 id="ack-title">Acknowledge incident</h1>');
     expect(response.body).toContain('<h2>Bookings API timed out</h2>');
-    expect(response.body).toContain('Campus projects · down since <span class="num">14:02 UTC</span> · <span class="num">53 min</span>');
+    expect(response.body).toContain('Campus projects · down since <span class="num">16:02 EET</span> · <span class="num">53 min</span>');
     expect(response.body).toContain(`<form method="post" action="/ack/${ACK_TOKEN}"><button class="submit" type="submit">Acknowledge</button></form>`);
     expect(h.ack.acks).toEqual([]);
   });
@@ -39,7 +39,7 @@ describe('GET /ack/:token (DS-p26-ack)', () => {
     expect(h.ack.acks).toEqual([{ incidentId: INCIDENT_A, at: NOW }]);
 
     const page = await get(h.app, `/ack/${ACK_TOKEN}?done=1`);
-    expect(page.body).toContain('<strong>Acknowledged at 14:55 UTC.</strong>The secondary contacts will not be alerted.');
+    expect(page.body).toContain('<strong>Acknowledged at 16:55 EET.</strong>The secondary contacts will not be alerted.');
     expect(page.body).not.toContain('<form method="post"');
   });
 
@@ -52,14 +52,14 @@ describe('GET /ack/:token (DS-p26-ack)', () => {
     expect((await post(h.app, `/ack/${ACK_TOKEN}`, {})).statusCode).toBe(303);
     expect(h.ack.acks).toEqual([]);
     const page = await get(h.app, `/ack/${ACK_TOKEN}`);
-    expect(page.body).toContain('<strong>Already acknowledged at 14:12 UTC by Andrei Admin.</strong>');
+    expect(page.body).toContain('<strong>Already acknowledged at 16:12 EET by Andrei Admin.</strong>');
   });
 
   it('acknowledged through a link: says so instead of a name', async () => {
     h = harness();
     [...h.ack.incidents.values()][0].acknowledgedAt = new Date('2026-11-26T14:12:00.000Z');
 
-    expect((await get(h.app, `/ack/${ACK_TOKEN}`)).body).toContain('<strong>Already acknowledged at 14:12 UTC through an alert link.</strong>');
+    expect((await get(h.app, `/ack/${ACK_TOKEN}`)).body).toContain('<strong>Already acknowledged at 16:12 EET through an alert link.</strong>');
   });
 
   it('a resolved incident has nothing to acknowledge', async () => {
@@ -121,7 +121,7 @@ describe('Acknowledge on /admin/incidents (DS-p26-admin-incidents)', () => {
 
     const after = await get(h.app, `/admin/incidents?acked=${INCIDENT_A}`, cookie);
     expect(after.body).toContain('<p class="acked" role="status">');
-    expect(after.body).toContain('<span>Acknowledged by you at 14:55 UTC.</span>');
+    expect(after.body).toContain('<span>Acknowledged by you at 16:55 EET.</span>');
     expect(after.body).not.toContain(`action="/admin/incidents/${INCIDENT_A}/ack"`);
   });
 
@@ -133,8 +133,8 @@ describe('Acknowledge on /admin/incidents (DS-p26-admin-incidents)', () => {
     const page = await get(h.app, '/admin/incidents', await signIn(h.app, 'member'));
 
     expect(page.body).toContain('<p class="acked" role="note">');
-    expect(page.body).toContain('<span>Acknowledged by Andrei Admin at 14:12 UTC.</span>');
-    expect(page.body).toContain('<span>Acknowledged through an alert link at 14:20 UTC.</span>');
+    expect(page.body).toContain('<span>Acknowledged by Andrei Admin at 16:12 EET.</span>');
+    expect(page.body).toContain('<span>Acknowledged through an alert link at 16:20 EET.</span>');
     expect(page.body).not.toContain('/ack"');
   });
 

@@ -59,7 +59,7 @@ describe('GET /status', () => {
     expect(response.body).toContain('<span>Operational</span>');
     expect(count(response.body, '<li class="d-')).toBe(90);
     expect(response.body).toContain('1 component<');
-    expect(response.body).toContain('Updated <time datetime="2026-11-26T14:55:00.000Z">14:55 UTC</time>');
+    expect(response.body).toContain('Updated <time datetime="2026-11-26T14:55:00.000Z">16:55 EET</time>');
   });
 
   it('renders several monitors in one card per organization, in order', async () => {
@@ -142,10 +142,10 @@ describe('GET /status', () => {
       expect(body).toContain('<h2 id="notices-title">Announcements</h2>');
       expect(body).toContain('<span class="n-stage">Identified</span>');
       expect(body).toContain('<h2 id="active-title-0">Bookings API timed out</h2>');
-      expect(body).toContain('Affects Bookings API · since <time datetime="2026-11-26T14:02:00.000Z">14:02 UTC</time> · down for <span class="num">53 min</span>');
+      expect(body).toContain('Affects Bookings API · since <time datetime="2026-11-26T14:02:00.000Z">16:02 EET</time> · down for <span class="num">53 min</span>');
       expect(body).toContain('Updates (2)');
       expect(body.indexOf('failed storage volume')).toBeLessThan(body.indexOf('Requests to the Bookings API time out'));
-      expect(body).toContain('<time datetime="2026-11-26T14:31:00.000Z">14:31 UTC</time>');
+      expect(body).toContain('<time datetime="2026-11-26T14:31:00.000Z">16:31 EET</time>');
     });
 
     it('shows an active incident without updates as such, with no written text', async () => {
@@ -388,10 +388,10 @@ describe('signal board (DS-p26-public-status, D-047)', () => {
     ] }] })).body;
 
     expect(body).toContain('Planned maintenance on Bistro table bookings');
-    expect(body).toContain('Affects Bistro table bookings · from <time datetime="2026-11-26T14:00:00.000Z">14:00 UTC</time> to <time datetime="2026-11-26T15:30:00.000Z">15:30 UTC</time>');
+    expect(body).toContain('Affects Bistro table bookings · from <time datetime="2026-11-26T14:00:00.000Z">16:00 EET</time> to <time datetime="2026-11-26T15:30:00.000Z">17:30 EET</time>');
     expect(body).toContain('Planned work. Checks keep running; it does not count as downtime.');
     expect(body).toContain('Campus events app is slow');
-    expect(body).toContain('Affects Campus events app · last check <time datetime="2026-11-26T14:50:00.000Z">14:50 UTC</time>, <span class="num">1240 ms</span>');
+    expect(body).toContain('Affects Campus events app · last check <time datetime="2026-11-26T14:50:00.000Z">16:50 EET</time>, <span class="num">1240 ms</span>');
     const slow = body.slice(body.indexOf('Campus events app is slow'));
     expect(slow.slice(0, slow.indexOf('</li>'))).not.toContain('since');
   });
@@ -404,6 +404,18 @@ describe('signal board (DS-p26-public-status, D-047)', () => {
     expect(legend).toContain('Operational');
     expect(legend).toContain('No data');
     expect(legend).not.toContain('Degraded');
+  });
+
+  it('labels the chart with Romania hours and UTC days from the server, and says what the times are in (D-049)', async () => {
+    const body = (await get({ groups: [{ name: 'Campus', monitors: [monitor('Bookings API', WITH_TIMES)] }] })).body;
+    const json = JSON.parse(/<script type="application\/json" id="chart-data">([^<]*)<\/script>/.exec(body)![1]);
+
+    expect(json.hourLabels).toHaveLength(24);
+    expect(json.hourLabels.slice(-2)).toEqual(['15:00', '16:00']);
+    expect(json.dayLabels.slice(-1)).toEqual(['26 Nov']);
+    expect(body).toContain('<p>Times are Romania time (EET, EEST in summer).</p>');
+    expect(body).toContain('Each day runs from 02:00 (03:00 in summer) Romania time.');
+    expect(body).not.toContain('All times are in UTC.');
   });
 
   it('sends the response times of the monitors with data as JSON, and a table of the first one for no script', async () => {
@@ -419,9 +431,9 @@ describe('signal board (DS-p26-public-status, D-047)', () => {
     expect(json.monitors[0].hours).toHaveLength(24);
     expect(json.monitors[0].days).toHaveLength(30);
     expect(json.monitors[0].hours.slice(-2)).toEqual([[120, 180, 12], [null, null, 11]]);
-    expect(body).toContain('<th scope="col">Hour (UTC)</th>');
-    expect(body).toContain('<td>13:00</td><td>120 ms</td>');
-    expect(body).toContain('<td>14:00</td><td>no answers</td>');
+    expect(body).toContain('<th scope="col">Hour (Romania time)</th>');
+    expect(body).toContain('<td>15:00</td><td>120 ms</td>');
+    expect(body).toContain('<td>16:00</td><td>no answers</td>');
   });
 
   it('has no chart when no monitor has response times', async () => {

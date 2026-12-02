@@ -85,7 +85,7 @@
   <a class="back" href="DS-p26-public-status.html">Back to the status page</a>
 </section>
   <footer class="site-footer">
-    <div class="f-notes"><p>All times are in UTC.</p></div>
+    <div class="f-notes"><p>Times are Romania time (EET, EEST in summer).</p></div>
     <a href="DS-p26-public-status.html">Back to the status page</a>
   </footer>
 </main>
@@ -121,18 +121,18 @@
   function inc(icon, meta) {
     return '<div class="inc">' + icon + '<div><h2>' + esc(title) + '</h2><p class="meta">' + meta + '</p></div></div>';
   }
-  var openMeta = 'Campus projects · down since <span class="num">14:02 UTC</span> · <span class="num">53 min</span>';
+  var openMeta = 'Campus projects · down since <span class="num">14:02 EET</span> · <span class="num">53 min</span>';
   var box = document.getElementById('box'), lead = document.getElementById('lead');
   if (state === 'invalid') {
     document.getElementById('ack-title').textContent = 'This link does not work';
     lead.textContent = 'It may be cut short by your mail app, or the incident it was for was deleted. Signed-in members can acknowledge incidents in the admin panel.';
     box.innerHTML = '<p class="explain">Copy the whole link from the alert, or open <a href="DS-p26-admin-incidents.html">Incidents</a> after you log in.</p>';
   } else if (state === 'done') {
-    box.innerHTML = inc(OUT, openMeta) + '<p class="done" role="status">' + OK + '<span><strong>Acknowledged at 14:55 UTC.</strong>The secondary contacts will not be alerted. Everyone alerted gets a message when it is resolved.</span></p>';
+    box.innerHTML = inc(OUT, openMeta) + '<p class="done" role="status">' + OK + '<span><strong>Acknowledged at 14:55 EET.</strong>The secondary contacts will not be alerted. Everyone alerted gets a message when it is resolved.</span></p>';
   } else if (state === 'already') {
-    box.innerHTML = inc(OUT, openMeta) + '<p class="done" role="status">' + OK + '<span><strong>Already acknowledged at 14:12 UTC by Andrei Admin.</strong>Nothing more to do here. Everyone alerted gets a message when it is resolved.</span></p>';
+    box.innerHTML = inc(OUT, openMeta) + '<p class="done" role="status">' + OK + '<span><strong>Already acknowledged at 14:12 EET by Andrei Admin.</strong>Nothing more to do here. Everyone alerted gets a message when it is resolved.</span></p>';
   } else if (state === 'resolved') {
-    box.innerHTML = inc(OK, 'Campus projects · down from <span class="num">14:02</span> to <span class="num">14:55 UTC</span>') +
+    box.innerHTML = inc(OK, 'Campus projects · down from <span class="num">14:02</span> to <span class="num">14:55 EET</span>') +
       '<p class="explain">This incident is resolved: the monitor is up again. There is nothing to acknowledge.</p>';
   } else {
     box.innerHTML = inc(OUT, openMeta) +

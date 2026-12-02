@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Eta } from 'eta';
 import type { Status } from './status/model.js';
+import { ZONE_NOTE } from '../shared/time.js';
 
 /** What the web pages share: the template engine, the stylesheets, the icons and the header. */
 
@@ -62,5 +63,5 @@ export interface HeaderView {
 
 /** Renders a view from `src/web/views/` with what every page needs. */
 export function render(template: string, view: Record<string, unknown>): string {
-  return eta.render(template, { product: PRODUCT, icons: ICONS, smallIcons: SMALL_ICONS, images: IMAGES, defaultTheme: 'dark', ...view });
+  return eta.render(template, { product: PRODUCT, icons: ICONS, smallIcons: SMALL_ICONS, images: IMAGES, zoneNote: ZONE_NOTE, defaultTheme: 'dark', ...view });
 }

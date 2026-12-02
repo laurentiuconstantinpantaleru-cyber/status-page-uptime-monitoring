@@ -139,7 +139,7 @@ describe('days', () => {
   it('says since when an incident still open today began', () => {
     const m = monitor({ incidents: [{ startedAt: new Date('2026-11-26T14:02:00.000Z'), resolvedAt: null }] });
 
-    expect(days(m, NOW)[89]).toMatchObject({ status: 'outage', detail: 'Down since 14:02 UTC' });
+    expect(days(m, NOW)[89]).toMatchObject({ status: 'outage', detail: 'Down since 16:02 EET' });
   });
 
   it('marks a maintenance day, and a down day wins over it', () => {

@@ -112,7 +112,7 @@ dialog .row { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-conte
   </form>
 </dialog>
   <footer class="site-footer">
-    <div class="f-notes"><p>All times are in UTC.</p></div>
+    <div class="f-notes"><p>Times are Romania time (EET, EEST in summer).</p></div>
     <a href="DS-p26-public-status.html">Back to the status page</a>
   </footer>
 </main>
@@ -160,7 +160,7 @@ var LONG = [
 var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
 function row(m, i) {
-  var last = m[4] ? '<span class="num">' + m[4] + ' UTC</span>' + (m[5] ? ' · <span class="num">' + m[5] + ' ms</span>' : ' · no answer') : 'No checks yet';
+  var last = m[4] ? '<span class="num">' + m[4] + ' EET</span>' + (m[5] ? ' · <span class="num">' + m[5] + ' ms</span>' : ' · no answer') : 'No checks yet';
   return '<li class="mon" data-i="' + i + '">' +
     '<div class="m-name"><strong>' + esc(m[0]) + '</strong><code>' + esc(m[1]) + '</code></div>' +
     '<div class="m-status"><span class="badge">' + ICON[m[2]] + '<span>' + LABEL[m[2]] + '</span></span></div>' +

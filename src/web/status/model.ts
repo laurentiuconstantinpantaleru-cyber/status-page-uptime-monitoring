@@ -1,4 +1,5 @@
 import { formatUptime, lastDays, uptime } from '../../shared/uptime.js';
+import { timeText } from '../../shared/time.js';
 
 /** What the public status page shows for a monitor, a day, or the whole page. */
 export type Status = 'ok' | 'degraded' | 'outage' | 'maint' | 'nodata';
@@ -106,8 +107,6 @@ export function worstOf(statuses: Status[]): Status {
 
 export const startOfUtcDay = (at: Date) => new Date(Math.floor(at.getTime() / DAY_MS) * DAY_MS);
 
-export const hhmm = (at: Date) => at.toISOString().slice(11, 16);
-
 export function duration(ms: number): string {
   const minutes = Math.max(1, Math.round(ms / MINUTE));
   const h = Math.floor(minutes / 60);
@@ -153,7 +152,7 @@ export function days(monitor: MonitorData, now: Date): Day[] {
     if (down.length > 0) {
       const ongoing = down.find((i) => isOpen(i) && ago === 0);
       const detail = ongoing && ongoing.startedAt >= from
-        ? `Down since ${hhmm(ongoing.startedAt)} UTC`
+        ? `Down since ${timeText(ongoing.startedAt)}`
         : `Down for ${duration(down.reduce((ms, i) => ms + overlap(i.startedAt, i.resolvedAt ?? now, from, to), 0))}`;
       result.push({ date: from, status: 'outage', detail });
       continue;

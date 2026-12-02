@@ -63,7 +63,7 @@ describe('GET /admin/reports (DS-p26-admin-reports)', () => {
     expect(count(response.body, 'class="month"')).toBe(3);
     expect(response.body).toContain('<h3>October 2026</h3>');
     expect(response.body).toContain('Not emailed yet: the mail server did not take it. It is tried again every hour.');
-    expect(response.body).toContain('Emailed to 2 org admins on 1 Oct 2026, 00:00 UTC.');
+    expect(response.body).toContain('Emailed to 2 org admins on 1 Oct 2026, 03:00 EEST.');
     expect(response.body).toContain('Made when you download it. Months before reports existed were not emailed.');
     expect(response.body).toContain(
       `<a class="pill download" href="/admin/reports/${ORG_A}/2026-10.pdf" download>Download PDF<span class="visually-hidden"> for Campus projects, October 2026</span></a>`,
@@ -83,7 +83,7 @@ describe('GET /admin/reports (DS-p26-admin-reports)', () => {
     h.reports.orgs[0].reports = [{ month: '2026-10', emailedAt: new Date('2026-11-01T00:00:00.000Z'), emailedTo: 1, lastError: null }];
     const response = await get(h.app, '/admin/reports', await signIn(h.app, 'orgAdmin'));
 
-    expect(response.body).toContain('Emailed to 1 org admin on 1 Nov 2026, 00:00 UTC.');
+    expect(response.body).toContain('Emailed to 1 org admin on 1 Nov 2026, 02:00 EET.');
   });
 
   it('shows a global admin every organization under its name', async () => {

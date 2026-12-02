@@ -128,3 +128,13 @@
 - **Evidence:** Dockerfile, deploy/compose.prod.yml, deploy/Caddyfile, .github/workflows/ci.yml; publicsuffix.org list checked 2026-11-26 (no sslip.io, no nip.io)
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-26
+
+## D-049 · Times are shown in Romania time; stored and calculated in UTC
+- **Status:** approved
+- **Date:** 2026-12-02
+- **Rule:** Every time shown to people (public status page and its chart, incident updates, admin pages, monthly report PDF, Telegram and email alerts, the acknowledgment page) is in `Europe/Bucharest`, with summer time by the time zone rules, and carries its abbreviation: `EET` (UTC+2) or `EEST` (UTC+3), e.g. `14:02 EET`. One helper in `src/shared/time.ts` formats every such time (and date) from a UTC `Date`, with `Intl.DateTimeFormat` and `timeZone: 'Europe/Bucharest'`; the abbreviation comes from the offset, since `Intl` writes `GMT+2`. The chart's labels are made by the same helper on the server and sent with the chart's data. Storage, queries, uptime, roll-ups, daily bands, the 30-day chart's days and the report's month stay in UTC (D-020, D-030, D-041, D-045). The JSON API stays UTC ISO 8601 (C-004). Footers say "Times are Romania time (EET, EEST in summer)." A daily band day and a chart day stay a UTC day, labelled with its UTC date; the legend says a day runs from 02:00 (03:00 in summer) Romania time. The report PDF says "The month runs in UTC; times are Romania time (EET/EEST)." The recurring maintenance start time stays UTC (D-031).
+- **Why:** The user asked for it and approved it on 2026-12-02, with the four points above: the people who read the page and the alerts are in Romania.
+- **Rejected:** The browser's own time zone (alerts and PDFs have no browser, and one page would show two zones); "ora României" as the label (the interface is in English, CONTEXT.md); moving days and months to Romania time (a calculation change, not asked).
+- **Evidence:** src/shared/time.ts, test/shared/time.test.ts, src/shared/alerts.ts, src/web/status/render.ts, src/web/public/status-chart.js, src/web/reports/pdf.ts, src/web/admin/render.ts, Q-011
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-02

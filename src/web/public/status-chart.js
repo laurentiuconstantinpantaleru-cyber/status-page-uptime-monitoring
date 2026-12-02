@@ -5,7 +5,6 @@
   var box = document.getElementById('chart'), select = document.getElementById('chart-monitor');
   var rows = document.getElementById('chart-rows'), unit = rows.parentNode.querySelector('thead th');
   var SVG = 'http://www.w3.org/2000/svg', HOUR = 3600e3, DAY = 864e5;
-  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   document.getElementById('chart-controls').hidden = false;
 
   function el(name, attrs, text) {
@@ -15,10 +14,8 @@
     return node;
   }
   function period() { return document.querySelector('input[name="period"]:checked').value; }
-  function label(i, p) {
-    var d = new Date(Date.parse(p === 'hours' ? data.hourStart : data.dayStart) + i * (p === 'hours' ? HOUR : DAY));
-    return p === 'hours' ? String(d.getUTCHours()).padStart(2, '0') + ':00' : d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()];
-  }
+  /* The labels come from the server's one formatter (D-049): hours in Romania time, days as their UTC date. */
+  function label(i, p) { return (p === 'hours' ? data.hourLabels : data.dayLabels)[i]; }
 
   function draw() {
     var m = data.monitors[Number(select.value)], p = period(), points = m[p];
@@ -61,7 +58,7 @@
     svg.appendChild(el('text', { 'class': 'axis', x: W - R, y: H - 6, 'text-anchor': 'end' }, ends[1]));
     box.replaceChildren(svg);
 
-    unit.textContent = p === 'hours' ? 'Hour (UTC)' : 'Day';
+    unit.textContent = p === 'hours' ? 'Hour (Romania time)' : 'Day (UTC)';
     rows.replaceChildren();
     points.forEach(function (v, i) {
       var tr = document.createElement('tr'), a = document.createElement('td'), b = document.createElement('td');

@@ -20,7 +20,7 @@ describe('GET /admin/monitors (DS-p26-admin-monitors, D-037)', () => {
     expect(count(response.body, 'class="mon"')).toBe(1);
     expect(response.body).toContain('<strong>Bookings API</strong><code>https://api.bookings.example/health</code>');
     expect(response.body).toContain('<span>Down</span>');
-    expect(response.body).toContain('Every <span class="num">1 min</span> · Last check: <span class="num">14:54 UTC</span> · no answer');
+    expect(response.body).toContain('Every <span class="num">1 min</span> · Last check: <span class="num">16:54 EET</span> · no answer');
     expect(response.body).not.toContain('Hug The Mug');
     expect(count(response.body, `action="/admin/monitors/${MONITOR_A}/maintenance"`)).toBe(3);
     expect(response.body).toContain('<button type="submit" name="minutes" value="30">30 minutes</button>');
@@ -46,7 +46,7 @@ describe('GET /admin/monitors (DS-p26-admin-monitors, D-037)', () => {
     expect(response.body).toContain('<h2 class="group-name">Campus projects</h2>');
     expect(response.body).toContain('<h2 class="group-name">Local businesses</h2>');
     expect(count(response.body, 'class="mon"')).toBe(2);
-    expect(response.body).toContain('Last check: <span class="num">14:50 UTC</span> · <span class="num">182 ms</span>');
+    expect(response.body).toContain('Last check: <span class="num">16:50 EET</span> · <span class="num">182 ms</span>');
   });
 
   it('header: Dashboard is current, Incidents is linked, Log out replaces Login', async () => {

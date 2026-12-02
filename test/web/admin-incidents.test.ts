@@ -57,7 +57,7 @@ describe('GET /admin/incidents (DS-p26-admin-incidents, D-038)', () => {
     expect(open).toContain('The bookings API does not answer.');
     expect(open).toContain('<h3 id="t-42">Campus events app returned server errors</h3>');
     expect(open).toContain('No updates yet.');
-    expect(open).toContain('Started <span class="num">14:02 UTC</span> · down for <span class="num">53 min</span>');
+    expect(open).toContain('Started <span class="num">16:02 EET</span> · down for <span class="num">53 min</span>');
     expect(count(open, '<form class="form" method="post" action="/admin/incidents/')).toBe(2);
     expect(open).toContain('<input type="radio" name="stage" value="monitoring">Monitoring</label>');
     expect(open).not.toContain('checked');

@@ -1,4 +1,5 @@
 import { CAUSE_LABEL } from './report.js';
+import { dateTimeText } from './time.js';
 
 // Which alerts an incident is due, and what they say (D-007, D-013, D-044). Pure, so the rules
 // are tested with plain dates (D-004). The dispatcher sends; this only decides and words.
@@ -40,7 +41,8 @@ export function dueKinds(i: AlertIncident, now: Date): AlertKind[] {
   return kinds;
 }
 
-const utc = (d: Date) => `${d.toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+/** Romania time (D-049): `2026-12-01 12:02 EET`. */
+const shown = dateTimeText;
 
 /** "28 min", "1 h 5 min": the same words as the reports and the status page. */
 function span(ms: number): string {
@@ -63,7 +65,7 @@ export function alertMessage(kind: AlertKind, i: AlertIncident, now: Date, ackUr
       text: [
         `${i.monitor} is up again after ${span(end.getTime() - i.startedAt.getTime())}.`,
         `URL: ${i.url}`,
-        `Down from ${utc(i.startedAt)} to ${utc(end)} (${cause}).`,
+        `Down from ${shown(i.startedAt)} to ${shown(end)} (${cause}).`,
         `Organization: ${i.organization}`,
       ].join('\n'),
     };
@@ -72,7 +74,7 @@ export function alertMessage(kind: AlertKind, i: AlertIncident, now: Date, ackUr
     ? `${i.monitor} is down: ${cause}.`
     : `${i.monitor} has been down for ${span(now.getTime() - i.startedAt.getTime())} and nobody has acknowledged it: ${cause}.`;
   const lastSuccess = i.lastSuccessAt
-    ? `${span(now.getTime() - i.lastSuccessAt.getTime())} ago (${utc(i.lastSuccessAt)})`
+    ? `${span(now.getTime() - i.lastSuccessAt.getTime())} ago (${shown(i.lastSuccessAt)})`
     : 'none yet';
   return {
     subject: `[${kind === 'opened' ? 'DOWN' : 'ESCALATED'}] ${i.monitor}: ${cause}`,
@@ -80,7 +82,7 @@ export function alertMessage(kind: AlertKind, i: AlertIncident, now: Date, ackUr
       first,
       `URL: ${i.url}`,
       `Error: ${i.httpStatus === null ? 'no HTTP response' : `HTTP ${i.httpStatus}`}`,
-      `Down since: ${utc(i.startedAt)}`,
+      `Down since: ${shown(i.startedAt)}`,
       `Last successful check: ${lastSuccess}`,
       `Acknowledge: ${ackUrl ?? 'in the admin panel, Incidents'}`,
       `Organization: ${i.organization}`,

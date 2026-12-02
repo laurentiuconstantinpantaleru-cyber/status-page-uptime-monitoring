@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import PDFDocument from 'pdfkit';
 import type { Report } from '../../shared/report.js';
+import { dateTimeText, utcDateText } from '../../shared/time.js';
 
 // The monthly report as a PDF, drawn with pdfkit: a library, no browser (D-019). The standard PDF
 // fonts have no ș or ț, so DejaVu Sans is embedded (assets/fonts, Bitstream Vera licence).
@@ -21,7 +22,6 @@ const ROW_GAP = 6;
 const COLUMNS = [195, 70, 60, 85, 85];
 const HEADINGS = ['Monitor', 'Uptime', 'Incidents', 'Downtime', 'Mean latency'];
 
-const day = (d: Date) => `${d.getUTCDate()} ${d.toLocaleString('en', { month: 'short', timeZone: 'UTC' })} ${d.getUTCFullYear()}`;
 
 export function renderReportPdf(report: Report): Promise<Buffer> {
   const doc = new PDFDocument({
@@ -55,7 +55,7 @@ export function renderReportPdf(report: Report): Promise<Buffer> {
   doc.moveDown(0.2).font('regular').fontSize(13).text(report.organization, { width });
   const last = new Date(report.to.getTime() - 1);
   doc.moveDown(0.2).fontSize(10).fillColor(SECONDARY)
-    .text(`${report.title}: ${day(report.from)} to ${day(last)}, UTC. Generated ${report.generatedAt.toISOString().slice(0, 16).replace('T', ' ')} UTC.`, { width });
+    .text(`${report.title}: ${utcDateText(report.from)} to ${utcDateText(last)}. Generated ${dateTimeText(report.generatedAt)}.`, { width });
 
   /* ---------- Uptime per monitor ---------- */
   heading('Uptime per monitor');
@@ -118,7 +118,7 @@ export function renderReportPdf(report: Report): Promise<Buffer> {
     : 'No check got a response this month.');
 
   doc.moveDown(2).font('regular').fontSize(8).fillColor(SECONDARY).text(
-    'Uptime counts confirmed incidents and leaves maintenance windows out. Downtime is outside maintenance. Mean latency is over scheduled checks that got a response. All times are UTC.',
+    'Uptime counts confirmed incidents and leaves maintenance windows out. Downtime is outside maintenance. Mean latency is over scheduled checks that got a response. The month runs in UTC; times are Romania time (EET/EEST).',
     left, doc.y, { width },
   );
 

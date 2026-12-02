@@ -28,6 +28,7 @@
 - D-009 · Explicit out-of-scope architectural and functional boundaries
 - D-027 · Scheduling and work split of check workers
 - D-029 · Production on one VPS, deployed from CI after the tests
+- D-049 · Times are shown in Romania time; stored and calculated in UTC
 
 ### [Auth](decisions/auth.md)
 - D-034 · Passwords hashed with bcrypt; accounts created from the command line

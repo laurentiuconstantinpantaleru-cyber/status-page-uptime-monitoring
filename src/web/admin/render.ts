@@ -1,6 +1,7 @@
 import { css, render, type HeaderView } from '../page.js';
-import { duration, hhmm } from '../status/model.js';
-import { LABEL, incidentTitle, longDay, stageLabel, timeline, utcTime } from '../status/render.js';
+import { duration } from '../status/model.js';
+import { LABEL, incidentTitle, shownTime, stageLabel, timeline } from '../status/render.js';
+import { localDayText, shortDateText, timeText } from '../../shared/time.js';
 import type { UpdateErrors } from './incidents.js';
 import { STAGES } from './incidents.js';
 import { monthTitle } from '../../shared/report.js';
@@ -71,7 +72,7 @@ export function renderMonitors(view: MonitorsView): string {
       status: m.status,
       label: LABEL[m.status],
       interval: m.intervalMinutes,
-      last: m.lastCheck ? { time: hhmm(m.lastCheck.checkedAt), latency: m.lastCheck.latencyMs } : null,
+      last: m.lastCheck ? { time: timeText(m.lastCheck.checkedAt), latency: m.lastCheck.latencyMs } : null,
     })),
   }));
   return render('admin/monitors.html', {
@@ -131,14 +132,14 @@ export function renderIncidents(view: IncidentsView): string {
     const a = i.acknowledged;
     if (!a) return null;
     const who = a.byUserId === null ? 'through an alert link' : a.byUserId === view.userId ? 'by you' : `by ${a.by ?? 'a deleted user'}`;
-    return { text: `Acknowledged ${who} at ${utcTime(a.at, now).text}.`, status: view.ackedId === i.id };
+    return { text: `Acknowledged ${who} at ${shownTime(a.at, now).text}.`, status: view.ackedId === i.id };
   };
   const open = all.filter((i) => i.resolvedAt === null).map((i) => ({
     id: i.id,
     ack: ackLine(i),
     title: incidentTitle(i.monitor, i),
     stage: i.updates.length ? stageLabel(i.updates[0].stage) : null,
-    started: utcTime(i.startedAt, now).text,
+    started: shownTime(i.startedAt, now).text,
     downFor: duration(now.getTime() - i.startedAt.getTime()),
     updates: timeline(i.updates, now),
     form: form(i.id),
@@ -146,7 +147,7 @@ export function renderIncidents(view: IncidentsView): string {
   const past = all.filter((i) => i.resolvedAt !== null).map((i) => ({
     id: i.id,
     title: incidentTitle(i.monitor, i),
-    day: longDay(i.startedAt),
+    day: localDayText(i.startedAt),
     lasted: duration(i.resolvedAt!.getTime() - i.startedAt.getTime()),
     updates: timeline(i.updates, now),
     form: form(i.id),
@@ -173,7 +174,6 @@ export interface ReportsView {
 
 /** Months shown at once; the older ones are folded under a <details>. */
 const RECENT_MONTHS = 12;
-const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /* DS-p26-admin-reports (D-041): how each closed month's report was sent, and its download. */
 export function renderReports(view: ReportsView): string {
@@ -182,7 +182,7 @@ export function renderReports(view: ReportsView): string {
       case 'emailed': {
         const d = state.at;
         const who = `${state.to} org admin${state.to === 1 ? '' : 's'}`;
-        return { icon: 'ok', text: `Emailed to ${who} on ${d.getUTCDate()} ${SHORT_MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}, ${hhmm(d)} UTC.` };
+        return { icon: 'ok', text: `Emailed to ${who} on ${shortDateText(d)}, ${timeText(d)}.` };
       }
       case 'failed':
         return { icon: 'degraded', text: 'Not emailed yet: the mail server did not take it. It is tried again every hour.' };
@@ -225,7 +225,7 @@ export function renderAck(view: AckView): string {
   const { incident: i, now } = view;
   const base = { css: ACK_CSS, header: ACK_HEADER, title: 'Acknowledge incident' };
   if (!i) return render('ack.html', { ...base, invalid: true });
-  const at = (d: Date) => utcTime(d, now).text;
+  const at = (d: Date) => shownTime(d, now).text;
   const state = i.resolvedAt !== null ? 'resolved' : i.acknowledgedAt === null ? 'open' : view.done ? 'done' : 'already';
   const by = i.acknowledgedBy ? `by ${i.acknowledgedBy}` : 'through an alert link';
   return render('ack.html', {

@@ -151,7 +151,7 @@ textarea.input { min-height: calc(var(--space-16) * 2); padding: var(--space-3);
   <div class="list" id="past"></div>
 </section>
   <footer class="site-footer">
-    <div class="f-notes"><p>All times are in UTC.</p></div>
+    <div class="f-notes"><p>Times are Romania time (EET, EEST in summer).</p></div>
     <a href="DS-p26-public-status.html">Back to the status page</a>
   </footer>
 </main>
@@ -179,18 +179,18 @@ var STATE = new URLSearchParams(location.search).get('state') || 'success';
 var OUT = '<svg class="icon s-outage" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3" fill="currentColor"/><path d="M5.3 5.3l5.4 5.4M10.7 5.3l-5.4 5.4" stroke="var(--color-bg-surface)" stroke-width="1.8" stroke-linecap="round"/></svg>', OK = '<svg class="icon s-ok" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.5 8.2l2.3 2.3 4.7-4.8" fill="none" stroke="var(--color-bg-surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>', ERR = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3" fill="currentColor"/><path d="M5.3 5.3l5.4 5.4M10.7 5.3l-5.4 5.4" stroke="var(--color-bg-surface)" stroke-width="1.8" stroke-linecap="round"/></svg>';
 var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 var OPEN = [
-  { id: 41, title: 'Bookings API timed out', affects: 'Bookings API', started: '14:02 UTC', down: '53 min', acked: 'Acknowledged by Andrei Admin at 14:12 UTC.', updates: [
-    ['Identified', '14:31 UTC', 'The database host ran out of disk space. We are freeing space and restarting the API.'],
-    ['Investigating', '14:10 UTC', 'The bookings API does not answer. We are looking into it.']] },
-  { id: 42, title: 'Campus events app returned server errors', affects: 'Campus events app', started: '14:40 UTC', down: '15 min', acked: null, updates: [] }
+  { id: 41, title: 'Bookings API timed out', affects: 'Bookings API', started: '14:02 EET', down: '53 min', acked: 'Acknowledged by Andrei Admin at 14:12 EET.', updates: [
+    ['Identified', '14:31 EET', 'The database host ran out of disk space. We are freeing space and restarting the API.'],
+    ['Investigating', '14:10 EET', 'The bookings API does not answer. We are looking into it.']] },
+  { id: 42, title: 'Campus events app returned server errors', affects: 'Campus events app', started: '14:40 EET', down: '15 min', acked: null, updates: [] }
 ];
 var PAST = [
   { id: 37, title: 'Hug The Mug could not be reached', affects: 'Hug The Mug', day: 'Tue 24 Nov 2026', lasted: '12 min', updates: [
-    ['Resolved', '24 Nov 09:20 UTC', 'The hosting provider fixed a network fault. The site answers again.']] }
+    ['Resolved', '24 Nov 09:20 EET', 'The hosting provider fixed a network fault. The site answers again.']] }
 ];
 if (STATE === 'long') {
   OPEN[0].title = 'Proiect de licență — platformă de rezervări pentru laboratoare, săli de curs și echipamente partajate timed out';
-  OPEN[0].updates.unshift(['Monitoring', '14:50 UTC', 'We moved the database to a larger volume and restarted the API. Bookings work again for most rooms; the equipment calendar still loads slowly while the cache warms up. We keep watching the response times and will post again when they are back to normal, or in 30 minutes at the latest.']);
+  OPEN[0].updates.unshift(['Monitoring', '14:50 EET', 'We moved the database to a larger volume and restarted the API. Bookings work again for most rooms; the equipment calendar still loads slowly while the cache warms up. We keep watching the response times and will post again when they are back to normal, or in 30 minutes at the latest.']);
 }
 function form(i, opts) {
   opts = opts || {};
@@ -214,7 +214,7 @@ function timeline(u) {
   return '<ol class="timeline">' + u.map(function (x) { return '<li><div class="u-head"><span class="stage">' + x[0] + '</span><time>' + x[1] + '</time></div><p>' + esc(x[2]) + '</p></li>'; }).join('') + '</ol>';
 }
 function ackRow(inc) {
-  var acked = inc.acked || (STATE === 'acked' ? 'Acknowledged by you at 14:55 UTC.' : null);
+  var acked = inc.acked || (STATE === 'acked' ? 'Acknowledged by you at 14:55 EET.' : null);
   if (acked) return '<p class="acked" role="' + (STATE === 'acked' && !inc.acked ? 'status' : 'note') + '">' + OK + '<span>' + acked + '</span></p>';
   return '<div class="ack-row"><form method="post"><button class="pill" type="submit">Acknowledge<span class="visually-hidden"> ' + esc(inc.title) + '</span></button></form>' +
     '<p class="hint">Tells the others you are on it and stops the escalation to the secondary contacts.</p></div>';

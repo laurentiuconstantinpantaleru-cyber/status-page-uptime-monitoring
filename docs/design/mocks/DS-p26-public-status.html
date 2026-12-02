@@ -270,23 +270,23 @@ const SAMPLE = {
   groups: [
     { name: 'Local businesses', monitors: [
       { name: 'Corner bakery website', state: 'ok', u30: '99.91%', u90: '99.97%', days: { 8: ['outage', 'Down for 38 min'] } },
-      { name: 'Bistro table bookings', state: 'maint', u30: '100.00%', u90: '100.00%', days: { 0: ['maint', 'Maintenance since 14:30 UTC'], 15: ['maint', 'Maintenance for 1 h'] } },
+      { name: 'Bistro table bookings', state: 'maint', u30: '100.00%', u90: '100.00%', days: { 0: ['maint', 'Maintenance since 14:30 EET'], 15: ['maint', 'Maintenance for 1 h'] } },
     ] },
     { name: 'Student projects', monitors: [
-      { name: 'Bookings API', state: 'outage', u30: '99.84%', u90: '99.94%', days: { 0: ['outage', 'Down since 14:02 UTC'], 8: ['outage', 'Down for 12 min'] } },
-      { name: 'Campus events app', state: 'degraded', u30: '100.00%', u90: '100.00%', days: { 0: ['degraded', 'Slow responses since 13:40 UTC'], 2: ['degraded', 'Slow responses for 25 min'] } },
+      { name: 'Bookings API', state: 'outage', u30: '99.84%', u90: '99.94%', days: { 0: ['outage', 'Down since 14:02 EET'], 8: ['outage', 'Down for 12 min'] } },
+      { name: 'Campus events app', state: 'degraded', u30: '100.00%', u90: '100.00%', days: { 0: ['degraded', 'Slow responses since 13:40 EET'], 2: ['degraded', 'Slow responses for 25 min'] } },
       { name: 'Thesis room booking', state: 'ok', u30: '99.82%', u90: '99.94%', days: { 1: ['outage', 'Down for 1 h 12 min'] } },
       { name: 'Library seat map', state: 'nodata', u30: '—', u90: '—', since: 0, days: {} },
     ] },
   ],
   active: [
-    { time: '14:02', title: 'Bookings API is not answering', affects: 'Bookings API', since: '14:02 UTC', downFor: '53 min', state: 'outage',
+    { time: '14:02', title: 'Bookings API is not answering', affects: 'Bookings API', since: '14:02 EET', downFor: '53 min', state: 'outage',
       updates: [
-        { stage: 'Identified', at: '14:31 UTC', body: 'Our hosting provider confirmed a failed storage volume. We are moving the database to a new volume and expect it to take about 40 minutes.' },
-        { stage: 'Investigating', at: '14:09 UTC', body: 'Requests to the Bookings API time out. We are looking into it.' },
+        { stage: 'Identified', at: '14:31 EET', body: 'Our hosting provider confirmed a failed storage volume. We are moving the database to a new volume and expect it to take about 40 minutes.' },
+        { stage: 'Investigating', at: '14:09 EET', body: 'Requests to the Bookings API time out. We are looking into it.' },
       ] },
-    { time: '13:40', title: 'Campus events app is slow', affects: 'Campus events app', since: '13:40 UTC', downFor: null, state: 'degraded', updates: [] },
-    { time: '14:30', title: 'Planned maintenance on Bistro table bookings', affects: 'Bistro table bookings', since: '14:30 UTC', until: '15:30 UTC', state: 'maint', updates: [] },
+    { time: '13:40', title: 'Campus events app is slow', affects: 'Campus events app', since: '13:40 EET', downFor: null, state: 'degraded', updates: [] },
+    { time: '14:30', title: 'Planned maintenance on Bistro table bookings', affects: 'Bistro table bookings', since: '14:30 EET', until: '15:30 EET', state: 'maint', updates: [] },
   ],
   past: [
     { day: 'Wed 25 Nov 2026', items: [{ time: '09:14', title: 'Thesis room booking was not answering', affects: 'Thesis room booking', lasted: '1 h 12 min', summary: 'The app ran out of memory after a deploy. It was rolled back.' }] },
@@ -300,11 +300,11 @@ const OPERATIONAL = { ...SAMPLE, active: [], groups: SAMPLE.groups.map((g) => ({
 const LONG = {
   org: 'Facultatea de Inginerie — Laboratorul de Sisteme Distribuite și Aplicații Web pentru Studenți și Parteneri Locali',
   groups: [{ name: 'Student projects', monitors: [
-    { name: 'Proiect de licență — platformă de rezervări pentru laboratoare, săli de curs și echipamente partajate', state: 'outage', u30: '98.95%', u90: '99.65%', days: { 0: ['outage', 'Down since 14:02 UTC'], 1: ['outage', 'Down for 3 h 40 min'], 4: ['degraded', 'Slow responses for 2 h 5 min'] } },
-    ...Array.from({ length: 9 }, (_, i) => ({ name: `Student project ${i + 2}`, state: i === 3 ? 'degraded' : 'ok', u30: `99.9${i}%`, u90: `99.9${i}%`, days: i === 3 ? { 0: ['degraded', 'Slow responses since 12:10 UTC'] } : {} })),
+    { name: 'Proiect de licență — platformă de rezervări pentru laboratoare, săli de curs și echipamente partajate', state: 'outage', u30: '98.95%', u90: '99.65%', days: { 0: ['outage', 'Down since 14:02 EET'], 1: ['outage', 'Down for 3 h 40 min'], 4: ['degraded', 'Slow responses for 2 h 5 min'] } },
+    ...Array.from({ length: 9 }, (_, i) => ({ name: `Student project ${i + 2}`, state: i === 3 ? 'degraded' : 'ok', u30: `99.9${i}%`, u90: `99.9${i}%`, days: i === 3 ? { 0: ['degraded', 'Slow responses since 12:10 EET'] } : {} })),
   ] }],
-  active: [{ time: '14:02', title: 'Proiect de licență — platformă de rezervări pentru laboratoare, săli de curs și echipamente partajate is not answering', affects: 'Proiect de licență — platformă de rezervări pentru laboratoare, săli de curs și echipamente partajate', since: '14:02 UTC', downFor: '53 min', state: 'outage',
-    updates: [{ stage: 'Investigating', at: '14:09 UTC', body: 'Every request times out after 30 seconds, including the reservation pages, the calendar export and the equipment list; we are checking the database server and the hosting provider’s status, and will post again within 30 minutes.' }] }],
+  active: [{ time: '14:02', title: 'Proiect de licență — platformă de rezervări pentru laboratoare, săli de curs și echipamente partajate is not answering', affects: 'Proiect de licență — platformă de rezervări pentru laboratoare, săli de curs și echipamente partajate', since: '14:02 EET', downFor: '53 min', state: 'outage',
+    updates: [{ stage: 'Investigating', at: '14:09 EET', body: 'Every request times out after 30 seconds, including the reservation pages, the calendar export and the equipment list; we are checking the database server and the hosting provider’s status, and will post again within 30 minutes.' }] }],
   past: SAMPLE.past,
 };
 
@@ -326,8 +326,8 @@ function board(d) {
   const tally = ms.length ? `<div class="tally" aria-label="Components by status">${[['outage', 'Down'], ['degraded', 'Slow'], ['maint', 'Maintenance'], ['ok', 'Operational']]
     .map(([s, l]) => `<div>${icon(s, 'lamp')}<b class="fig">${count(s)}</b> ${l}</div>`).join('')}</div>` : '';
   return `<section class="panel board" aria-labelledby="overall">
-    <div class="board-top"><span class="board-org">${esc(d.org)}</span><span class="clock fig" aria-label="Updated at ${NOW_TEXT} UTC">${NOW_TEXT} UTC</span></div>
-    <div class="board-main">${icon(worst, 'lamp lamp-lg on')}<div><h1 id="overall">${esc(headline)}</h1><p>${esc(summary)}</p><p class="updated">Updated ${NOW_TEXT} UTC · refreshed within 30 s of a change</p></div><img class="board-art" src="img/signal-board.svg" alt="" width="240" height="132"></div>
+    <div class="board-top"><span class="board-org">${esc(d.org)}</span><span class="clock fig" aria-label="Updated at ${NOW_TEXT} EET">${NOW_TEXT} EET</span></div>
+    <div class="board-main">${icon(worst, 'lamp lamp-lg on')}<div><h1 id="overall">${esc(headline)}</h1><p>${esc(summary)}</p><p class="updated">Updated ${NOW_TEXT} EET · refreshed within 30 s of a change</p></div><img class="board-art" src="img/signal-board.svg" alt="" width="240" height="132"></div>
     ${tally}</section>`;
 }
 
@@ -340,7 +340,7 @@ function notices(d) {
     const stage = a.updates[0] ? `<span class="stage">${a.updates[0].stage}</span>` : '';
     const body = a.updates.length ? `<details class="updates" ${i === 0 ? 'open' : ''}><summary>Updates (${a.updates.length})</summary><ol>${a.updates.map((u) => `<li><span class="u-head">${u.stage}<span class="num">${u.at}</span></span><p>${esc(u.body)}</p></li>`).join('')}</ol></details>`
       : `<p class="n-text">${a.state === 'maint' ? 'Planned work. Checks keep running; it does not count as downtime.' : 'No updates yet.'}</p>`;
-    return `<li class="notice"><div class="n-time fig">${a.time}<small>UTC</small></div>${icon(a.state)}<div class="n-body"><h3>${stage}${esc(a.title)}</h3><p class="n-meta">${meta}</p>${body}</div></li>`;
+    return `<li class="notice"><div class="n-time fig">${a.time}<small>EET</small></div>${icon(a.state)}<div class="n-body"><h3>${stage}${esc(a.title)}</h3><p class="n-meta">${meta}</p>${body}</div></li>`;
   }).join('')}</ol></section>`;
 }
 
@@ -370,7 +370,7 @@ function components(d) {
   return `<section aria-labelledby="components-title"><div class="section-head"><h2 id="components-title">Components</h2><span class="meta">Uptime excludes maintenance</span></div>
     <div class="panel"><div class="cols" aria-hidden="true"><span></span><span>Component</span><span>Status</span><span>30 days</span><span>90 days</span></div>${rows}</div>
     <ul class="legend" aria-label="Legend">${['ok', 'degraded', 'outage', 'maint', 'nodata'].map((s) => `<li><span class="sw d-${s} s-${s}" aria-hidden="true"><i></i><i></i><i></i></span>${icon(s, 'lamp')}${DAY_LABEL[s]}</li>`).join('')}</ul>
-    <p class="hint">Point at, tap or move with the arrow keys along a band to see each day.</p></section>`;
+    <p class="hint">Point at, tap or move with the arrow keys along a band to see each day. Each day runs from 02:00 (03:00 in summer) Romania time.</p></section>`;
 }
 
 /* ---------- Response times: same board language; mean and slowest, as the roll-ups keep them (D-045, Q-012 open) ---------- */
@@ -421,16 +421,16 @@ function chartBody(d) {
   return `<dl class="figures"><div><dt>Mean</dt><dd>${mean} ms</dd></div><div><dt>Slowest</dt><dd>${max} ms</dd></div><div><dt>Checks with an answer</dt><dd>${ok.length * (chartRange === '24h' ? 12 : 288)}</dd></div></dl>
     <div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.name)}: mean response time per ${unit}, ${chartRange === '24h' ? 'last 24 hours' : 'last 30 days'}; mean ${mean} ms, slowest ${max} ms">${ticks}${gaps}<path class="trace" d="${path}"/><circle class="peak" cx="${x(peak)}" cy="${y(max)}" r="4"/>${xl}</svg></div>
     <p class="chart-note">Mean per ${unit}, in milliseconds, of the checks that got an answer. Draft: the figures shown depend on Q-012.</p>
-    <details class="as-table"><summary>Show as a table</summary><table><thead><tr><th scope="col">${unit === 'hour' ? 'Hour (UTC)' : 'Day'}</th><th scope="col">Mean</th></tr></thead><tbody>${vals.map((v, i) => `<tr><td>${chartRange === '24h' ? `${String((i + 15) % 24).padStart(2, '0')}:00` : dayText(vals.length - 1 - i)}</td><td>${v === null ? 'no answers' : `${v} ms`}</td></tr>`).join('')}</tbody></table></details>`;
+    <details class="as-table"><summary>Show as a table</summary><table><thead><tr><th scope="col">${unit === 'hour' ? 'Hour (Romania time)' : 'Day (UTC)'}</th><th scope="col">Mean</th></tr></thead><tbody>${vals.map((v, i) => `<tr><td>${chartRange === '24h' ? `${String((i + 15) % 24).padStart(2, '0')}:00` : dayText(vals.length - 1 - i)}</td><td>${v === null ? 'no answers' : `${v} ms`}</td></tr>`).join('')}</tbody></table></details>`;
 }
 
 function past(d) {
-  const body = d.past.length ? d.past.map((day) => `<h3 class="day-title">${day.day}</h3><ol class="panel notices">${day.items.map((p) => `<li class="notice"><div class="n-time fig">${p.time}<small>UTC</small></div>${icon('outage', 'lamp')}<div class="n-body"><h3>${esc(p.title)}</h3><p class="n-meta">Resolved · lasted <span class="num">${p.lasted}</span> · affects ${esc(p.affects)}</p>${p.summary ? `<p class="n-text">${esc(p.summary)}</p>` : ''}</div></li>`).join('')}</ol>`).join('')
+  const body = d.past.length ? d.past.map((day) => `<h3 class="day-title">${day.day}</h3><ol class="panel notices">${day.items.map((p) => `<li class="notice"><div class="n-time fig">${p.time}<small>EET</small></div>${icon('outage', 'lamp')}<div class="n-body"><h3>${esc(p.title)}</h3><p class="n-meta">Resolved · lasted <span class="num">${p.lasted}</span> · affects ${esc(p.affects)}</p>${p.summary ? `<p class="n-text">${esc(p.summary)}</p>` : ''}</div></li>`).join('')}</ol>`).join('')
     : '<div class="panel empty"><p>No incidents in the last 90 days.</p></div>';
   return `<section aria-labelledby="past-title"><div class="section-head"><h2 id="past-title">Earlier announcements</h2>${d.past.length ? '<span class="meta">Last 90 days, newest first</span>' : ''}</div>${body}</section>`;
 }
 
-const footer = () => `<footer class="site-footer"><div class="f-notes"><p>All times are in UTC.</p><p>Uptime excludes maintenance windows.</p></div><a href="DS-p26-api-docs.html">Status badge and API docs</a></footer>`;
+const footer = () => `<footer class="site-footer"><div class="f-notes"><p>Times are Romania time (EET, EEST in summer).</p><p>Uptime excludes maintenance windows.</p></div><a href="DS-p26-api-docs.html">Status badge and API docs</a></footer>`;
 const loading = () => `<section class="panel board" aria-busy="true" aria-label="Loading status"><div class="board-top"><span class="sk" style="width:160px;height:16px;display:block"></span></div>
   <div class="board-main"><span class="sk" style="width:40px;height:40px;border-radius:50%;display:block"></span><div><span class="sk" style="width:70%;height:36px;display:block"></span><span class="sk" style="width:50%;height:16px;display:block;margin-top:12px"></span></div></div></section>
   <div class="panel" style="padding:var(--space-6);display:grid;gap:var(--space-6)">${[1, 2, 3].map(() => '<div><span class="sk" style="width:40%;height:18px;display:block"></span><span class="sk" style="height:10px;display:block;margin-top:12px"></span></div>').join('')}</div>`;
