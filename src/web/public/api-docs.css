@@ -1,0 +1,38 @@
+/* DS-p26-api-docs, built from docs/design/mocks/DS-p26-api-docs.html. Tokens only; the layout is base.css's. */
+.doc { display: grid; gap: var(--space-12); min-width: 0; }
+.doc-head { display: grid; gap: var(--space-2); }
+.doc-head h1 { font: var(--text-2xl); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.doc-head p { color: var(--color-text-secondary); }
+.toc { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.toc a { display: inline-flex; align-items: center; min-height: var(--space-8); padding: 0 var(--space-3);
+  border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-bg-surface);
+  font: var(--text-sm-strong); color: var(--color-text-primary); text-decoration: none; }
+.toc a:hover { background: var(--color-bg-subtle); }
+@media (pointer: coarse) { .toc a { min-height: var(--space-12); } }
+.doc-section { display: grid; gap: var(--space-4); scroll-margin-top: var(--space-8); min-width: 0; }
+.doc-section h2 { font: var(--text-lg); }
+.doc-section h3 { font: var(--text-sm-strong); color: var(--color-text-secondary); }
+.doc-section p, .doc-section li { color: var(--color-text-secondary); overflow-wrap: anywhere; }
+.doc-section ul.plain { display: grid; gap: var(--space-2); padding-left: var(--space-4); list-style: disc; }
+.levels { width: 100%; border-collapse: collapse; font: var(--text-sm); }
+.levels th, .levels td { text-align: left; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border); vertical-align: top; }
+.levels thead th { border-top: 0; font: var(--text-sm-strong); color: var(--color-text-secondary); }
+.levels td:first-child { white-space: nowrap; }
+.levels code { font: var(--text-metric); }
+.endpoint { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.method { font: var(--text-metric); font-weight: 600; padding: 0 var(--space-2); border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill); color: var(--color-text-primary); }
+.endpoint code { font: var(--text-metric); color: var(--color-text-primary); overflow-wrap: anywhere; }
+.code { margin: 0; padding: var(--space-4); overflow-x: auto; background: var(--color-bg-subtle); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); font: var(--text-metric); font-weight: 400; color: var(--color-text-primary); tab-size: 2; }
+.code:focus-visible { outline-offset: 0; }
+.code-label { font: var(--text-xs); color: var(--color-text-muted); margin-bottom: calc(var(--space-4) * -1 + var(--space-1)); }
+.badge-demo { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; padding: var(--space-6); }
+.badge-demo .meta { flex: 1 1 200px; }
+.shield { display: inline-flex; font: var(--text-xs); font-weight: 600; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--color-border-strong); }
+.shield span { padding: var(--space-0-5) var(--space-2); }
+.shield .k { background: var(--color-text-secondary); color: var(--color-bg-surface); }
+.shield .v { background: var(--color-bg-surface); color: var(--color-text-primary); display: inline-flex; gap: var(--space-1); align-items: center; }
+.shield .v svg { width: var(--space-3); height: var(--space-3); color: var(--color-status-ok); }
+.snippet { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: start; }
+.copied { font: var(--text-xs); color: var(--color-text-secondary); min-height: var(--space-4); }

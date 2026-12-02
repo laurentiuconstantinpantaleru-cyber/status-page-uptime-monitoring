@@ -36,14 +36,12 @@ export function timeline(updates: IncidentUpdate[], today: Date) {
   return updates.map((u) => ({ stage: stageLabel(u.stage), body: u.body, time: utcTime(u.createdAt, today) }));
 }
 
-/** Status goes to the top, API to the badge and API section in the footer. */
+/** The public header (D-048): each link to its own route; the product name goes to the top. */
 const HEADER: HeaderView = {
   brandHref: '#top',
-  apiDocsHref: '#api-docs',
   links: [
-    { label: 'Status', href: '#top', current: true },
-    { label: 'Dashboard', href: '/admin', current: false },
-    { label: 'API', href: '#api-docs', current: false },
+    { label: 'Status', href: '/status', current: true },
+    { label: 'API', href: '/api', current: false },
     { label: 'Docs', href: '/docs', current: false },
   ],
 };

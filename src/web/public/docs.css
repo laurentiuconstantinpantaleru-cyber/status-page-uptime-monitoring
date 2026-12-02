@@ -29,7 +29,8 @@
 .content { display: grid; gap: var(--space-12); min-width: 0; }
 .doc { display: grid; gap: var(--space-4); scroll-margin-top: var(--space-8); min-width: 0; }
 .doc[hidden] { display: none; }
-.doc h2 { font: var(--text-lg); }
+.doc h2 { font: var(--text-lg); display: flex; align-items: center; gap: var(--space-3); }
+.feat-icon { width: var(--space-8); height: var(--space-8); flex: none; }
 .doc h3 { font: var(--text-sm-strong); color: var(--color-text-primary); margin-top: var(--space-2); }
 .doc p, .doc li { color: var(--color-text-secondary); overflow-wrap: anywhere; }
 .doc ul { display: grid; gap: var(--space-2); padding-left: var(--space-4); list-style: disc; }

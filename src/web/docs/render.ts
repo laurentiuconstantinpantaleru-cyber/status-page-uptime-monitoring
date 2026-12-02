@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { css, render, type HeaderView } from '../page.js';
+import { IMAGES, css, render, type HeaderView } from '../page.js';
 import { MAX_TERM, searchDocs, type DocSection } from './search.js';
 
 const CSS = css('docs.css');
@@ -14,16 +14,17 @@ const SECTIONS: DocSection[] = [
 ].map(([id, title]) => ({
   id,
   title,
-  html: readFileSync(new URL(`../../../src/web/views/docs/${id}.html`, import.meta.url), 'utf8'),
+  // Each heading gets its feature icon, decorative: the heading's text names the section.
+  html: readFileSync(new URL(`../../../src/web/views/docs/${id}.html`, import.meta.url), 'utf8')
+    .replace(`<h2 id="${id}-title">`, `<h2 id="${id}-title"><img class="feat-icon" src="${IMAGES.feature[id]}" alt="" width="32" height="32">`),
 }));
 
+/** The public header (D-048), with Docs current. */
 const HEADER: HeaderView = {
   brandHref: '/status',
-  apiDocsHref: '/status#api-docs',
   links: [
     { label: 'Status', href: '/status', current: false },
-    { label: 'Dashboard', href: '/admin', current: false },
-    { label: 'API', href: '/status#api-docs', current: false },
+    { label: 'API', href: '/api', current: false },
     { label: 'Docs', href: '/docs', current: true },
   ],
 };

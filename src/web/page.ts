@@ -36,18 +36,25 @@ const iconSet = (size: string) => Object.fromEntries(
 ) as Record<Status, string>;
 export const ICONS = {
   ...iconSet('icon'),
-  logo: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 17h5l3-7 4 12 3-5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  logo: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="9" r="3.2" fill="currentColor"/><circle cx="16" cy="16" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="23" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
   moon: '<svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 016.2 2.5a6 6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
   sun: '<svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M13 3l-1.3 1.3M4.3 11.7L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
   menu: '<svg class="i-open" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
 };
 export const SMALL_ICONS = iconSet('icon-sm');
 
+/** A hand-drawn SVG of `src/web/public/img/`, as a data URI: inlined, so the cached page needs no extra request. */
+const svgUri = (file: string) => 'data:image/svg+xml,' + publicFile(`img/${file}`).trim()
+  .replace(/"/g, "'").replace(/%/g, '%25').replace(/#/g, '%23').replace(/</g, '%3C').replace(/>/g, '%3E').replace(/\s+/g, ' ');
+/** The page images (DESIGN.md → Signal board, every page); each is decorative, so every `<img>` has alt="". */
+export const IMAGES = {
+  board: svgUri('signal-board.svg'),
+  feature: Object.fromEntries(['checks', 'incidents', 'maintenance', 'uptime', 'alerts'].map((id) => [id, svgUri(`feature-${id}.svg`)])),
+};
+
 export interface HeaderView {
   /** Where the product name goes: the top of the page, or the status page from elsewhere. */
   brandHref: string;
-  /** The "API docs" pill; the admin and login pages have none (DS-p26-admin-monitors, DS-p26-login). */
-  apiDocsHref?: string;
   links: { label: string; href: string; current: boolean }[];
   /** "Login" (on the login page, the current page), or "Log out" once signed in. Default: Login. */
   account?: 'login' | 'login-current' | 'signed-in';
@@ -55,5 +62,5 @@ export interface HeaderView {
 
 /** Renders a view from `src/web/views/` with what every page needs. */
 export function render(template: string, view: Record<string, unknown>): string {
-  return eta.render(template, { product: PRODUCT, icons: ICONS, smallIcons: SMALL_ICONS, defaultTheme: null, ...view });
+  return eta.render(template, { product: PRODUCT, icons: ICONS, smallIcons: SMALL_ICONS, images: IMAGES, defaultTheme: null, ...view });
 }

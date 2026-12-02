@@ -4,6 +4,7 @@ import { PageGone, StatusCache } from './status/cache.js';
 import type { StatusData } from './status/model.js';
 import { renderErrorPage, renderStatusPage } from './status/render.js';
 import { renderDocsPage } from './docs/render.js';
+import { renderApiDocsPage } from './api-docs/render.js';
 import { registerAdminRoutes, type AdminDeps } from './admin/routes.js';
 import { registerApiRoutes, type ApiDeps } from './api/routes.js';
 
@@ -39,6 +40,10 @@ export function buildApp(options: FastifyServerOptions = {}, deps: AppDeps = {})
     reply.type('text/html; charset=utf-8');
     return renderDocsPage(typeof q === 'string' ? q : '');
   });
+
+  /* DS-p26-api-docs (D-048): the API and badge docs; static, so rendered once. */
+  const apiDocs = renderApiDocsPage();
+  app.get('/api', async (_request, reply) => reply.type('text/html; charset=utf-8').send(apiDocs));
 
   const source = deps.status;
   if (source) {

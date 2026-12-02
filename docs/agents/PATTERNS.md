@@ -21,6 +21,8 @@
 - PATTERN-013 · A once-per-period job: a unique key per (owner, period), and its side effect claimed by one UPDATE · candidate
 - PATTERN-014 · A catch-up job: a progress row locked FOR UPDATE, rows recounted and replaced, deletes until a batch deletes nothing · candidate
 - PATTERN-015 · A status band whose segments differ in shape as well as color · candidate
+- PATTERN-016 · A page image is a hand-drawn SVG file, inlined as a data URI in an `<img>` · candidate
+- PATTERN-017 · Mocks link one shared layout.css and keep only their own screen's styles · candidate
 
 ---
 
@@ -152,3 +154,20 @@
 - **Example:** docs/design/mocks/DS-p26-public-status.html (`.band li.d-*`, `.legend .sw`)
 - **Why:** Color never carries meaning alone (DESIGN.md), and a segment 6 px wide has no room for an icon.
 - **Source:** session 2026-11-30 · confidence medium
+
+## PATTERN-016 · A page image is a hand-drawn SVG file, inlined as a data URI in an `<img>`
+- **Status:** candidate
+- **Use when:** A server-rendered page needs an illustration or an icon that is not a status icon.
+- **How:** Draw it by hand in `src/web/public/img/<name>.svg` (same file in `docs/design/mocks/img/`): a `viewBox`, integer coordinates, no metadata, fixed colors that read on both themes (the drawing is an object with its own panel). `page.ts` (`IMAGES`) reads it once and turns it into a `data:image/svg+xml,` URI; the template writes `<img src="…" alt="" width height>` when it is decorative, or a real `alt` when it carries meaning.
+- **Example:** src/web/page.ts (`svgUri`, `IMAGES`), src/web/views/status.html (`.board-art`), src/web/docs/render.ts, test/web/theme.test.ts
+- **Why:** The cached status page stays one response (D-020, sub-100 ms) with no image route, and `alt=""` keeps decorative drawings out of screen readers.
+- **Source:** session 2026-12-02 · confidence medium
+
+## PATTERN-017 · Mocks link one shared layout.css and keep only their own screen's styles
+- **Status:** candidate
+- **Use when:** Drawing or changing a mock in `docs/design/mocks/` whose header, background or footer are the app's shared ones.
+- **How:** `<link rel="stylesheet" href="layout.css">` before the mock's `<style>`, which starts at "This screen". `layout.css` holds the tokens of DESIGN.md, the base, the header, the footer and the background, in the same shape as `src/web/public/tokens.css` and `base.css`.
+- **Example:** docs/design/mocks/layout.css, docs/design/mocks/DS-p26-docs.html
+- **Why:** A change to the shared layout is made once in the mocks, as in the code, instead of in every mock's copy.
+- **Source:** session 2026-12-02 · confidence medium
+

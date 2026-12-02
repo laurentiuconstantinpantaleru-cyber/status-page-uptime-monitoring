@@ -1,24 +1,16 @@
-/* Design tokens from docs/design/DESIGN.md (the token source in code). Nothing else goes here. */
+/* Design tokens from docs/design/DESIGN.md (the token source in code). Nothing else goes here.
+   One theme on every page (DESIGN.md → Signal board, every page): the board's values, mapped onto
+   the shared --color-* names that every page's styles use. */
 :root {
-  --color-bg-base: #f8fafc;
-  --color-bg-surface: #ffffff;
-  --color-bg-subtle: #f1f5f9;
-  --color-border: #e2e8f0;
-  --color-border-strong: #64748b;
-  --color-text-primary: #0f172a;
-  --color-text-secondary: #475569;
-  --color-text-muted: #64748b;
-  --color-brand: #2563eb;
+  /* Signal board, light */
+  --board-bg: #f3f0e8; --board-panel: #fffdf8; --board-row: #ebe7dc; --board-rule: #d8d2c4;
+  --board-text: #111418; --board-text-2: #454a52; --board-muted: #5f646c;
+  --board-display: #111418; --board-focus: #1f5fbf;
+  --signal-ok: #0a7d3e; --signal-degraded: #a35f00; --signal-outage: #c62a1f;
+  --signal-maint: #1f5fbf; --signal-nodata: #757a83;
   --color-on-brand: #ffffff;
-  --color-status-ok: #059669;
-  --color-status-degraded: #d97706;
-  --color-status-outage: #dc2626;
-  --color-status-maint: #7c3aed;
-  --color-status-nodata: #64748b;
-  --shadow-card: 0 1px 3px 0 rgba(15,23,42,0.08), 0 1px 2px -1px rgba(15,23,42,0.08);
+  --shadow-card: 0 1px 3px 0 rgba(17,20,24,0.08), 0 1px 2px -1px rgba(17,20,24,0.08);
   --wash-mix: 6%;
-  --gradient-brand-soft: linear-gradient(to bottom, color-mix(in srgb, var(--color-brand) var(--wash-mix), var(--color-bg-base)) 0, var(--color-bg-base) 320px);
-  --bg-dots: radial-gradient(circle, var(--color-border) 1px, transparent 1.5px) 0 0 / var(--space-6) var(--space-6);
 
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
@@ -30,73 +22,50 @@
   --text-2xl: 600 28px/34px var(--font-sans);
   --text-metric: 500 13px/20px var(--font-mono);
   --text-metric-lg: 600 20px/28px var(--font-mono);
+  --text-board-display: 700 40px/44px var(--font-mono);
+  --text-board-figure: 600 15px/22px var(--font-mono);
+  --signal-lamp: 12px;
+  --board-segment-h: 10px; --board-segment-gap: 1px;
 
   --space-0-5: 2px; --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
   --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px;
-
   --radius-sm: 3px; --radius-md: 6px; --radius-lg: 12px; --radius-pill: 9999px;
   --border-accent: 4px;
-
   --container-max: 800px;
 }
-
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-bg-base: #0a0b0f; --color-bg-surface: #111318; --color-bg-subtle: #1a1d24;
-    --color-border: #23272f; --color-border-strong: #64748b;
-    --color-text-primary: #f8fafc; --color-text-secondary: #cbd5e1; --color-text-muted: #94a3b8;
-    --color-brand: #60a5fa; --color-on-brand: #0f172a;
-    --color-status-ok: #34d399; --color-status-degraded: #fbbf24; --color-status-outage: #f87171;
-    --color-status-maint: #a78bfa; --color-status-nodata: #64748b;
+    --board-bg: #0b0d10; --board-panel: #14171c; --board-row: #1c2027; --board-rule: #2a2f38;
+    --board-text: #f3efe4; --board-text-2: #c9c3b4; --board-muted: #9a968c;
+    --board-display: #ffb020; --board-focus: #ffb020;
+    --signal-ok: #3ddc84; --signal-degraded: #ffc23d; --signal-outage: #ff6b5e;
+    --signal-maint: #5aa9ff; --signal-nodata: #7b8190;
+    --color-on-brand: #0b0d10;
     --shadow-card: 0 1px 2px 0 rgba(0,0,0,0.5);
-    --wash-mix: 14%;
+    --wash-mix: 10%;
   }
 }
 :root[data-theme="dark"] {
-  --color-bg-base: #0a0b0f; --color-bg-surface: #111318; --color-bg-subtle: #1a1d24;
-  --color-border: #23272f; --color-border-strong: #64748b;
-  --color-text-primary: #f8fafc; --color-text-secondary: #cbd5e1; --color-text-muted: #94a3b8;
-  --color-brand: #60a5fa; --color-on-brand: #0f172a;
-  --color-status-ok: #34d399; --color-status-degraded: #fbbf24; --color-status-outage: #f87171;
-  --color-status-maint: #a78bfa; --color-status-nodata: #64748b;
-  --shadow-card: 0 1px 2px 0 rgba(0,0,0,0.5);
-  --wash-mix: 14%;
-}
-
-/* ---------- Signal board (DESIGN.md → Signal board): DS-p26-public-status only ----------
-   Dark is this page's default (the head script always sets data-theme on it). The shared tokens
-   are mapped onto the board's, so the shared header and styles follow without changes. */
-:root.board-page {
   --board-bg: #0b0d10; --board-panel: #14171c; --board-row: #1c2027; --board-rule: #2a2f38;
   --board-text: #f3efe4; --board-text-2: #c9c3b4; --board-muted: #9a968c;
   --board-display: #ffb020; --board-focus: #ffb020;
   --signal-ok: #3ddc84; --signal-degraded: #ffc23d; --signal-outage: #ff6b5e;
   --signal-maint: #5aa9ff; --signal-nodata: #7b8190;
   --color-on-brand: #0b0d10;
-  color-scheme: dark;
+  --shadow-card: 0 1px 2px 0 rgba(0,0,0,0.5);
+  --wash-mix: 10%;
 }
-:root.board-page[data-theme="light"] {
-  --board-bg: #f3f0e8; --board-panel: #fffdf8; --board-row: #ebe7dc; --board-rule: #d8d2c4;
-  --board-text: #111418; --board-text-2: #454a52; --board-muted: #5f646c;
-  --board-display: #111418; --board-focus: #1f5fbf;
-  --signal-ok: #0a7d3e; --signal-degraded: #a35f00; --signal-outage: #c62a1f;
-  --signal-maint: #1f5fbf; --signal-nodata: #757a83;
-  --color-on-brand: #ffffff;
-  color-scheme: light;
-}
-:root.board-page, :root.board-page[data-theme="light"], :root.board-page[data-theme="dark"] {
+/* The shared names every screen uses, mapped onto the board's; set on each theme selector so
+   var() resolves with that theme's values. */
+:root, :root[data-theme="light"], :root[data-theme="dark"] {
   --color-bg-base: var(--board-bg); --color-bg-surface: var(--board-panel); --color-bg-subtle: var(--board-row);
   --color-border: var(--board-rule); --color-border-strong: var(--board-muted);
   --color-text-primary: var(--board-text); --color-text-secondary: var(--board-text-2); --color-text-muted: var(--board-muted);
   --color-brand: var(--board-focus);
   --color-status-ok: var(--signal-ok); --color-status-degraded: var(--signal-degraded); --color-status-outage: var(--signal-outage);
   --color-status-maint: var(--signal-maint); --color-status-nodata: var(--signal-nodata);
-  --text-board-display: 700 40px/44px var(--font-mono);
-  --text-board-figure: 600 15px/22px var(--font-mono);
-  --signal-lamp: 12px;
-  --board-segment-h: 10px;
-  --board-segment-gap: 1px;
+  --bg-board-wash: linear-gradient(to bottom, color-mix(in srgb, var(--color-brand) var(--wash-mix), var(--board-bg)) 0, var(--board-bg) 320px);
+  --bg-board-dot: color-mix(in srgb, var(--board-rule) 50%, var(--board-bg));
+  --bg-board-dots: radial-gradient(circle, var(--bg-board-dot) 1px, transparent 1.5px) 0 0 / var(--space-6) var(--space-6);
 }
-@media (max-width: 640px) {
-  :root.board-page, :root.board-page[data-theme="light"], :root.board-page[data-theme="dark"] { --text-board-display: 700 28px/32px var(--font-mono); }
-}
+@media (max-width: 640px) { :root { --text-board-display: 700 28px/32px var(--font-mono); } }

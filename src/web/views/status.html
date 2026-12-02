@@ -35,6 +35,9 @@
         <p class="o-action"><a class="pill" href="/status">Try again</a></p>
 <% } %>
       </div>
+<% if (!it.error) { %>
+      <img class="board-art" src="<%~ it.images.board %>" alt="" width="240" height="132">
+<% } %>
     </div>
 <% if (!it.error && it.groups.length > 0) { %>
     <ul class="tally" aria-label="Components by status">
@@ -176,9 +179,9 @@
   </section>
 <% } %>
 
-  <footer class="site-footer" id="api-docs" tabindex="-1" aria-label="Status badge and API">
+  <footer class="site-footer">
     <div class="f-notes"><p>All times are in UTC.</p><p>Uptime excludes maintenance windows.</p></div>
-    <a href="/docs">Status badge and API docs</a>
+    <a href="/api">Status badge and API docs</a>
   </footer>
 </main>
 

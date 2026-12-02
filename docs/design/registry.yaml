@@ -59,7 +59,7 @@ designs:
     screenshots: [screens/DS-p26-api-docs.light.png, screens/DS-p26-api-docs.dark.png]
     design_ref: mocks/DS-p26-api-docs.html
     # 2026-12-02: the page at /api (D-048); only what C-004 provides, nothing of C-001; header Status, API, Docs, Login
-    status: draft
+    status: implemented
   - id: DS-p26-login
     kind: screen
     source: src/web/views/login.html

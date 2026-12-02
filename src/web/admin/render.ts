@@ -24,19 +24,19 @@ function adminHeader(current: 'monitors' | 'incidents' | 'reports', admin: boole
       { label: 'Dashboard', href: '/admin/monitors', current: current === 'monitors' },
       { label: 'Incidents', href: '/admin/incidents', current: current === 'incidents' },
       ...(admin ? [{ label: 'Reports', href: '/admin/reports', current: current === 'reports' }] : []),
-      { label: 'API', href: '/status#api-docs', current: false },
+      { label: 'API', href: '/api', current: false },
       { label: 'Docs', href: '/docs', current: false },
     ],
     account: 'signed-in',
   };
 }
 
+/** The public header (D-048); Login is the current page. */
 const LOGIN_HEADER: HeaderView = {
   brandHref: '/status',
   links: [
     { label: 'Status', href: '/status', current: false },
-    { label: 'Dashboard', href: '/admin/monitors', current: false },
-    { label: 'API', href: '/status#api-docs', current: false },
+    { label: 'API', href: '/api', current: false },
     { label: 'Docs', href: '/docs', current: false },
   ],
   account: 'login-current',

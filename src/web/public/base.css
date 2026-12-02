@@ -1,12 +1,14 @@
-/* Shared by every page (status, docs): base, layout, header, status icons and badges, empty and error, footer. Tokens only. */
+/* Shared by every page (status, API, docs, login, admin, ack): base, layout, header, status icons and badges, empty and error, footer. Tokens only. */
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { color-scheme: light dark; }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
-/* Brand wash at the top, dots over it; no --color-text-muted on the wash (DESIGN.md) */
-body { margin: 0; min-height: 100vh; color: var(--color-text-primary); font: var(--text-base);
-  background: var(--bg-dots), var(--gradient-brand-soft) no-repeat, var(--color-bg-base); }
+/* The one page background (DESIGN.md → Signal board, every page): dots over a brand wash over --board-bg.
+   Static: nothing here moves, so prefers-reduced-motion has nothing to stop. */
+html { background: var(--board-bg); }
+body { margin: 0; min-height: 100vh; color: var(--color-text-primary); font: var(--text-base); -webkit-font-smoothing: antialiased;
+  background: var(--bg-board-dots), var(--bg-board-wash) no-repeat, var(--board-bg); }
 .num, time, code { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 a { color: var(--color-brand); text-decoration-color: currentColor; text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
@@ -31,13 +33,13 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 .card { background: var(--color-bg-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card); min-width: 0; }
 
-/* ================= Header (the status page header, shared; Q-017) ================= */
+/* ================= Header: the same on every page ================= */
 .site-header { border-bottom: 1px solid var(--color-border); position: relative; }
 .bar { display: flex; align-items: center; gap: var(--space-6); min-height: var(--space-16); }
 .brand-group { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .brand { display: flex; align-items: center; gap: var(--space-2); min-width: 0; color: var(--color-text-primary);
   text-decoration: none; font: var(--text-lg); border-radius: var(--radius-md); }
-.brand svg { width: var(--space-8); height: var(--space-8); flex: none; color: var(--color-brand); }
+.brand svg { width: var(--space-8); height: var(--space-8); flex: none; color: var(--board-display); }
 .brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav { display: flex; align-items: center; gap: var(--space-1); }
 .nav-link { display: inline-flex; align-items: center; min-height: var(--space-8); padding: 0 var(--space-3);
@@ -49,6 +51,7 @@ fieldset { border: 0; padding: 0; min-width: 0; }
   border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); background: var(--color-bg-surface); cursor: pointer;
   font: var(--text-sm-strong); color: var(--color-text-primary); text-decoration: none; white-space: nowrap; }
 .pill:hover { background: var(--color-bg-subtle); }
+.pill[aria-current="page"] { background: var(--color-bg-subtle); border-color: var(--color-text-primary); }
 .icon-btn { display: grid; place-items: center; width: var(--space-8); height: var(--space-8); flex: none; padding: 0;
   border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); background: var(--color-bg-surface); cursor: pointer; color: var(--color-text-primary); }
 .icon-btn:hover { background: var(--color-bg-subtle); }
