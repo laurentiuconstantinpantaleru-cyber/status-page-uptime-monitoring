@@ -1,6 +1,6 @@
 <script>
-/* Theme (D-024): the visitor's saved choice, else the page's default (dark on the status page,
-   DESIGN.md → Signal board), else the system's; set before the page paints. */
+/* Theme (D-024): the visitor's saved choice, else the page's default (dark on every page,
+   DESIGN.md → Signal board, every page); set before the page paints. */
 (function () {
   var saved = localStorage.getItem('theme');
   var fallback = <%~ it.defaultTheme ? "'" + it.defaultTheme + "'" : 'null' %>;

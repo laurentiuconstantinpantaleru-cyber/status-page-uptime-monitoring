@@ -62,5 +62,5 @@ export interface HeaderView {
 
 /** Renders a view from `src/web/views/` with what every page needs. */
 export function render(template: string, view: Record<string, unknown>): string {
-  return eta.render(template, { product: PRODUCT, icons: ICONS, smallIcons: SMALL_ICONS, images: IMAGES, defaultTheme: null, ...view });
+  return eta.render(template, { product: PRODUCT, icons: ICONS, smallIcons: SMALL_ICONS, images: IMAGES, defaultTheme: 'dark', ...view });
 }

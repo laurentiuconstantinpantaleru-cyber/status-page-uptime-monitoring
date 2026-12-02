@@ -431,14 +431,14 @@ describe('signal board (DS-p26-public-status, D-047)', () => {
     expect(body).not.toContain('Response times');
   });
 
-  it('opens in the dark theme unless the visitor chose one; other pages follow the system', async () => {
+  it('opens in the dark theme unless the visitor chose one, like every other page', async () => {
     const body = (await get({ groups: [] })).body;
     const docs = (await app!.inject({ method: 'GET', url: '/docs' })).body;
 
     expect(body).toContain('<html lang="en" class="board-page">');
     expect(body).toContain("var fallback = 'dark';");
     expect(docs).toContain('<html lang="en">');
-    expect(docs).toContain('var fallback = null;');
+    expect(docs).toContain("var fallback = 'dark';");
   });
 });
 

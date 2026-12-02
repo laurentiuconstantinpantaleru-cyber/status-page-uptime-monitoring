@@ -95,7 +95,7 @@ textarea.input { min-height: calc(var(--space-16) * 2); padding: var(--space-3);
 /* Theme: ?theme= for review, else the saved choice, else the system's; set before the page paints. */
 (function () {
   var q = new URLSearchParams(location.search).get('theme');
-  var saved = q === 'light' || q === 'dark' ? q : localStorage.getItem('theme');
+  var saved = q === 'light' || q === 'dark' ? q : (localStorage.getItem('theme') || 'dark');
   if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
   document.documentElement.dataset.effective = saved === 'light' || saved === 'dark'
     ? saved : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');

@@ -194,8 +194,8 @@ margin with the dots); dark 12 % (looks brown behind the header).
   `status.css`, `admin.css`, `docs.css`, `login.css`, `ack.css`; every mock in `mocks/`;
   `--gradient-brand-soft`, `--bg-dots` and the slate/blue values above become unused.
 - **Mocks:** every screen links `mocks/layout.css` (tokens, background, header, footer) and keeps
-  only its own styles; images are hand-drawn SVG in `mocks/img/`. The default theme stays as it was
-  (dark on DS-p26-public-status, the system's elsewhere) until the user decides otherwise.
+  only its own styles; images are hand-drawn SVG in `mocks/img/`. Dark is the default theme of every
+  page (the user's choice, 2026-12-02); a visitor's own choice is remembered.
 
 ### Typography
 System fonts stay (no download, which keeps the public page within its budget).
