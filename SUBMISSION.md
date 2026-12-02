@@ -47,7 +47,7 @@ Telegram doar cu `TELEGRAM_BOT_TOKEN`, iar linkurile de confirmare au nevoie de 
 ## Comanda de teste
 
 ```bash
-npm test                                   # 689 de teste; cele MySQL (69) sunt sărite fără bază
+npm test                                   # 724 de teste; cele MySQL (70) sunt sărite fără bază
 npm run lint                               # tsc --noEmit + ledger-lint.py
 ```
 
@@ -56,7 +56,7 @@ Cu testele MySQL (o bază de aruncat, cu numele terminat în `_test`):
 ```bash
 docker run -d --rm --name uptime-schema-test -e MYSQL_ROOT_PASSWORD=change-me \
   -e MYSQL_DATABASE=uptime_test -p 127.0.0.1:3308:3306 mysql:8.4
-TEST_DATABASE_URL=mysql://root:change-me@localhost:3308/uptime_test npm test   # 689 de teste
+TEST_DATABASE_URL=mysql://root:change-me@localhost:3308/uptime_test npm test   # 724 de teste
 ```
 
 ## Clienții reali
