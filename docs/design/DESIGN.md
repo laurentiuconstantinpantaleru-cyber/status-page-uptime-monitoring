@@ -240,6 +240,45 @@ tight.
 | `--radius-xl` | `16px` | Hero card |
 | `--radius-pill` | `9999px` | Status badges (on `--color-bg-surface`, 1px `--color-border`, icon in the status color, label in `--color-text-primary`; no tinted background, amber on its tint is < 3:1); every button, with a 1px `--color-border-strong` border |
 
+### PROPOSAL (2026-12-02, not approved): motion tokens for DS-p26-public-status
+- **Status:** proposed. Only the draft mock uses these, in its own `<style>`; nothing is built on them.
+- **Existing:** none. The Guardrails say "durations from the tokens", but there is no motion token;
+  the code has one hard-coded `150ms ease` (lamp and segment color).
+- **Proposed:**
+
+| Token | Value | Purpose |
+|---|---|---|
+| `--motion-fast` | `120ms` | A band segment grows on hover or focus; the tooltip fades in |
+| `--motion-base` | `200ms` | The theme change (colors only); the active incident banner slides in |
+| `--motion-reveal` | `640ms` | The 90-day band sweeps left to right, once: the whole sweep, each segment `160ms` of it (under 800 ms) |
+| `--motion-count` | `600ms` | The uptime figures count up to their value, once |
+| `--motion-pulse-calm` | `2400ms` | One breath of the main lamp when operational; 2 breaths, then still |
+| `--motion-pulse-alert` | `1200ms` | One beat of the main lamp when a component is down; 4 beats, then still |
+| `--ease-out` | `cubic-bezier(0.2, 0, 0, 1)` | Things that arrive: sweep, slide, tooltip, count |
+| `--ease-in-out` | `cubic-bezier(0.4, 0, 0.2, 1)` | Things that go and come back: pulse, theme |
+| `--motion-shift` | `var(--space-2)` (8 px) | How far the banner slides and the tooltip rises |
+| `--motion-grow` | `1.4` | `scaleY` of a band segment on hover or focus |
+
+- **Rules that come with them:**
+  - **Nothing waits for motion.** The lamp, the headline, every written status and the final
+    uptime value are on the page at the first paint. The band sweeps from 35 % opacity to full,
+    never from nothing. The banner slides with `transform` only, so it is never hidden. Screen readers
+    get the final uptime value; the counting digits are `aria-hidden`.
+  - **Once per visit.** The sweep, the count, the slide and the pulse run on the first render in a
+    browser tab (`sessionStorage`), never on a re-render with new data, a period change or "Try again".
+  - **The pulse stops within 5 s** (WCAG 2.2.2): 2 × 2400 ms or 4 × 1200 ms. Degraded, maintenance
+    and no data do not pulse. Under 1 beat per second, far from the 3 flashes per second limit.
+  - **`prefers-reduced-motion: reduce`:** no animation, no transition, no counting; the final state
+    shows at once. The rule in `base.css` stays; the script also checks the media query.
+  - **Theme change:** colors transition for `--motion-base` only while the toggle is used, not when
+    the page loads.
+  - Only `transform`, `opacity` and colors animate.
+- **Why now:** the user asked for discreet animations on DS-p26-public-status, with durations and
+  curves as tokens.
+- **Impact:** `docs/design/mocks/DS-p26-public-status.html` now; after the build `tokens.css`,
+  `status.css` (the `150ms ease` becomes `--motion-fast` / `--ease-out`) and the status page's script.
+- **If approved:** a "Motion" table under Tokens, used by every screen that animates.
+
 ### Borders
 | Token | Value | Purpose |
 |---|---|---|

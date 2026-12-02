@@ -174,6 +174,37 @@ select { font: var(--text-sm-strong); color: var(--board-text); background: var(
 @keyframes pulse { 50% { opacity: 0.55; } }
 .error-panel { padding: var(--space-6); }
 .error-panel p { margin: var(--space-2) 0 var(--space-4); color: var(--board-text-2); }
+
+/* ---------- Motion (PROPOSED tokens: DESIGN.md → "PROPOSAL (2026-12-02, not approved): motion tokens") ----------
+   Nothing waits for motion: every status is on the page at the first paint. The intro (sweep, count,
+   slide, pulse) runs once per browser tab, under .intro; reduced motion gets none of it (layout.css). */
+:root {
+  --motion-fast: 120ms; --motion-base: 200ms; --motion-reveal: 640ms; --motion-count: 600ms;
+  --motion-pulse-calm: 2400ms; --motion-pulse-alert: 1200ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1); --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-shift: var(--space-2); --motion-grow: 1.4;
+}
+.lamp-lg { position: relative; isolation: isolate; }
+.lamp-lg::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: currentColor; opacity: 0; pointer-events: none; }
+.band li { transform-origin: center bottom; }
+@media (prefers-reduced-motion: no-preference) {
+  /* The main lamp breathes (operational, 2 x) or beats (down, 4 x), then stays still: under 5 s (WCAG 2.2.2) */
+  .intro .lamp-lg.s-ok::after { animation: lamp-pulse var(--motion-pulse-calm) var(--ease-in-out) 2; }
+  .intro .lamp-lg.s-outage::after { animation: lamp-pulse var(--motion-pulse-alert) var(--ease-in-out) 4; }
+  /* The band sweeps left to right from 35 % to full, so a day's color is there from the start */
+  .intro .band li { animation: seg-in 160ms var(--ease-out) both; animation-delay: calc(var(--i) * (var(--motion-reveal) - 160ms) / 89); }
+  /* The active incident banner slides down from above; transform only, it is never hidden */
+  .intro .notices-now { animation: slide-in var(--motion-base) var(--ease-out); }
+  .band li { transition: transform var(--motion-fast) var(--ease-out); }
+  .tip:not([hidden]) { animation: tip-in var(--motion-fast) var(--ease-out); }
+  /* Colors move with the theme toggle only, never on load */
+  .theme-shift, .theme-shift * { transition: background-color var(--motion-base) var(--ease-in-out), color var(--motion-base) var(--ease-in-out), border-color var(--motion-base) var(--ease-in-out) !important; }
+}
+.band li.is-active, .band li:hover { transform: scaleY(var(--motion-grow)); }
+@keyframes lamp-pulse { 0%, 100% { opacity: 0; transform: scale(1); } 50% { opacity: 0.35; transform: scale(1.6); } }
+@keyframes seg-in { from { opacity: 0.35; } to { opacity: 1; } }
+@keyframes slide-in { from { transform: translateY(calc(-1 * var(--motion-shift))); } to { transform: none; } }
+@keyframes tip-in { from { opacity: 0; transform: translateY(var(--motion-shift)); } to { opacity: 1; transform: none; } }
 </style>
 </head>
 <body>
@@ -302,7 +333,7 @@ function board(d) {
 
 function notices(d) {
   if (!d.active.length) return '';
-  return `<section aria-labelledby="notices-title"><div class="section-head"><h2 id="notices-title">Announcements</h2><span class="meta">Now, newest first</span></div>
+  return `<section class="notices-now" aria-labelledby="notices-title"><div class="section-head"><h2 id="notices-title">Announcements</h2><span class="meta">Now, newest first</span></div>
   <ol class="panel notices">${d.active.map((a, i) => {
     const meta = a.state === 'maint' ? `Affects ${esc(a.affects)} · from ${a.since} to <span class="num">${a.until}</span>`
       : `Affects ${esc(a.affects)} · since <span class="num">${a.since}</span>${a.downFor ? ` · down for <span class="num">${a.downFor}</span>` : ''}`;
@@ -318,12 +349,14 @@ function band(m) {
   for (let ago = 89; ago >= 0; ago--) {
     let [s, detail] = m.days[ago] || ['ok', 'No incidents'];
     if (m.state === 'nodata') [s, detail] = ['nodata', 'No checks yet'];
-    items.push(`<li class="d-${s} s-${s}${ago >= 30 ? ' older' : ''}" tabindex="${ago === 0 ? 0 : -1}" data-s="${s}" data-date="${dayText(ago)}" data-detail="${esc(detail)}"><span class="visually-hidden">${dayText(ago)}: ${DAY_LABEL[s]}. ${esc(detail)}</span></li>`);
+    items.push(`<li class="d-${s} s-${s}${ago >= 30 ? ' older' : ''}" style="--i:${89 - ago}" tabindex="${ago === 0 ? 0 : -1}" data-s="${s}" data-date="${dayText(ago)}" data-detail="${esc(detail)}"><span class="visually-hidden">${dayText(ago)}: ${DAY_LABEL[s]}. ${esc(detail)}</span></li>`);
   }
   return `<ol class="band" aria-label="${esc(m.name)}, daily status, oldest first">${items.join('')}</ol>
     <div class="b-foot"><span class="d90">90 days ago</span><span class="d30">30 days ago</span><span>Today</span></div>`;
 }
 
+/* An uptime figure: the digits that count up are aria-hidden; screen readers get the final value. */
+const fig = (v) => /%$/.test(v) ? `<span aria-hidden="true" data-count="${parseFloat(v)}">${v}</span><span class="visually-hidden">${v}</span>` : v;
 function components(d) {
   if (!d.groups.length) {
     return `<section aria-labelledby="components-title"><div class="section-head"><h2 id="components-title">Components</h2></div>
@@ -332,7 +365,7 @@ function components(d) {
   const rows = d.groups.map((g) => `<div class="group"><div class="group-title"><span>${esc(g.name)}</span><span>${g.monitors.length} ${g.monitors.length === 1 ? 'component' : 'components'}</span></div>
     <ul class="rows">${g.monitors.map((m) => `<li class="row"><div class="r-top">${icon(m.state)}<p class="r-name" style="margin:0">${esc(m.name)}</p>
       <span class="r-state">${LABEL[m.state]}</span>
-      <span class="r-figs"><span class="r-fig fig">${m.u30}<span class="lbl">30 days</span><span class="visually-hidden"> uptime, 30 days</span></span><span class="r-fig fig">${m.u90}<span class="lbl">90 days</span><span class="visually-hidden"> uptime, 90 days</span></span></span></div>
+      <span class="r-figs"><span class="r-fig fig">${fig(m.u30)}<span class="lbl">30 days</span><span class="visually-hidden"> uptime, 30 days</span></span><span class="r-fig fig">${fig(m.u90)}<span class="lbl">90 days</span><span class="visually-hidden"> uptime, 90 days</span></span></span></div>
       ${band(m)}</li>`).join('')}</ul></div>`).join('');
   return `<section aria-labelledby="components-title"><div class="section-head"><h2 id="components-title">Components</h2><span class="meta">Uptime excludes maintenance</span></div>
     <div class="panel"><div class="cols" aria-hidden="true"><span></span><span>Component</span><span>Status</span><span>30 days</span><span>90 days</span></div>${rows}</div>
@@ -404,14 +437,43 @@ const loading = () => `<section class="panel board" aria-busy="true" aria-label=
 const error = () => `<section class="panel board" aria-labelledby="overall"><div class="board-main">${icon('nodata', 'lamp lamp-lg')}<div><h1 id="overall">Status could not load</h1>
   <p>This page could not reach the status service, so it cannot show current status, uptime or incidents. Try again in a moment.</p><p><button class="btn" type="button" data-retry>Try again</button></p></div></div></section>`;
 
+/* ---------- Intro: once per browser tab, never on a re-render; none with reduced motion ---------- */
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+/* ?intro=always replays it on every load, for review only */
+let introPending = !reduceMotion.matches && (new URLSearchParams(location.search).get('intro') === 'always' || !sessionStorage.getItem('intro-seen'));
+function countUp(root) {
+  const items = [...root.querySelectorAll('[data-count]')];
+  const t0 = performance.now(), ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-count'));
+  const ease = (t) => 1 - Math.pow(1 - t, 3);
+  const show = (t) => { for (const el of items) el.textContent = `${(Number(el.dataset.count) * ease(t)).toFixed(2)}%`; };
+  let done = false;
+  (function step(now) {
+    if (done) return;
+    const t = Math.min(1, (now - t0) / ms);
+    show(t);
+    if (t < 1) requestAnimationFrame(step); else done = true;
+  })(t0);
+  /* Frames stop in a background tab: the final value is set on time even then, never left half-way */
+  setTimeout(() => { done = true; show(1); }, ms + 50);
+}
+function playIntro(page) {
+  if (!introPending) { page.classList.remove('intro'); return; }
+  introPending = false;
+  sessionStorage.setItem('intro-seen', '1');
+  page.classList.add('intro');
+  countUp(page);
+}
+
 /* ---------- Render ---------- */
 let current = SAMPLE;
 function render(state) {
   const page = document.getElementById('page');
   hideTip();
+  page.classList.remove('intro');
   if (state === 'loading' || state === 'error') { page.innerHTML = (state === 'loading' ? loading() : error()) + footer(); return; }
   current = state === 'empty' ? { org: SAMPLE.org, groups: [], active: [], past: [] } : state === 'long' ? LONG : state === 'operational' ? OPERATIONAL : SAMPLE;
   page.innerHTML = board(current) + notices(current) + components(current) + chart(current) + past(current) + footer();
+  playIntro(page);
   setupBands();
   rerenderChart();
 }
@@ -462,7 +524,12 @@ function applyTheme() {
   document.documentElement.dataset.effective = theme;
   document.getElementById('theme-btn').setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
 }
-document.getElementById('theme-btn').addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('theme', theme); applyTheme(); syncUrl(); });
+document.getElementById('theme-btn').addEventListener('click', () => {
+  theme = theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('theme', theme);
+  const root = document.documentElement;
+  if (!reduceMotion.matches) { root.classList.add('theme-shift'); setTimeout(() => root.classList.remove('theme-shift'), 250); }
+  applyTheme(); syncUrl();
+});
 
 /* ---------- Menu: Esc closes the drawer and returns focus ---------- */
 const menu = document.querySelector('.menu');
