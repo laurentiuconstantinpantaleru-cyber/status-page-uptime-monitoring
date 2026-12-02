@@ -258,8 +258,8 @@ describe('GET /status', () => {
 
     expect(body).toContain('<a class="nav-link" href="/status" aria-current="page">Status</a>');
     expect(body).toContain('<a class="nav-link" href="/api">API</a>');
-    expect(body).not.toContain('API docs</a>');
-    expect(body).toMatch(/<footer class="site-footer"[^>]*>[\s\S]*?<a href="\/api">Status badge and API<\/a>/);
+    expect(body.split('</header>')[0]).not.toContain('API docs');
+    expect(body).toMatch(/<footer class="site-footer"[^>]*>[\s\S]*?<a href="\/api">Status badge and API docs<\/a>/);
   });
 
   it('keeps the header and theme toggle on the error page', async () => {
