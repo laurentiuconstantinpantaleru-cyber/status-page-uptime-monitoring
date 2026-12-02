@@ -253,20 +253,20 @@ describe('GET /status', () => {
     expect(body).toContain("matchMedia('(prefers-color-scheme: dark)')");
   });
 
-  it('links Status to the top and API and the API docs pill to the footer section', async () => {
+  it('links Status to /status and API to /api, with no API docs pill; the footer links the API page (D-048)', async () => {
     const body = (await get({ groups: [] })).body;
 
-    expect(body).toContain('<a class="nav-link" href="#top" aria-current="page">Status</a>');
-    expect(body).toContain('<a class="nav-link" href="#api-docs">API</a>');
-    expect(body).toContain('<a class="pill" href="#api-docs">API docs</a>');
-    expect(body).toMatch(/<footer class="site-footer" id="api-docs"/);
+    expect(body).toContain('<a class="nav-link" href="/status" aria-current="page">Status</a>');
+    expect(body).toContain('<a class="nav-link" href="/api">API</a>');
+    expect(body).not.toContain('API docs</a>');
+    expect(body).toMatch(/<footer class="site-footer"[^>]*>[\s\S]*?<a href="\/api">Status badge and API<\/a>/);
   });
 
   it('keeps the header and theme toggle on the error page', async () => {
     const body = (await get(async () => { throw new Error('down'); })).body;
 
     expect(body).toContain('id="theme-btn"');
-    expect(body).toContain('<a class="pill" href="#api-docs">API docs</a>');
+    expect(body).toContain('<a class="nav-link" href="/api">API</a>');
   });
 
   it('is not registered without a status source', async () => {
