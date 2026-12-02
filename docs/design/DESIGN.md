@@ -240,11 +240,10 @@ tight.
 | `--radius-xl` | `16px` | Hero card |
 | `--radius-pill` | `9999px` | Status badges (on `--color-bg-surface`, 1px `--color-border`, icon in the status color, label in `--color-text-primary`; no tinted background, amber on its tint is < 3:1); every button, with a 1px `--color-border-strong` border |
 
-### PROPOSAL (2026-12-02, not approved): motion tokens for DS-p26-public-status
-- **Status:** proposed. Only the draft mock uses these, in its own `<style>`; nothing is built on them.
-- **Existing:** none. The Guardrails say "durations from the tokens", but there is no motion token;
-  the code has one hard-coded `150ms ease` (lamp and segment color).
-- **Proposed:**
+### Motion
+- **Status:** approved by the user on 2026-12-02, with the mock of DS-p26-public-status (the pulse
+  stops within 5 s; the uptime count starts at 0 %). Used by DS-p26-public-status.
+- **Tokens:**
 
 | Token | Value | Purpose |
 |---|---|---|
@@ -259,7 +258,7 @@ tight.
 | `--motion-shift` | `var(--space-2)` (8 px) | How far the banner slides and the tooltip rises |
 | `--motion-grow` | `1.4` | `scaleY` of a band segment on hover or focus |
 
-- **Rules that come with them:**
+- **Rules:**
   - **Nothing waits for motion.** The lamp, the headline, every written status and the final
     uptime value are on the page at the first paint. The band sweeps from 35 % opacity to full,
     never from nothing. The banner slides with `transform` only, so it is never hidden. Screen readers
@@ -273,11 +272,9 @@ tight.
   - **Theme change:** colors transition for `--motion-base` only while the toggle is used, not when
     the page loads.
   - Only `transform`, `opacity` and colors animate.
-- **Why now:** the user asked for discreet animations on DS-p26-public-status, with durations and
-  curves as tokens.
-- **Impact:** `docs/design/mocks/DS-p26-public-status.html` now; after the build `tokens.css`,
-  `status.css` (the `150ms ease` becomes `--motion-fast` / `--ease-out`) and the status page's script.
-- **If approved:** a "Motion" table under Tokens, used by every screen that animates.
+- **Where:** `src/web/public/tokens.css` (tokens), `status.css` (motion), `views/status.html` (the
+  intro decided in the head, the count and the theme change). The mock had a hard-coded
+  `150ms ease` on lamp and segment colors; the code never had it.
 
 ### Borders
 | Token | Value | Purpose |

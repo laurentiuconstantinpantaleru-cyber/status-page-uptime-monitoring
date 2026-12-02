@@ -8,6 +8,17 @@
 <%~ it.css %>
 </style>
 <%~ include('partials/theme-head.html', it) %>
+<script>
+/* The intro (DESIGN.md → Motion): once per browser tab, never with reduced motion; decided before
+   the page paints, so a re-render with new data or a reload in the same tab does not play it again. */
+(function () {
+  try {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || sessionStorage.getItem('intro-seen')) return;
+    sessionStorage.setItem('intro-seen', '1');
+    document.documentElement.classList.add('intro');
+  } catch (e) { /* no sessionStorage: no intro */ }
+})();
+</script>
 </head>
 <body>
 
@@ -49,7 +60,7 @@
   </section>
 
 <% if (it.active.length > 0) { %>
-  <section class="section" aria-labelledby="notices-title">
+  <section class="section notices-now" aria-labelledby="notices-title">
     <div class="section-head"><h2 id="notices-title">Announcements</h2><span class="meta">Happening now</span></div>
     <ol class="notices panel">
 <% it.active.forEach(function (a, ai) { %>
@@ -104,8 +115,8 @@
             <div class="c-top"><span class="lamp s-<%= m.status %>"><%~ it.smallIcons[m.status] %></span><p class="c-name"><%= m.name %></p><span class="badge"><span><%= m.label %></span></span>
               <p class="c-uptime"><span class="u"><span class="num"><%= m.uptime90 %></span><span class="label">uptime, 90 days</span></span><span class="u"><span class="num"><%= m.uptime30 %></span><span class="label">uptime, 30 days</span></span></p></div>
             <ol class="bars" aria-label="<%= m.name %>, daily status, oldest first">
-<% m.days.forEach(function (d) { %>
-              <li class="d-<%= d.status %><% if (d.older) { %> older<% } %>" tabindex="<%= d.tabindex %>" data-date="<%= d.date %>" data-s="<%= d.status %>" data-label="<%= d.label %>" data-detail="<%= d.detail %>"><span class="visually-hidden"><%= d.date %>: <%= d.label %>. <%= d.detail %></span></li>
+<% m.days.forEach(function (d, i) { %>
+              <li class="d-<%= d.status %><% if (d.older) { %> older<% } %>" style="--i:<%= i %>" tabindex="<%= d.tabindex %>" data-date="<%= d.date %>" data-s="<%= d.status %>" data-label="<%= d.label %>" data-detail="<%= d.detail %>"><span class="visually-hidden"><%= d.date %>: <%= d.label %>. <%= d.detail %></span></li>
 <% }) %>
             </ol>
             <div class="c-foot"><span class="d90">90 days ago</span><span class="d30">30 days ago</span><span>Today</span></div>
@@ -186,6 +197,17 @@
 </main>
 
 <%~ include('partials/theme-toggle.html', it) %>
+<script>
+/* Motion (DESIGN.md → Motion): colors move with the theme toggle only, never on load. */
+(function () {
+  var root = document.documentElement;
+  document.getElementById('theme-btn').addEventListener('click', function () {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    root.classList.add('theme-shift');
+    setTimeout(function () { root.classList.remove('theme-shift'); }, 250);
+  });
+})();
+</script>
 <% if (it.chart) { %>
 <script>
 <%~ it.chartJs %>
@@ -194,6 +216,44 @@
 <% if (!it.error && it.groups.length > 0) { %>
 <div class="tip" id="tip" aria-hidden="true" hidden></div>
 <template id="tip-icons"><%~ it.icons.ok %><%~ it.icons.degraded %><%~ it.icons.outage %><%~ it.icons.maint %><%~ it.icons.nodata %></template>
+<script>
+/* Motion (DESIGN.md → Motion): the uptime count of the intro. */
+(function () {
+  var root = document.documentElement;
+  if (!root.classList.contains('intro')) return;
+  setTimeout(function () { root.classList.remove('intro'); }, 5000);
+  var ms = parseFloat(getComputedStyle(root).getPropertyValue('--motion-count')) || 600;
+  /* Each figure counts from 0; it is aria-hidden meanwhile and a hidden copy says the final value. */
+  var figures = [];
+  document.querySelectorAll('.c-uptime .num').forEach(function (el) {
+    var text = el.textContent, value = parseFloat(text);
+    if (!/%$/.test(text) || isNaN(value)) return;
+    var copy = document.createElement('span');
+    copy.className = 'visually-hidden';
+    copy.textContent = text;
+    el.before(copy);
+    el.setAttribute('aria-hidden', 'true');
+    figures.push({ el: el, copy: copy, text: text, value: value });
+  });
+  var t0 = performance.now(), done = false;
+  function show(t) {
+    var eased = 1 - Math.pow(1 - t, 3);
+    figures.forEach(function (f) { f.el.textContent = (f.value * eased).toFixed(2) + '%'; });
+  }
+  function finish() {
+    if (done) return;
+    done = true;
+    figures.forEach(function (f) { f.el.textContent = f.text; f.el.removeAttribute('aria-hidden'); f.copy.remove(); });
+  }
+  (function step(now) {
+    if (done) return;
+    var t = Math.min(1, (now - t0) / ms);
+    if (t < 1) { show(t); requestAnimationFrame(step); } else finish();
+  })(t0);
+  /* Frames stop in a background tab: the final value is set on time even then, never left half-way. */
+  setTimeout(finish, ms + 50);
+})();
+</script>
 <script>
 /* Daily bars (D-024): a tooltip per day, one tab stop per row, arrow keys move between days. */
 (function () {

@@ -23,6 +23,7 @@
 - PATTERN-015 · A status band whose segments differ in shape as well as color · candidate
 - PATTERN-016 · A page image is a hand-drawn SVG file, inlined as a data URI in an `<img>` · candidate
 - PATTERN-017 · Mocks link one shared layout.css and keep only their own screen's styles · candidate
+- PATTERN-018 · An intro animation: decided in the head, once per tab, never hiding the state · candidate
 
 ---
 
@@ -169,5 +170,13 @@
 - **How:** `<link rel="stylesheet" href="layout.css">` before the mock's `<style>`, which starts at "This screen". `layout.css` holds the tokens of DESIGN.md, the base, the header, the footer and the background, in the same shape as `src/web/public/tokens.css` and `base.css`.
 - **Example:** docs/design/mocks/layout.css, docs/design/mocks/DS-p26-docs.html
 - **Why:** A change to the shared layout is made once in the mocks, as in the code, instead of in every mock's copy.
+- **Source:** session 2026-12-02 · confidence medium
+
+## PATTERN-018 · An intro animation: decided in the head, once per tab, never hiding the state
+- **Status:** candidate
+- **Use when:** A server-rendered page animates something on arrival (a sweep, a count, a slide).
+- **How:** A small script in `<head>` adds `html.intro` unless `prefers-reduced-motion: reduce` matches or `sessionStorage` says it played; it records that it played. CSS animates only under `.intro` and `@media (prefers-reduced-motion: no-preference)`, with `transform`, `opacity` or colors, starting from a visible state (35 % opacity, a small shift). A script that changes text (a count) hides it from screen readers with a hidden copy of the final value, and a `setTimeout` puts the final text back on time even when frames stop. A looping animation stops within 5 s (WCAG 2.2.2).
+- **Example:** src/web/views/status.html (head script, uptime count), src/web/public/status.css (Motion), test/web/status-motion.test.ts
+- **Why:** The class is set before the first paint, so nothing flickers; a reload or new data in the same tab does not replay it; and the state is never late or wrong for long.
 - **Source:** session 2026-12-02 · confidence medium
 

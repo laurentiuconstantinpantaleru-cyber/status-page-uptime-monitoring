@@ -32,6 +32,12 @@
   --radius-sm: 3px; --radius-md: 6px; --radius-lg: 12px; --radius-pill: 9999px;
   --border-accent: 4px;
   --container-max: 800px;
+
+  /* Motion (DESIGN.md → Motion) */
+  --motion-fast: 120ms; --motion-base: 200ms; --motion-reveal: 640ms; --motion-count: 600ms;
+  --motion-pulse-calm: 2400ms; --motion-pulse-alert: 1200ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1); --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-shift: var(--space-2); --motion-grow: 1.4;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {

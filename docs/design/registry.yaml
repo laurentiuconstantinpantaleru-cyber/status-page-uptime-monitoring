@@ -10,6 +10,7 @@ designs:
     screenshots: [screens/DS-p26-public-status.light.png, screens/DS-p26-public-status.dark.png, screens/DS-p26-public-status.org.light.png, screens/DS-p26-public-status.org.dark.png]
     design_ref: mocks/DS-p26-public-status.html
     # 2026-11-30: the signal board (DESIGN.md → Signal board), confirmed by the user and built (D-047)
+    # 2026-12-02: motion (DESIGN.md → Motion), approved with the mock and built
     status: implemented
   - id: DS-p26-admin-monitors
     kind: screen

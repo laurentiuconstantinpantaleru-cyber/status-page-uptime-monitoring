@@ -178,3 +178,28 @@
 
 /* ---------- Empty (the header, background and footer are base.css's) ---------- */
 .empty { padding: var(--space-6); color: var(--board-text-2); display: grid; gap: var(--space-2); justify-items: start; }
+
+/* ---------- Motion (DESIGN.md → Motion) ----------
+   Nothing waits for motion: every status is on the page at the first paint. The intro (sweep, count,
+   slide, pulse) runs once per browser tab, under html.intro; reduced motion gets none (base.css). */
+.lamp-lg { position: relative; isolation: isolate; }
+.lamp-lg::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: currentColor; opacity: 0; pointer-events: none; }
+.bars li { transform-origin: center bottom; }
+.bars li.is-active { transform: scaleY(var(--motion-grow)); }
+@media (prefers-reduced-motion: no-preference) {
+  /* Motion: the main lamp breathes (operational, 2 x) or beats (down, 4 x), then stays still: under 5 s (WCAG 2.2.2) */
+  .intro .lamp-lg.s-ok::after { animation: lamp-pulse var(--motion-pulse-calm) var(--ease-in-out) 2; }
+  .intro .lamp-lg.s-outage::after { animation: lamp-pulse var(--motion-pulse-alert) var(--ease-in-out) 4; }
+  /* The band sweeps left to right from 35 % to full, so each day's color is there from the start */
+  .intro .bars li { animation: seg-in calc(var(--motion-reveal) / 4) var(--ease-out) both; animation-delay: calc(var(--i) * var(--motion-reveal) * 3 / 4 / 89); }
+  /* The active incident banner slides down from above; transform only, so it is never hidden */
+  .intro .notices-now { animation: slide-in var(--motion-base) var(--ease-out); }
+  .bars li { transition: transform var(--motion-fast) var(--ease-out); }
+  .tip:not([hidden]) { animation: tip-in var(--motion-fast) var(--ease-out); }
+  /* Colors move with the theme toggle only, never on load */
+  .theme-shift, .theme-shift * { transition: background-color var(--motion-base) var(--ease-in-out), color var(--motion-base) var(--ease-in-out), border-color var(--motion-base) var(--ease-in-out) !important; }
+}
+@keyframes lamp-pulse { 0%, 100% { opacity: 0; transform: scale(1); } 50% { opacity: 0.35; transform: scale(1.6); } }
+@keyframes seg-in { from { opacity: 0.35; } to { opacity: 1; } }
+@keyframes slide-in { from { transform: translateY(calc(-1 * var(--motion-shift))); } to { transform: none; } }
+@keyframes tip-in { from { opacity: 0; transform: translateY(var(--motion-shift)); } to { opacity: 1; transform: none; } }
