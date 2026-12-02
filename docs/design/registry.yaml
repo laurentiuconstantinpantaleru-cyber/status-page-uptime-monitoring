@@ -2,6 +2,7 @@
 # Plans, commits, mocks and board files use the ID. kind: foundation | component | screen
 # status: draft (mock drawn) | approved (confirmed on the board) | implemented | deprecated (never delete an entry)
 designs:
+  # 2026-12-02: one theme on every screen (DESIGN.md → Signal board, every page); the mocks share mocks/layout.css
   - id: DS-p26-public-status
     kind: screen
     source: src/web/views/status.html

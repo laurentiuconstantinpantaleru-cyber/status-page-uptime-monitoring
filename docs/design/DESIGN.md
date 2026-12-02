@@ -120,8 +120,8 @@ Status colors are for icons, bars, dots and borders only (≥ 3:1). Status *text
 | `--bg-dots` | `radial-gradient(circle, var(--color-border) 1px, transparent 1.5px) 0 0 / var(--space-6) var(--space-6)` | Very subtle dotted page background on DS-p26-home and DS-p26-public-status | decorative |
 | `--gradient-brand-soft` | `linear-gradient(to bottom, color-mix(in srgb, var(--color-brand) var(--wash-mix), var(--color-bg-base)) 0, var(--color-bg-base) 320px)`; `--wash-mix` is `6%` light, `14%` dark | Soft brand wash at the top of DS-p26-public-status, behind the header and under `--bg-dots`. Fallback: `--color-bg-base` | Top edge (worst case) light `#ebf1fb`: text-primary 15+, brand 4.56; **no `--color-text-muted` on the wash** (4.19). Dark `#162130`: text-muted 6.33, brand 6.38 |
 
-### Signal board (DS-p26-public-status only)
-Approved 2026-11-30 for the public status page's own style, after railway departure boards and
+### Signal board (DS-p26-public-status only) · superseded 2026-12-02 by "Signal board (every page)"
+Kept to explain the screenshots before 2026-12-02. Approved 2026-11-30 for the public status page's own style, after railway departure boards and
 signals. These tokens apply to DS-p26-public-status only; every other screen keeps the shared
 tokens above. Dark is the default theme of this page. Contrast is WCAG 2.x against
 `--board-panel` · `--board-bg` · `--board-row`. Signal colors are for lamps, icons and band
@@ -152,6 +152,50 @@ segments (≥ 3:1); the written status uses `--board-text` next to the icon.
 | `--board-segment` | height `10px`, gap `1px`, radius `0` | The 90-day band as one continuous segmented line |
 
 Sentence case stays (Typography guardrail), unlike the all-caps of real departure boards.
+
+### Signal board (every page)
+- **Status:** approved by the user on 2026-12-02. The board table above keeps its values; what changes is where they apply and the background.
+- **Existing:** "Signal board (DS-p26-public-status only)" above: the board tokens apply to the
+  public status page only and its background is a flat `--board-bg`; every other page uses the
+  shared slate and blue colors with `--gradient-brand-soft` and `--bg-dots`.
+- **Rule:** the signal board tokens become the tokens of every page (status, docs, API,
+  login, admin), mapped onto the shared `--color-*` names as `tokens.css` already does for
+  `.board-page`. The page background is three layers, the same on every page:
+  `background: var(--bg-board-dots), var(--bg-board-wash) no-repeat, var(--board-bg);`
+
+| Token | Dark | Light | Purpose |
+|---|---|---|---|
+| `--wash-mix` | `10%` | `6%` | How much brand goes into the wash at its top edge |
+| `--bg-board-wash` | `linear-gradient(to bottom, color-mix(in srgb, var(--color-brand) var(--wash-mix), var(--board-bg)) 0, var(--board-bg) 320px)` | same | A soft brand wash behind the header, gone 320 px down. `--color-brand` is `--board-focus`: amber in dark, blue in light. Top edge: dark `#231d12`, light `#e6e7e6` |
+| `--bg-board-dot` | `color-mix(in srgb, var(--board-rule) 50%, var(--board-bg))` = `#1a1e24` | same = `#e6e1d6` | The dot color; decorative |
+| `--bg-board-dots` | `radial-gradient(circle, var(--bg-board-dot) 1px, transparent 1.5px) 0 0 / var(--space-6) var(--space-6)` | same | A discreet 24 px grid of dots, fixed to the page, never animated |
+
+Contrast (WCAG 2.x) of what may sit directly on the background, at its worst point. The dots
+are opaque, so text over a dot is measured against the dot color:
+
+| Text or mark | Dark: wash top · dot | Light: wash top · dot | Needs |
+|---|---|---|---|
+| `--board-text` | 14.55 · 14.56 | 14.90 · 14.16 | 4.5 |
+| `--board-text-2` | 9.51 · 9.52 | 7.19 · 6.84 | 4.5 |
+| `--board-muted` | 5.67 · 5.67 | 4.80 · 4.57 | 4.5 |
+| `--board-focus` (links, focus ring) | 9.14 · 9.15 | 4.91 · 4.67 | 4.5 |
+| `--signal-ok` | 9.37 · 9.38 | 4.22 · 4.01 | 3 |
+| `--signal-degraded` | 10.38 · 10.39 | 4.04 · 3.84 | 3 |
+| `--signal-outage` | 5.98 · 5.99 | 4.51 · 4.29 | 3 |
+| `--signal-maint` | 6.81 · 6.82 | 4.91 · 4.67 | 3 |
+| `--signal-nodata` | 4.29 · 4.29 | 3.48 · 3.31 | 3 |
+
+Panels (`--board-panel`) stay opaque, so text on cards keeps the ratios of the board table.
+Rejected values: dot = `--board-rule` itself (light `--board-muted` on a dot 3.95); light
+`--wash-mix` 8 % (`--signal-degraded` still passes, but `--board-muted` 4.67 leaves little
+margin with the dots); dark 12 % (looks brown behind the header).
+- **Why now:** the user asked for one visual theme across the app, starting from DS-p26-public-status.
+- **Impact:** `src/web/public/tokens.css` (`.board-page` mapping becomes `:root`), `base.css`,
+  `status.css`, `admin.css`, `docs.css`, `login.css`, `ack.css`; every mock in `mocks/`;
+  `--gradient-brand-soft`, `--bg-dots` and the slate/blue values above become unused.
+- **Mocks:** every screen links `mocks/layout.css` (tokens, background, header, footer) and keeps
+  only its own styles; images are hand-drawn SVG in `mocks/img/`. The default theme stays as it was
+  (dark on DS-p26-public-status, the system's elsewhere) until the user decides otherwise.
 
 ### Typography
 System fonts stay (no download, which keeps the public page within its budget).

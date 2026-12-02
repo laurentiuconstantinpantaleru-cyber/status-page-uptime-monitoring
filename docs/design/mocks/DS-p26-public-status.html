@@ -4,82 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DS-p26-public-status — signal board mock (draft)</title>
+<link rel="stylesheet" href="layout.css">
 <style>
-/* ---------- Tokens: copied from docs/design/DESIGN.md, nothing else ---------- */
-/* Signal board (DS-p26-public-status only). Dark is this page's default theme. */
-:root {
-  --board-bg: #0b0d10; --board-panel: #14171c; --board-row: #1c2027; --board-rule: #2a2f38;
-  --board-text: #f3efe4; --board-text-2: #c9c3b4; --board-muted: #9a968c;
-  --board-display: #ffb020; --board-focus: #ffb020;
-  --signal-ok: #3ddc84; --signal-degraded: #ffc23d; --signal-outage: #ff6b5e;
-  --signal-maint: #5aa9ff; --signal-nodata: #7b8190;
-  color-scheme: dark;
-
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-  --text-xs: 400 12px/16px var(--font-sans);
-  --text-sm: 400 13px/20px var(--font-sans);
-  --text-sm-strong: 500 13px/20px var(--font-sans);
-  --text-base: 400 15px/24px var(--font-sans);
-  --text-lg: 600 17px/26px var(--font-sans);
-  --text-metric: 500 13px/20px var(--font-mono);
-  --text-board-display: 700 40px/44px var(--font-mono);
-  --text-board-figure: 600 15px/22px var(--font-mono);
-
-  --signal-lamp: 12px;
-  --board-segment-h: 10px; --board-segment-gap: 1px;
-
-  --space-0-5: 2px; --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
-  --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px;
-  --radius-sm: 3px; --radius-md: 6px; --radius-lg: 12px; --radius-pill: 9999px;
-  --container-max: 800px;
-}
-:root[data-theme="light"] {
-  --board-bg: #f3f0e8; --board-panel: #fffdf8; --board-row: #ebe7dc; --board-rule: #d8d2c4;
-  --board-text: #111418; --board-text-2: #454a52; --board-muted: #5f646c;
-  --board-display: #111418; --board-focus: #1f5fbf;
-  --signal-ok: #0a7d3e; --signal-degraded: #a35f00; --signal-outage: #c62a1f;
-  --signal-maint: #1f5fbf; --signal-nodata: #757a83;
-  color-scheme: light;
-}
-@media (max-width: 640px) { :root { --text-board-display: 700 28px/32px var(--font-mono); } }
-
-/* ---------- Base ---------- */
-*, *::before, *::after { box-sizing: border-box; }
-html { background: var(--board-bg); }
-body { margin: 0; font: var(--text-base); color: var(--board-text); background: var(--board-bg); -webkit-font-smoothing: antialiased; }
-a { color: inherit; text-underline-offset: 3px; }
-:focus-visible { outline: 2px solid var(--board-focus); outline-offset: 2px; border-radius: var(--radius-sm); }
-.visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.num, .fig { font-variant-numeric: tabular-nums; }
-.wrap { max-width: var(--container-max); margin: 0 auto; padding: 0 var(--space-8); }
-@media (max-width: 640px) { .wrap { padding: 0 var(--space-4); } }
-main { padding: var(--space-8) 0 var(--space-16); display: grid; gap: var(--space-12); }
+/* ---------- This screen (layout.css holds the tokens, background, header and footer) ---------- */
 .panel { background: var(--board-panel); border: 1px solid var(--board-rule); border-radius: var(--radius-lg); }
 @media (prefers-reduced-motion: no-preference) { .lamp, .seg { transition: background-color 150ms ease; } }
-
-/* ---------- Header ---------- */
-.site-header { border-bottom: 1px solid var(--board-rule); }
-.site-header .wrap { display: flex; align-items: center; gap: var(--space-4); min-height: 64px; }
-.brand { display: flex; align-items: center; gap: var(--space-2); font: var(--text-lg); text-decoration: none; margin-right: auto; }
-.brand svg { width: 28px; height: 28px; color: var(--board-display); }
-.nav { display: flex; gap: var(--space-1); }
-.nav a { font: var(--text-sm-strong); text-decoration: none; padding: var(--space-2) var(--space-3); border-radius: var(--radius-pill); color: var(--board-text-2); }
-.nav a[aria-current="page"] { color: var(--board-text); background: var(--board-row); }
-.nav a:hover { color: var(--board-text); }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; min-width: 44px; padding: 0 var(--space-4); font: var(--text-sm-strong); color: var(--board-text); background: transparent; border: 1px solid var(--board-muted); border-radius: var(--radius-pill); text-decoration: none; cursor: pointer; }
-.btn:hover { background: var(--board-row); }
-.btn.icon { padding: 0; width: 44px; }
-.btn svg { width: 16px; height: 16px; }
-.i-sun { display: none; } [data-effective="dark"] .i-sun { display: block; } [data-effective="dark"] .i-moon { display: none; }
-.menu-btn { display: none; }
-@media (max-width: 760px) {
-  .nav { display: none; position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; padding: var(--space-2) var(--space-4) var(--space-4); background: var(--board-panel); border-bottom: 1px solid var(--board-rule); z-index: 5; }
-  .nav.open { display: flex; }
-  .nav a { min-height: 44px; display: flex; align-items: center; }
-  .menu-btn { display: inline-flex; }
-  .login { display: none; }
-}
 
 /* ---------- Main board ---------- */
 .board { overflow: hidden; }
@@ -91,6 +20,11 @@ main { padding: var(--space-8) 0 var(--space-16); display: grid; gap: var(--spac
 .board-main h1 { margin: 0; font: var(--text-board-display); color: var(--board-display); letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .board-main p { margin: var(--space-2) 0 0; color: var(--board-text-2); }
 .board-main .updated { font: var(--text-metric); color: var(--board-muted); }
+/* The signal board drawing: decorative (alt=""), beside the status from 641 px, left out below */
+.board-main:has(.board-art) { grid-template-columns: auto 1fr auto; }
+.board-art { display: block; width: calc(var(--space-16) * 3.75); height: auto; }
+@media (max-width: 1024px) { .board-art { width: calc(var(--space-16) * 2.5); } }
+@media (max-width: 640px) { .board-art { display: none; } }
 @media (max-width: 640px) {
   .board-top, .board-main { padding-left: var(--space-4); padding-right: var(--space-4); }
   .board-main { grid-template-columns: 1fr; gap: var(--space-3); padding-top: var(--space-6); }
@@ -240,9 +174,6 @@ select { font: var(--text-sm-strong); color: var(--board-text); background: var(
 @keyframes pulse { 50% { opacity: 0.55; } }
 .error-panel { padding: var(--space-6); }
 .error-panel p { margin: var(--space-2) 0 var(--space-4); color: var(--board-text-2); }
-.site-footer { border-top: 1px solid var(--board-rule); padding-top: var(--space-6); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3) var(--space-6); font: var(--text-xs); color: var(--board-muted); }
-.site-footer p { margin: 0; }
-.site-footer a { color: var(--board-text); font: var(--text-sm-strong); }
 </style>
 </head>
 <body>
@@ -256,17 +187,35 @@ select { font: var(--text-sm-strong); color: var(--board-text); background: var(
   </defs>
 </svg>
 <header class="site-header" id="top">
-  <div class="wrap">
-    <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="9" r="3.2" fill="currentColor"/><circle cx="16" cy="16" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="23" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Campus Uptime</a>
-    <nav class="nav" id="nav" aria-label="Main">
-      <a href="#top" aria-current="page">Status</a><a href="DS-p26-api-docs.html">API</a><a href="DS-p26-docs.html">Docs</a>
+  <div class="bar col">
+    <div class="brand-group">
+      <a class="brand" href="#top" title="Campus Uptime"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="9" r="3.2" fill="currentColor"/><circle cx="16" cy="16" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="23" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Campus Uptime</span></a>
+      <button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="Switch to dark theme"><svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 016.2 2.5a6 6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M13 3l-1.3 1.3M4.3 11.7L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+    </div>
+    <nav class="nav" aria-label="Main">
+        <a class="nav-link" href="#top" aria-current="page">Status</a>
+        <a class="nav-link" href="DS-p26-api-docs.html">API</a>
+        <a class="nav-link" href="DS-p26-docs.html">Docs</a>
     </nav>
-    <button class="btn icon" id="theme-btn" type="button"><svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 016.2 2.5a6 6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M13 3l-1.3 1.3M4.3 11.7L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-    <button class="btn icon menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-    <a class="btn login" href="DS-p26-login.html">Login</a>
+    <div class="actions">
+      <a class="pill" href="DS-p26-login.html">Login</a>
+      <details class="menu">
+        <summary aria-label="Menu"><svg class="i-open" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+        <nav class="drawer" aria-label="Main">
+          <div class="col">
+            <ul class="drawer-list">
+            <li><a class="drawer-link" href="#top" aria-current="page">Status</a></li>
+            <li><a class="drawer-link" href="DS-p26-api-docs.html">API</a></li>
+            <li><a class="drawer-link" href="DS-p26-docs.html">Docs</a></li>
+            </ul>
+            <div class="drawer-actions"><a class="pill" href="DS-p26-login.html">Login</a></div>
+          </div>
+        </nav>
+      </details>
+    </div>
   </div>
 </header>
-<div class="wrap"><main id="page"></main></div>
+<main class="page col" id="page"></main>
 <div class="tip" id="tip" role="status" hidden></div>
 
 <script>
@@ -347,7 +296,7 @@ function board(d) {
     .map(([s, l]) => `<div>${icon(s, 'lamp')}<b class="fig">${count(s)}</b> ${l}</div>`).join('')}</div>` : '';
   return `<section class="panel board" aria-labelledby="overall">
     <div class="board-top"><span class="board-org">${esc(d.org)}</span><span class="clock fig" aria-label="Updated at ${NOW_TEXT} UTC">${NOW_TEXT} UTC</span></div>
-    <div class="board-main">${icon(worst, 'lamp lamp-lg on')}<div><h1 id="overall">${esc(headline)}</h1><p>${esc(summary)}</p><p class="updated">Updated ${NOW_TEXT} UTC · refreshed within 30 s of a change</p></div></div>
+    <div class="board-main">${icon(worst, 'lamp lamp-lg on')}<div><h1 id="overall">${esc(headline)}</h1><p>${esc(summary)}</p><p class="updated">Updated ${NOW_TEXT} UTC · refreshed within 30 s of a change</p></div><img class="board-art" src="img/signal-board.svg" alt="" width="240" height="132"></div>
     ${tally}</section>`;
 }
 
@@ -448,7 +397,7 @@ function past(d) {
   return `<section aria-labelledby="past-title"><div class="section-head"><h2 id="past-title">Earlier announcements</h2>${d.past.length ? '<span class="meta">Last 90 days, newest first</span>' : ''}</div>${body}</section>`;
 }
 
-const footer = () => `<footer class="site-footer"><div><p>All times are in UTC.</p><p>Uptime excludes maintenance windows.</p></div><a href="DS-p26-api-docs.html">Status badge and API docs</a></footer>`;
+const footer = () => `<footer class="site-footer"><div class="f-notes"><p>All times are in UTC.</p><p>Uptime excludes maintenance windows.</p></div><a href="DS-p26-api-docs.html">Status badge and API docs</a></footer>`;
 const loading = () => `<section class="panel board" aria-busy="true" aria-label="Loading status"><div class="board-top"><span class="sk" style="width:160px;height:16px;display:block"></span></div>
   <div class="board-main"><span class="sk" style="width:40px;height:40px;border-radius:50%;display:block"></span><div><span class="sk" style="width:70%;height:36px;display:block"></span><span class="sk" style="width:50%;height:16px;display:block;margin-top:12px"></span></div></div></section>
   <div class="panel" style="padding:var(--space-6);display:grid;gap:var(--space-6)">${[1, 2, 3].map(() => '<div><span class="sk" style="width:40%;height:18px;display:block"></span><span class="sk" style="height:10px;display:block;margin-top:12px"></span></div>').join('')}</div>`;
@@ -515,11 +464,9 @@ function applyTheme() {
 }
 document.getElementById('theme-btn').addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('theme', theme); applyTheme(); syncUrl(); });
 
-/* ---------- Menu (≤ 760 px): Esc closes and returns focus ---------- */
-const menuBtn = document.getElementById('menu-btn'), nav = document.getElementById('nav');
-const setOpen = (open) => { nav.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', String(open)); menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); };
-menuBtn.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { setOpen(false); menuBtn.focus(); } });
+/* ---------- Menu: Esc closes the drawer and returns focus ---------- */
+const menu = document.querySelector('.menu');
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
 
 let state = params.get('state') || 'success';
 function syncUrl() { const q = new URLSearchParams({ state, theme }); history.replaceState(null, '', '?' + q); }
