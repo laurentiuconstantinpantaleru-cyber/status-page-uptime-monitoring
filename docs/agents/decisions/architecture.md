@@ -27,7 +27,7 @@
 - **Rejected:** React, Next.js, Vue SPA (as in D-002); a theme toggle without memory (the choice would reset on every visit).
 - **Evidence:** src/web/views/status.html, docs/design/mocks/DS-p26-public-status.html
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-12-02
 
 ## D-003 · PostgreSQL with versioned migrations and in-memory cache for status page
 - **Status:** superseded-by D-020

@@ -120,6 +120,7 @@ fieldset { border: 0; padding: 0; min-width: 0; }
   border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); background: var(--color-bg-surface); cursor: pointer;
   font: var(--text-sm-strong); color: var(--color-text-primary); text-decoration: none; white-space: nowrap; }
 .pill:hover { background: var(--color-bg-subtle); }
+.pill[aria-current="page"] { background: var(--color-bg-subtle); border-color: var(--color-text-primary); }
 .icon-btn { display: grid; place-items: center; width: var(--space-8); height: var(--space-8); flex: none; padding: 0;
   border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); background: var(--color-bg-surface); cursor: pointer; color: var(--color-text-primary); }
 .icon-btn:hover { background: var(--color-bg-subtle); }
@@ -248,7 +249,6 @@ fieldset { border: 0; padding: 0; min-width: 0; }
     </div>
     <nav class="nav" aria-label="Main">
         <a class="nav-link" href="DS-p26-public-status.html">Status</a>
-        <a class="nav-link" href="DS-p26-admin-monitors.html">Dashboard</a>
         <a class="nav-link" href="DS-p26-api-docs.html">API</a>
         <a class="nav-link" href="DS-p26-docs.html">Docs</a>
     </nav>
@@ -260,7 +260,6 @@ fieldset { border: 0; padding: 0; min-width: 0; }
           <div class="col">
             <ul class="drawer-list">
             <li><a class="drawer-link" href="DS-p26-public-status.html">Status</a></li>
-            <li><a class="drawer-link" href="DS-p26-admin-monitors.html">Dashboard</a></li>
             <li><a class="drawer-link" href="DS-p26-api-docs.html">API</a></li>
             <li><a class="drawer-link" href="DS-p26-docs.html">Docs</a></li>
             </ul>

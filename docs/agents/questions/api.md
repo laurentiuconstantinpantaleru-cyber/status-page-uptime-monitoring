@@ -15,6 +15,8 @@
 - **Recorded as:** C-004, D-039
 
 ## Q-022 · Where does the public status page's API link point?
-- **Status:** open
+- **Status:** answered 2026-12-02
 - **Blocks:** The footer link on DS-p26-public-status (a placeholder in the mock). The docs live in `API.md` (Q-016); there is no web page for them yet (DS-p26-api-docs is a draft).
 - **Who answers:** user
+- **Answer:** To its own page, `/api`, with the API docs (Bearer keys, read and write levels, rate limit, examples) and the status badge; Status, API, Docs and Login in the header each go to a different route.
+- **Recorded as:** D-048

@@ -259,11 +259,11 @@ select { font: var(--text-sm-strong); color: var(--board-text); background: var(
   <div class="wrap">
     <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="9" r="3.2" fill="currentColor"/><circle cx="16" cy="16" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="23" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Campus Uptime</a>
     <nav class="nav" id="nav" aria-label="Main">
-      <a href="#top" aria-current="page">Status</a><a href="#admin">Dashboard</a><a href="#api">API</a><a href="#docs">Docs</a>
+      <a href="#top" aria-current="page">Status</a><a href="DS-p26-api-docs.html">API</a><a href="DS-p26-docs.html">Docs</a>
     </nav>
     <button class="btn icon" id="theme-btn" type="button"><svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 016.2 2.5a6 6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M13 3l-1.3 1.3M4.3 11.7L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     <button class="btn icon menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-    <a class="btn login" href="#login">Login</a>
+    <a class="btn login" href="DS-p26-login.html">Login</a>
   </div>
 </header>
 <div class="wrap"><main id="page"></main></div>
@@ -448,7 +448,7 @@ function past(d) {
   return `<section aria-labelledby="past-title"><div class="section-head"><h2 id="past-title">Earlier announcements</h2>${d.past.length ? '<span class="meta">Last 90 days, newest first</span>' : ''}</div>${body}</section>`;
 }
 
-const footer = () => `<footer class="site-footer"><div><p>All times are in UTC.</p><p>Uptime excludes maintenance windows.</p></div><a href="#docs">Status badge and API docs</a></footer>`;
+const footer = () => `<footer class="site-footer"><div><p>All times are in UTC.</p><p>Uptime excludes maintenance windows.</p></div><a href="DS-p26-api-docs.html">Status badge and API docs</a></footer>`;
 const loading = () => `<section class="panel board" aria-busy="true" aria-label="Loading status"><div class="board-top"><span class="sk" style="width:160px;height:16px;display:block"></span></div>
   <div class="board-main"><span class="sk" style="width:40px;height:40px;border-radius:50%;display:block"></span><div><span class="sk" style="width:70%;height:36px;display:block"></span><span class="sk" style="width:50%;height:16px;display:block;margin-top:12px"></span></div></div></section>
   <div class="panel" style="padding:var(--space-6);display:grid;gap:var(--space-6)">${[1, 2, 3].map(() => '<div><span class="sk" style="width:40%;height:18px;display:block"></span><span class="sk" style="height:10px;display:block;margin-top:12px"></span></div>').join('')}</div>`;

@@ -18,7 +18,7 @@
 - **Rejected:** Single-level keys with full write access; plaintext key storage (as in D-017); a custom `X-API-Key` header; a badge path without `.svg`.
 - **Evidence:** docs/brief.md:16, docs/design/mocks/DS-p26-api-docs.html
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-12-02
 
 ## D-039 · What the API answers, how its limit counts, and the badge
 - **Status:** approved
@@ -28,4 +28,14 @@
 - **Rejected:** `@fastify/rate-limit` (a dependency for a few lines, and not driven by the injected Clock); counting requests before the key verifies; an admin page for keys (no mock yet).
 - **Evidence:** src/web/api/routes.ts, src/web/api/rate-limit.ts, src/cli/apikey-create.ts, test/web/api-routes.test.ts, test/web/api-rate-limit.test.ts
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-12-02
+
+## D-048 · The public header's links and the API docs page
+- **Status:** approved
+- **Date:** 2026-12-02
+- **Rule:** The header of the public pages (status, API docs, docs, login) links Status → `/status`, API → `/api` (DS-p26-api-docs), Docs → `/docs` and Login → `/login`, each to its own route; there is no "API docs" pill and no Dashboard link (the admin pages keep theirs). The current page's link carries `aria-current="page"` and the current style, in the nav and in the drawer. `/api` is a server-rendered page that documents what C-004 provides: Bearer keys, the `read` and `write` levels, the rate limit, examples and the status badge; it shows nothing of C-001 until that is built. The admin pages' API link also goes to `/api`.
+- **Why:** The user answered Q-022 and approved this plan on 2026-12-02: Status, API and the "API docs" pill all went to the status page's footer, and Dashboard answers 303 to a visitor.
+- **Rejected:** `/docs/api` (the user chose `/api`); an "API docs" pill next to the API link (a duplicate); rendering `API.md` (a markdown dependency).
+- **Evidence:** src/web/views/partials/site-header.html, src/web/status/render.ts, src/web/docs/render.ts, src/web/admin/render.ts, test/web/header-links.test.ts
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-02

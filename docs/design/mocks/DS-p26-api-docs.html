@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>API and status badge — Campus Uptime (DS-p26-api-docs, draft)</title>
+<title>API and status badge — Campus Uptime (DS-p26-api-docs)</title>
 <style>
 /* Design tokens from docs/design/DESIGN.md (the token source in code). Nothing else goes here. */
 :root {
@@ -120,6 +120,7 @@ fieldset { border: 0; padding: 0; min-width: 0; }
   border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); background: var(--color-bg-surface); cursor: pointer;
   font: var(--text-sm-strong); color: var(--color-text-primary); text-decoration: none; white-space: nowrap; }
 .pill:hover { background: var(--color-bg-subtle); }
+.pill[aria-current="page"] { background: var(--color-bg-subtle); border-color: var(--color-text-primary); }
 .icon-btn { display: grid; place-items: center; width: var(--space-8); height: var(--space-8); flex: none; padding: 0;
   border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); background: var(--color-bg-surface); cursor: pointer; color: var(--color-text-primary); }
 .icon-btn:hover { background: var(--color-bg-subtle); }
@@ -246,7 +247,6 @@ fieldset { border: 0; padding: 0; min-width: 0; }
     </div>
     <nav class="nav" aria-label="Main">
         <a class="nav-link" href="DS-p26-public-status.html">Status</a>
-        <a class="nav-link" href="DS-p26-admin-monitors.html">Dashboard</a>
         <a class="nav-link" href="DS-p26-api-docs.html" aria-current="page">API</a>
         <a class="nav-link" href="DS-p26-docs.html">Docs</a>
     </nav>
@@ -258,7 +258,6 @@ fieldset { border: 0; padding: 0; min-width: 0; }
           <div class="col">
             <ul class="drawer-list">
             <li><a class="drawer-link" href="DS-p26-public-status.html">Status</a></li>
-            <li><a class="drawer-link" href="DS-p26-admin-monitors.html">Dashboard</a></li>
             <li><a class="drawer-link" href="DS-p26-api-docs.html" aria-current="page">API</a></li>
             <li><a class="drawer-link" href="DS-p26-docs.html">Docs</a></li>
             </ul>
@@ -273,20 +272,16 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 <article class="doc" aria-labelledby="doc-title">
   <div class="doc-head">
     <h1 id="doc-title">API and status badge</h1>
-    <p>Read your organization's monitors and status from scripts and dashboards, and show live status in a README.</p>
-  </div>
-
-  <div class="note card" role="note"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true" style="color: var(--color-text-secondary)"><circle cx="8" cy="8" r="6.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 7.2v4M8 4.8v.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-    <p><strong>Draft.</strong> The request and response shapes below are a proposal and may still change before the API ships (C-001, Q-018).</p>
+    <p>List and create your organization's monitors from scripts and CI, and show live status in a README.</p>
   </div>
 
   <nav class="toc" aria-label="On this page">
-    <a href="#auth">Authentication</a><a href="#monitors">List monitors</a><a href="#status">Read status</a><a href="#limits">Rate limit</a><a href="#badge">Status badge</a>
+    <a href="#auth">Authentication</a><a href="#monitors">List monitors</a><a href="#create">Create a monitor</a><a href="#errors">Errors</a><a href="#limits">Rate limit</a><a href="#badge">Status badge</a>
   </nav>
 
   <section class="doc-section" id="auth" aria-labelledby="auth-title">
     <h2 id="auth-title">Authentication</h2>
-    <p>An organization admin creates API keys in the dashboard. A key is shown once, when it is created; store it somewhere safe. Send it in the <code>Authorization</code> header of every request.</p>
+    <p>Every <code>/api/v1</code> request needs a key in the <code>Authorization</code> header. A key belongs to one organization and sees only that organization's monitors.</p>
     <p class="code-label">Request header</p>
     <pre class="code" tabindex="0"><code>Authorization: Bearer &lt;public_id&gt;.&lt;secret&gt;</code></pre>
     <div class="card">
@@ -295,20 +290,23 @@ fieldset { border: 0; padding: 0; min-width: 0; }
         <thead><tr><th scope="col">Level</th><th scope="col">Can</th></tr></thead>
         <tbody>
           <tr><td><code>read</code></td><td>List monitors and read their current status.</td></tr>
-          <tr><td><code>write</code></td><td>Everything <code>read</code> can, plus create, change and delete monitors.</td></tr>
+          <tr><td><code>write</code></td><td>Everything <code>read</code> can, plus create monitors.</td></tr>
         </tbody>
       </table>
     </div>
+    <p>Someone with access to the server creates a key. The command prints it once; store it somewhere safe, such as your CI's secret store. A lost key cannot be shown again: create a new one.</p>
+    <p class="code-label">Create a key (on the server)</p>
+    <pre class="code" tabindex="0"><code>DATABASE_URL=… npm run apikey:create -- --org &lt;organization-slug&gt; --name "&lt;what it is for&gt;" --level &lt;read|write&gt;</code></pre>
     <ul class="plain">
-      <li>A missing or wrong key gets <code>401 Unauthorized</code>.</li>
-      <li>A <code>read</code> key that tries to change a monitor gets <code>403 Forbidden</code>.</li>
+      <li>Keys go in the header, never in a URL, so they stay out of server logs.</li>
+      <li>The API reads no cookies: signing in to the admin pages does not give a script access.</li>
     </ul>
   </section>
 
   <section class="doc-section" id="monitors" aria-labelledby="monitors-title">
     <h2 id="monitors-title">List monitors</h2>
     <p class="endpoint"><span class="method">GET</span><code>/api/v1/monitors</code></p>
-    <p>Every monitor of the key's organization, with its current status: <code>operational</code>, <code>degraded</code> or <code>outage</code>.</p>
+    <p>Every monitor of the key's organization, by id, with its current status.</p>
     <p class="code-label">Request</p>
     <pre class="code" tabindex="0"><code>curl https://&lt;your-status-host&gt;/api/v1/monitors \
   -H "Authorization: Bearer &lt;public_id&gt;.&lt;secret&gt;"</code></pre>
@@ -324,30 +322,62 @@ fieldset { border: 0; padding: 0; min-width: 0; }
     }
   ]
 }</code></pre>
+    <div class="card">
+      <table class="levels">
+        <caption class="visually-hidden">What each status value means</caption>
+        <thead><tr><th scope="col">status</th><th scope="col">Means</th></tr></thead>
+        <tbody>
+          <tr><td><code>operational</code></td><td>The last check passed.</td></tr>
+          <tr><td><code>degraded</code></td><td>The last check was slower than the monitor's latency threshold.</td></tr>
+          <tr><td><code>outage</code></td><td>An incident is open: two workers confirmed the failure.</td></tr>
+          <tr><td><code>maintenance</code></td><td>A maintenance window is running; no incident opens.</td></tr>
+          <tr><td><code>no_data</code></td><td>The monitor has not been checked yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
-  <section class="doc-section" id="status" aria-labelledby="status-title">
-    <h2 id="status-title">Read status</h2>
-    <p class="endpoint"><span class="method">GET</span><code>/api/v1/status/:org_slug</code></p>
-    <p>The same data as the public status page: the overall status, each component and the incidents still open. Times are UTC.</p>
+  <section class="doc-section" id="create" aria-labelledby="create-title">
+    <h2 id="create-title">Create a monitor</h2>
+    <p class="endpoint"><span class="method">POST</span><code>/api/v1/monitors</code></p>
+    <p>Needs a <code>write</code> key and <code>Content-Type: application/json</code>. <code>name</code> and <code>url</code> are required; <code>interval_minutes</code> (1–60, default 5), <code>expected_status</code> (100–599, default 200), <code>timeout_ms</code> (1000–60000, default 30000), <code>keyword</code> and <code>latency_threshold_ms</code> are optional. <code>null</code> means the same as leaving a field out; other fields are ignored.</p>
     <p class="code-label">Request</p>
-    <pre class="code" tabindex="0"><code>curl https://&lt;your-status-host&gt;/api/v1/status/hug-the-mug \
-  -H "Authorization: Bearer &lt;public_id&gt;.&lt;secret&gt;"</code></pre>
-    <p class="code-label">Response · 200 OK</p>
+    <pre class="code" tabindex="0"><code>curl https://&lt;your-status-host&gt;/api/v1/monitors \
+  -H "Authorization: Bearer &lt;public_id&gt;.&lt;secret&gt;" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Library catalogue", "url": "https://library.example/", "interval_minutes": 10}'</code></pre>
+    <p class="code-label">Response · 201 Created</p>
     <pre class="code" tabindex="0"><code>{
-  "organization": "Hug The Mug",
-  "status": "operational",
-  "updated_at": "2026-11-26T14:55:00Z",
-  "components": [
-    { "name": "Hug The Mug", "status": "operational" }
-  ],
-  "active_incidents": []
+  "id": 42,
+  "name": "Library catalogue",
+  "url": "https://library.example/",
+  "interval_minutes": 10,
+  "status": "no_data"
 }</code></pre>
+    <p>The workers pick the new monitor up within a minute, and the public status page shows it within 30 seconds.</p>
+  </section>
+
+  <section class="doc-section" id="errors" aria-labelledby="errors-title">
+    <h2 id="errors-title">Errors</h2>
+    <p>Every error is JSON with an <code>error</code> code and a <code>message</code> for people.</p>
+    <div class="card">
+      <table class="levels">
+        <caption class="visually-hidden">Error responses</caption>
+        <thead><tr><th scope="col">Status</th><th scope="col">When</th></tr></thead>
+        <tbody>
+          <tr><td><code>400 invalid_request</code></td><td>The body is not a JSON object, or fields are wrong; they are listed in <code>fields</code>.</td></tr>
+          <tr><td><code>401 unauthorized</code></td><td>The key is missing, malformed, unknown, wrong or revoked.</td></tr>
+          <tr><td><code>403 forbidden</code></td><td>A <code>read</code> key tried to create a monitor.</td></tr>
+          <tr><td><code>429 rate_limited</code></td><td>The key made more than 60 requests in the last minute.</td></tr>
+          <tr><td><code>500 internal</code></td><td>Something failed on the server. Try again later.</td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <section class="doc-section" id="limits" aria-labelledby="limits-title">
     <h2 id="limits-title">Rate limit</h2>
-    <p>Each key can make 60 requests per minute. Request number 61 in the same minute gets <code>429 Too Many Requests</code>; wait the seconds in <code>Retry-After</code> and try again.</p>
+    <p>Each key can make 60 requests in any 60 seconds. The next one gets <code>429 Too Many Requests</code>; wait the seconds in <code>Retry-After</code> and try again. Refused requests do not count.</p>
     <p class="code-label">Response · 429 Too Many Requests</p>
     <pre class="code" tabindex="0"><code>HTTP/1.1 429 Too Many Requests
 Retry-After: 30
@@ -365,7 +395,7 @@ Content-Type: application/json
     <p class="endpoint"><span class="method">GET</span><code>/badge/:monitor_id.svg</code></p>
     <div class="badge-demo card">
       <span class="shield" role="img" aria-label="Status: operational"><span class="k">status</span><span class="v"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.5 8.2l2.3 2.3 4.7-4.8" fill="none" stroke="var(--color-bg-surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>operational</span></span>
-      <p class="meta">Preview for monitor 12. The badge shows operational, degraded, outage or maintenance.</p>
+      <p class="meta">Preview for monitor 12. The badge shows operational, degraded, outage, maintenance or no data.</p>
     </div>
     <p class="code-label" id="snippet-label">Markdown for your README</p>
     <div class="snippet">

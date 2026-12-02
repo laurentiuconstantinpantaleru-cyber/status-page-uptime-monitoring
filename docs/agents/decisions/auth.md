@@ -27,7 +27,7 @@
 - **Rejected:** As D-035; requiring `Origin` on API POSTs (breaks every script client).
 - **Evidence:** src/web/admin/routes.ts (`onRequest`), src/web/auth/session.ts, test/web/api-routes.test.ts, test/web/access-matrix.test.ts
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-12-02
 
 ## D-036 · What a refused request gets
 - **Status:** approved

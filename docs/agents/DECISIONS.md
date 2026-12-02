@@ -14,6 +14,7 @@
 ### [Api](decisions/api.md)
 - D-025 · API keys: levels, storage, header, rate limit and public badge
 - D-039 · What the API answers, how its limit counts, and the badge
+- D-048 · The public header's links and the API docs page
 
 ### [Architecture](decisions/architecture.md)
 - D-001 · Node.js + TypeScript with Fastify for web API, SSR status page, and workers

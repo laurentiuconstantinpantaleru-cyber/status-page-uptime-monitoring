@@ -41,7 +41,7 @@
 - **Rules:** 60 requests per minute per key, sliding window, in each web process's memory; a refused request is not counted. Requests under `/api/` need no `Origin` and read no cookie (D-040). Creating a monitor bumps `status_version`, so the public page shows it within 30 s (D-020).
 - **Evidence:** src/web/api/routes.ts, src/web/api/monitor-input.ts, src/web/api/badge.ts, test/web/api-routes.test.ts, API.md
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-12-02
 
 ## Consumed
 
