@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="ro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Monthly reports — Campus Uptime (DS-p26-admin-reports)</title>
+<title>Rapoarte lunare — Campus Uptime (DS-p26-admin-reports)</title>
 <link rel="stylesheet" href="layout.css">
 <style>
 /* ---------- This screen ---------- */
@@ -54,31 +54,31 @@
   <div class="bar col">
     <div class="brand-group">
       <a class="brand" href="DS-p26-public-status.html" title="Campus Uptime: back to the status page"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="9" r="3.2" fill="currentColor"/><circle cx="16" cy="16" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="23" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Campus Uptime</span></a>
-      <button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="Switch to dark theme"><svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 016.2 2.5a6 6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M13 3l-1.3 1.3M4.3 11.7L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="Treci la tema întunecată"><svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 016.2 2.5a6 6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M13 3l-1.3 1.3M4.3 11.7L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </div>
-    <nav class="nav" aria-label="Main">
+    <nav class="nav" aria-label="Navigare principală">
         <a class="nav-link" href="DS-p26-public-status.html">Status</a>
-        <a class="nav-link" href="DS-p26-admin-monitors.html">Dashboard</a>
-        <a class="nav-link" href="DS-p26-admin-incidents.html">Incidents</a>
-        <a class="nav-link" href="DS-p26-admin-reports.html" aria-current="page">Reports</a>
+        <a class="nav-link" href="DS-p26-admin-monitors.html">Panou</a>
+        <a class="nav-link" href="DS-p26-admin-incidents.html">Incidente</a>
+        <a class="nav-link" href="DS-p26-admin-reports.html" aria-current="page">Rapoarte</a>
         <a class="nav-link" href="DS-p26-api-docs.html">API</a>
-        <a class="nav-link" href="DS-p26-docs.html">Docs</a>
+        <a class="nav-link" href="DS-p26-docs.html">Documentație</a>
     </nav>
     <div class="actions">
-      <form method="post" action="DS-p26-login.html"><button class="pill" type="submit">Log out</button></form>
+      <form method="post" action="DS-p26-login.html"><button class="pill" type="submit">Ieșire</button></form>
       <details class="menu">
-        <summary aria-label="Menu"><svg class="i-open" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
-        <nav class="drawer" aria-label="Main">
+        <summary aria-label="Meniu"><svg class="i-open" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+        <nav class="drawer" aria-label="Navigare principală">
           <div class="col">
             <ul class="drawer-list">
             <li><a class="drawer-link" href="DS-p26-public-status.html">Status</a></li>
-            <li><a class="drawer-link" href="DS-p26-admin-monitors.html">Dashboard</a></li>
-            <li><a class="drawer-link" href="DS-p26-admin-incidents.html">Incidents</a></li>
-            <li><a class="drawer-link" href="DS-p26-admin-reports.html" aria-current="page">Reports</a></li>
+            <li><a class="drawer-link" href="DS-p26-admin-monitors.html">Panou</a></li>
+            <li><a class="drawer-link" href="DS-p26-admin-incidents.html">Incidente</a></li>
+            <li><a class="drawer-link" href="DS-p26-admin-reports.html" aria-current="page">Rapoarte</a></li>
             <li><a class="drawer-link" href="DS-p26-api-docs.html">API</a></li>
-            <li><a class="drawer-link" href="DS-p26-docs.html">Docs</a></li>
+            <li><a class="drawer-link" href="DS-p26-docs.html">Documentație</a></li>
             </ul>
-            <div class="drawer-actions"><form method="post" action="DS-p26-login.html"><button class="pill" type="submit">Log out</button></form></div>
+            <div class="drawer-actions"><form method="post" action="DS-p26-login.html"><button class="pill" type="submit">Ieșire</button></form></div>
           </div>
         </nav>
       </details>
@@ -87,20 +87,20 @@
 </header>
 <main class="page col" id="main">
 <div class="head">
-  <p class="org" id="org">Campus projects</p><h1>Monthly reports</h1>
-  <p class="role-note">On the 1st of each month, every org admin gets last month's uptime report as a PDF by email. Download any month that has ended here. Months are UTC.</p>
+  <p class="org" id="org">Campus projects</p><h1>Rapoarte lunare</h1>
+  <p class="role-note">Pe 1 ale fiecărei luni, fiecare admin al organizației primește pe email raportul de disponibilitate al lunii trecute, ca PDF. Aici poți descărca orice lună încheiată. Lunile sunt în UTC.</p>
 </div>
 <div id="content"></div>
   <footer class="site-footer">
-    <div class="f-notes"><p>Times are Romania time (EET, EEST in summer).</p></div>
-    <a href="DS-p26-public-status.html">Back to the status page</a>
+    <div class="f-notes"><p>Orele sunt în ora României (EET, EEST vara).</p></div>
+    <a href="DS-p26-public-status.html">Înapoi la pagina de status</a>
   </footer>
 </main>
 <script>
 /* Theme toggle: switches light and dark and remembers the choice (D-024). */
 (function () {
   var root = document.documentElement, btn = document.getElementById('theme-btn');
-  function label() { btn.setAttribute('aria-label', root.dataset.effective === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'); }
+  function label() { btn.setAttribute('aria-label', root.dataset.effective === 'dark' ? 'Treci la tema luminoasă' : 'Treci la tema întunecată'); }
   btn.addEventListener('click', function () {
     var next = root.dataset.effective === 'dark' ? 'light' : 'dark';
     localStorage.setItem('theme', next);
@@ -124,7 +124,8 @@
     nodata: '<svg class="icon s-nodata" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.4 2"/></svg>',
     error: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3" fill="currentColor"/><path d="M5.3 5.3l5.4 5.4M10.7 5.3l-5.4 5.4" stroke="var(--color-bg-surface)" stroke-width="1.8" stroke-linecap="round"/></svg>'
   };
-  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var MONTHS = ['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
+  var SHORT = ['ian.','feb.','mar.','apr.','mai','iun.','iul.','aug.','sept.','oct.','nov.','dec.'];
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   /* Closed months, newest first: [year, month (1-12), how it was sent]. */
   function months(n) {
@@ -133,22 +134,22 @@
     return out;
   }
   var SENT = {
-    emailed: function (y, m) { return I.ok + '<span>Emailed to 2 org admins on 1 ' + MONTHS[m % 12].slice(0, 3) + ' ' + (m === 12 ? y + 1 : y) + ', 00:00 EET.</span>'; },
-    retrying: function () { return I.degraded + '<span>Not emailed yet: the mail server did not take it. It is tried again every hour.</span>'; },
-    ondemand: function () { return I.nodata + '<span>Made when you download it. Months before reports existed were not emailed.</span>'; }
+    emailed: function (y, m) { return I.ok + '<span>Trimis pe email către 2 admini ai organizației, pe 1 ' + SHORT[m % 12] + ' ' + (m === 12 ? y + 1 : y) + ', 00:00 EET.</span>'; },
+    retrying: function () { return I.degraded + '<span>Netrimis încă: serverul de email nu l-a acceptat. Se reîncearcă în fiecare oră.</span>'; },
+    ondemand: function () { return I.nodata + '<span>Se generează când îl descarci. Lunile dinainte de rapoarte nu au fost trimise pe email.</span>'; }
   };
   function row(org, y, m, sent) {
     var name = MONTHS[m - 1] + ' ' + y, file = y + '-' + String(m).padStart(2, '0');
     return '<li class="month"><div><h3>' + name + '</h3><p class="sent">' + SENT[sent](y, m) + '</p></div>' +
-      '<a class="pill download" href="#" download="uptime-report-' + file + '.pdf">Download PDF<span class="visually-hidden"> for ' + esc(org) + ', ' + name + '</span></a></li>';
+      '<a class="pill download" href="#" download="uptime-report-' + file + '.pdf">Descarcă PDF<span class="visually-hidden"> pentru ' + esc(org) + ', ' + name + '</span></a></li>';
   }
   function card(org, list, showOrg) {
     var recent = list.slice(0, 12), older = list.slice(12);
-    var head = showOrg ? '<div class="section-head"><h2>' + esc(org) + '</h2></div>' : '<h2 id="months-title" class="visually-hidden">Months</h2>';
+    var head = showOrg ? '<div class="section-head"><h2>' + esc(org) + '</h2></div>' : '<h2 id="months-title" class="visually-hidden">Luni</h2>';
     var html = '<section class="section"' + (showOrg ? '' : ' aria-labelledby="months-title"') + '>' + head +
       '<ul class="months card">' + recent.map(function (r) { return row(org, r[0], r[1], r[2]); }).join('') + '</ul>';
     if (older.length) {
-      html += '<details class="older"><summary>Older months (' + older.length + ')</summary><ul class="months card">' +
+      html += '<details class="older"><summary>Luni mai vechi (' + older.length + ')</summary><ul class="months card">' +
         older.map(function (r) { return row(org, r[0], r[1], r[2]); }).join('') + '</ul></details>';
     }
     return html + '</section>';
@@ -159,11 +160,11 @@
   var state = new URLSearchParams(location.search).get('state') || 'default';
   var content = document.getElementById('content'), org = document.getElementById('org');
   if (state === 'empty') {
-    content.innerHTML = '<div class="empty card"><p>No month has ended since this organization was added. The first report comes by email on 1 December 2026.</p></div>';
+    content.innerHTML = '<div class="empty card"><p>Nicio lună nu s-a încheiat de când a fost adăugată organizația. Primul raport vine pe email pe 1 decembrie 2026.</p></div>';
   } else if (state === 'error') {
-    content.innerHTML = '<div class="alert" role="alert">' + I.error + '<p><strong>The reports could not load.</strong>The server could not reach its database. Reload the page in a moment.</p></div>';
+    content.innerHTML = '<div class="alert" role="alert">' + I.error + '<p><strong>Rapoartele nu s-au putut încărca.</strong>Serverul nu a putut ajunge la baza de date. Reîncarcă pagina peste câteva momente.</p></div>';
   } else if (state === 'global') {
-    org.textContent = 'All organizations';
+    org.textContent = 'Toate organizațiile';
     content.innerHTML = '<div class="groups">' + card('Campus projects', withSent(months(3)), true) + card('Local businesses', withSent(months(2)), true) + '</div>';
   } else if (state === 'long') {
     var long = 'Școala Gimnazială „Țara Bârsei” — Laboratorul de informatică și robotică';

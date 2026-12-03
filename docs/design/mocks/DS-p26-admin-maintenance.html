@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="ro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Maintenance — Campus Uptime (DS-p26-admin-maintenance, approved)</title>
+<title>Mentenanță — Campus Uptime (DS-p26-admin-maintenance, approved)</title>
 <link rel="stylesheet" href="layout.css">
 <style>
 /* ---------- This screen ---------- */
@@ -83,19 +83,19 @@
       <a class="brand" href="#" title="Campus Uptime: back to the status page"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="9" r="3.2" fill="currentColor"/><circle cx="16" cy="16" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="23" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Campus Uptime</span></a>
       <button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="Switch theme"><svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 016.2 2.5a6 6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M13 3l-1.3 1.3M4.3 11.7L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </div>
-    <nav class="nav" aria-label="Main">
+    <nav class="nav" aria-label="Navigare principală">
       <a class="nav-link" href="#">Status</a>
-      <a class="nav-link" href="DS-p26-admin-monitors.html">Dashboard</a>
-      <a class="nav-link" href="DS-p26-admin-incidents.html">Incidents</a>
-      <a class="nav-link" href="#" aria-current="page">Maintenance</a>
-      <a class="nav-link" href="DS-p26-admin-reports.html">Reports</a>
+      <a class="nav-link" href="DS-p26-admin-monitors.html">Panou</a>
+      <a class="nav-link" href="DS-p26-admin-incidents.html">Incidente</a>
+      <a class="nav-link" href="#" aria-current="page">Mentenanță</a>
+      <a class="nav-link" href="DS-p26-admin-reports.html">Rapoarte</a>
       <a class="nav-link" href="#">API</a>
-      <a class="nav-link" href="#">Docs</a>
+      <a class="nav-link" href="#">Documentație</a>
     </nav>
     <div class="actions">
-      <a class="pill" href="#">Log out</a>
+      <a class="pill" href="#">Ieșire</a>
       <details class="menu">
-        <summary aria-label="Menu"><svg class="i-open" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+        <summary aria-label="Meniu"><svg class="i-open" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
       </details>
     </div>
   </div>
@@ -103,18 +103,18 @@
 <main class="page col" id="main">
   <div class="head">
     <p class="org">Campus projects</p>
-    <h1>Maintenance</h1>
+    <h1>Mentenanță</h1>
     <p class="role-note" id="role-note"></p>
   </div>
   <p class="live" id="live" role="status"></p>
   <div id="forms"></div>
   <section class="section" aria-labelledby="list-title">
-    <div class="section-head"><h2 id="list-title">Scheduled maintenance</h2><span class="meta">Upcoming and running windows, and recurring rules</span></div>
+    <div class="section-head"><h2 id="list-title">Mentenanță programată</h2><span class="meta">Ferestre viitoare și în desfășurare, și reguli recurente</span></div>
     <div id="list"></div>
   </section>
   <footer class="site-footer">
-    <div class="f-notes"><p>Times are Romania time (EET, EEST in summer).</p></div>
-    <a href="#">Back to the status page</a>
+    <div class="f-notes"><p>Orele sunt în ora României (EET, EEST vara).</p></div>
+    <a href="#">Înapoi la pagina de status</a>
   </footer>
 </main>
 <script>
@@ -135,77 +135,77 @@ var MONITORS = STATE === 'long'
   : ['Bookings API', 'Hug The Mug', 'Cafe Wien Sibiu', 'Campus events app'];
 var monitorSelect = function (id, invalid) {
   return '<select class="input" id="' + id + '" name="monitor_id"' + (invalid ? ' aria-invalid="true" aria-describedby="' + id + '-err"' : '') + '>' +
-    '<option value="">Choose a monitor</option>' + MONITORS.map(function (m, i) { return '<option' + (i === 0 && !invalid ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select>' +
-    (invalid ? '<p class="error" id="' + id + '-err">' + ERR + 'Choose the monitor this maintenance is for.</p>' : '');
+    '<option value="">Alege un monitor</option>' + MONITORS.map(function (m, i) { return '<option' + (i === 0 && !invalid ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select>' +
+    (invalid ? '<p class="error" id="' + id + '-err">' + ERR + 'Alege monitorul pentru care e mentenanța.</p>' : '');
 };
 var err = function (id, text) { return INVALID ? '<p class="error" id="' + id + '">' + ERR + text + '</p>' : ''; };
 var inv = function (id) { return INVALID ? ' aria-invalid="true" aria-describedby="' + id + '"' : ''; };
 
 function forms() {
   if (!ADMIN) return '';
-  var days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  return '<section class="section" aria-labelledby="new-title"><div class="section-head"><h2 id="new-title">Schedule maintenance</h2>' +
-    '<span class="meta">Alerts pause and the time is left out of uptime</span></div><div class="forms">' +
+  var days = [['mon', 'Lun'], ['tue', 'Mar'], ['wed', 'Mie'], ['thu', 'Joi'], ['fri', 'Vin'], ['sat', 'Sâm'], ['sun', 'Dum']];
+  return '<section class="section" aria-labelledby="new-title"><div class="section-head"><h2 id="new-title">Programează mentenanță</h2>' +
+    '<span class="meta">Alertele se opresc, iar timpul nu intră în disponibilitate</span></div><div class="forms">' +
     /* One-off */
     '<form class="card form-card" method="post" action="/admin/maintenance/windows" novalidate>' +
-      '<h3>One-off window</h3><p>A single window, for a planned migration or a deploy.</p>' +
+      '<h3>Fereastră unică</h3><p>O singură fereastră, pentru o migrare planificată sau un deploy.</p>' +
       '<div class="field"><label for="o-mon">Monitor</label>' + monitorSelect('o-mon', false) + '</div>' +
-      '<div class="pair"><div class="field"><label for="o-sd">Start date</label><input class="input" id="o-sd" name="start_date" type="date" value="2026-12-06"></div>' +
-      '<div class="field"><label for="o-st">Start time</label><input class="input" id="o-st" name="start_time" type="time" value="02:00"></div></div>' +
-      '<div class="pair"><div class="field"><label for="o-ed">End date</label><input class="input" id="o-ed" name="end_date" type="date" value="2026-12-06"' + inv('o-end-err') + '></div>' +
-      '<div class="field"><label for="o-et">End time</label><input class="input" id="o-et" name="end_time" type="time" value="' + (INVALID ? '01:30' : '04:00') + '"' + inv('o-end-err') + '></div></div>' +
-      err('o-end-err', 'The end must come after the start. Pick a later end time.') +
-      '<p class="hint">Romania time. From 1 hour to less than 24 hours.</p>' +
-      '<button class="pill pill-primary" type="submit">Schedule window</button>' +
+      '<div class="pair"><div class="field"><label for="o-sd">Data de început</label><input class="input" id="o-sd" name="start_date" type="date" value="2026-12-06"></div>' +
+      '<div class="field"><label for="o-st">Ora de început</label><input class="input" id="o-st" name="start_time" type="time" value="02:00"></div></div>' +
+      '<div class="pair"><div class="field"><label for="o-ed">Data de sfârșit</label><input class="input" id="o-ed" name="end_date" type="date" value="2026-12-06"' + inv('o-end-err') + '></div>' +
+      '<div class="field"><label for="o-et">Ora de sfârșit</label><input class="input" id="o-et" name="end_time" type="time" value="' + (INVALID ? '01:30' : '04:00') + '"' + inv('o-end-err') + '></div></div>' +
+      err('o-end-err', 'Sfârșitul trebuie să fie după început. Alege o oră de sfârșit mai târzie.') +
+      '<p class="hint">Ora României. De la 1 oră până la mai puțin de 24 de ore.</p>' +
+      '<button class="pill pill-primary" type="submit">Programează fereastra</button>' +
     '</form>' +
     /* Recurring */
     '<form class="card form-card" method="post" action="/admin/maintenance/schedules" novalidate>' +
-      '<h3>Recurring window</h3><p>Repeats every day or on chosen weekdays, for backups or nightly jobs.</p>' +
+      '<h3>Fereastră recurentă</h3><p>Se repetă zilnic sau în zilele alese, pentru backup-uri sau joburi de noapte.</p>' +
       '<div class="field"><label for="r-mon">Monitor</label>' + monitorSelect('r-mon', INVALID) + '</div>' +
-      '<fieldset class="field"><legend class="legend">Repeats</legend><div class="opts">' +
-        '<label class="opt"><input type="radio" name="frequency" value="daily">Every day</label>' +
-        '<label class="opt"><input type="radio" name="frequency" value="weekly" checked>Weekly</label></div></fieldset>' +
-      '<fieldset class="field"><legend class="legend">On (weekly only)</legend><div class="opts">' +
-        days.map(function (d, i) { return '<label class="opt"><input type="checkbox" name="weekdays" value="' + d.toLowerCase() + '"' + (i === 0 || i === 3 ? ' checked' : '') + '>' + d + '</label>'; }).join('') +
+      '<fieldset class="field"><legend class="legend">Se repetă</legend><div class="opts">' +
+        '<label class="opt"><input type="radio" name="frequency" value="daily">Zilnic</label>' +
+        '<label class="opt"><input type="radio" name="frequency" value="weekly" checked>Săptămânal</label></div></fieldset>' +
+      '<fieldset class="field"><legend class="legend">În zilele (doar săptămânal)</legend><div class="opts">' +
+        days.map(function (d, i) { return '<label class="opt"><input type="checkbox" name="weekdays" value="' + d[0] + '"' + (i === 0 || i === 3 ? ' checked' : '') + '>' + d[1] + '</label>'; }).join('') +
       '</div></fieldset>' +
-      '<div class="field"><label for="r-st">Start time</label><input class="input" id="r-st" name="start_time" type="time" value="03:00"></div>' +
-      '<fieldset class="field"><legend class="legend">Duration</legend><div class="duration">' +
-        '<label class="suffix"><input class="input" name="duration_hours" aria-label="Duration, hours" type="number" inputmode="numeric" min="1" max="23" value="' + (INVALID ? '24' : '2') + '"' + inv('r-du-err') + '><span>h</span></label>' +
-        '<label class="suffix"><input class="input" name="duration_minutes" aria-label="Duration, minutes" type="number" inputmode="numeric" min="0" max="59" value="0"' + inv('r-du-err') + '><span>min</span></label></div></fieldset>' +
-      err('r-du-err', 'A window lasts at least 1 hour and less than 24 hours.') +
-      '<div class="field"><label for="r-from">First day</label><input class="input" id="r-from" name="starts_on" type="date" value="2026-12-04"></div>' +
-      '<p class="hint">Romania time, set by the first day: a rule set in winter starts an hour later in summer. From 1 hour to less than 24 hours.</p>' +
-      '<button class="pill pill-primary" type="submit">Add recurring window</button>' +
+      '<div class="field"><label for="r-st">Ora de început</label><input class="input" id="r-st" name="start_time" type="time" value="03:00"></div>' +
+      '<fieldset class="field"><legend class="legend">Durată</legend><div class="duration">' +
+        '<label class="suffix"><input class="input" name="duration_hours" aria-label="Durată, ore" type="number" inputmode="numeric" min="1" max="23" value="' + (INVALID ? '24' : '2') + '"' + inv('r-du-err') + '><span>h</span></label>' +
+        '<label class="suffix"><input class="input" name="duration_minutes" aria-label="Durată, minute" type="number" inputmode="numeric" min="0" max="59" value="0"' + inv('r-du-err') + '><span>min</span></label></div></fieldset>' +
+      err('r-du-err', 'O fereastră durează cel puțin 1 oră și mai puțin de 24 de ore.') +
+      '<div class="field"><label for="r-from">Prima zi</label><input class="input" id="r-from" name="starts_on" type="date" value="2026-12-04"></div>' +
+      '<p class="hint">Ora României, după prima zi: o regulă pusă iarna începe vara cu o oră mai târziu. De la 1 oră până la mai puțin de 24 de ore.</p>' +
+      '<button class="pill pill-primary" type="submit">Adaugă fereastra recurentă</button>' +
     '</form></div></section>';
 }
 
 var SAMPLE = [
   { monitor: MONITORS[0], items: [
-    { kind: 'recurring', when: 'Every Mon and Thu, 03:00–05:00 EET', meta: 'Weekly · 2 h · since 4 Dec 2026' },
-    { kind: 'once', when: 'Sun 6 Dec 2026, 02:00 – 04:00 EET', meta: 'One-off · 2 h' } ] },
+    { kind: 'recurring', when: 'Săptămânal, Lun și Joi, 03:00–05:00 EET', meta: 'Săptămânal · 2 h · din 4 dec. 2026' },
+    { kind: 'once', when: 'dum., 6 dec. 2026, 02:00 – 04:00 EET', meta: 'Unică · 2 h' } ] },
   { monitor: MONITORS[1], items: [
-    { kind: 'recurring', when: 'Every day, 01:00–01:30 EET', meta: 'Daily · 30 min · since 20 Nov 2026' },
-    { kind: 'quick', when: 'Now until 15:20 EET', meta: 'Quick maintenance' } ] }
+    { kind: 'recurring', when: 'Zilnic, 01:00–01:30 EET', meta: 'Zilnic · 30 min · din 20 nov. 2026' },
+    { kind: 'quick', when: 'Acum, până la 15:20 EET', meta: 'Mentenanță rapidă' } ] }
 ];
 function item(w) {
-  var badge = w.kind === 'recurring' ? REPEAT + '<span>Recurring</span>' : CLOCK + '<span>' + (w.kind === 'quick' ? 'In progress' : 'One-off') + '</span>';
+  var badge = w.kind === 'recurring' ? REPEAT + '<span>Recurentă</span>' : CLOCK + '<span>' + (w.kind === 'quick' ? 'În desfășurare' : 'Unică') + '</span>';
   var action = '';
-  if (ADMIN && w.kind === 'once') action = '<form method="post" action="#"><button class="pill" type="submit">Delete<span class="visually-hidden"> window ' + esc(w.when) + '</span></button></form>';
-  if (ADMIN && w.kind === 'recurring') action = '<form method="post" action="#"><button class="pill" type="submit">End rule<span class="visually-hidden"> ' + esc(w.when) + '</span></button></form>';
+  if (ADMIN && w.kind === 'once') action = '<form method="post" action="#"><button class="pill" type="submit">Șterge<span class="visually-hidden"> fereastra ' + esc(w.when) + '</span></button></form>';
+  if (ADMIN && w.kind === 'recurring') action = '<form method="post" action="#"><button class="pill" type="submit">Oprește regula<span class="visually-hidden"> ' + esc(w.when) + '</span></button></form>';
   return '<li class="win"><div class="w-when"><span class="w-kind"><span class="badge">' + badge + '</span></span><strong>' + esc(w.when) + '</strong><span class="meta">' + esc(w.meta) + '</span></div>' +
     '<div class="w-actions">' + action + '</div></li>';
 }
 function list() {
   if (STATE === 'loading') return '<div class="card" aria-busy="true"><ul>' + [1, 2].map(function () { return '<li class="win" aria-hidden="true"><div class="skeleton" style="width:60%"></div></li>'; }).join('') + '</ul></div>';
-  if (STATE === 'error') return '<div class="alert" role="alert">' + ERR + '<div><strong>Maintenance could not load.</strong><p>The server did not answer. Reload the page in a moment.</p></div></div>';
-  if (STATE === 'empty') return '<div class="empty card"><p>No maintenance scheduled. Windows you add appear here; during one, alerts pause and the time is left out of uptime.</p>' +
-    (ADMIN ? '<a class="pill pill-primary" href="#new-title">Schedule maintenance</a>' : '') + '</div>';
+  if (STATE === 'error') return '<div class="alert" role="alert">' + ERR + '<div><strong>Mentenanța nu s-a putut încărca.</strong><p>Serverul nu a răspuns. Reîncarcă pagina peste câteva momente.</p></div></div>';
+  if (STATE === 'empty') return '<div class="empty card"><p>Nicio mentenanță programată. Ferestrele pe care le adaugi apar aici; în timpul uneia, alertele se opresc, iar timpul nu intră în disponibilitate.</p>' +
+    (ADMIN ? '<a class="pill pill-primary" href="#new-title">Programează mentenanță</a>' : '') + '</div>';
   return SAMPLE.map(function (g) { return '<div class="group"><h3>' + esc(g.monitor) + '</h3><div class="card"><ul>' + g.items.map(item).join('') + '</ul></div></div>'; }).join('');
 }
 document.getElementById('role-note').textContent = ADMIN
-  ? 'Org admins can schedule, delete and end maintenance; members can see it.'
-  : 'Only an org admin can schedule or remove maintenance. Ask one in your organization.';
-if (STATE === 'success') document.getElementById('live').textContent = 'Maintenance scheduled for Bookings API: Sun 6 Dec 2026, 02:00 – 04:00 EET.';
+  ? 'Adminii organizației pot programa, șterge și opri mentenanța; membrii o pot vedea.'
+  : 'Doar un admin de organizație poate programa sau elimina mentenanța. Cere-i unuia din organizația ta.';
+if (STATE === 'success') document.getElementById('live').textContent = 'Mentenanță programată pentru Bookings API: dum., 6 dec. 2026, 02:00 – 04:00 EET.';
 document.getElementById('forms').outerHTML = forms();
 document.getElementById('list').innerHTML = list();
 </script>

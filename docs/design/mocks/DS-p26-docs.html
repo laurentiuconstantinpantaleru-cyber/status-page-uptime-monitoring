@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="ro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How monitoring works — Campus Uptime (DS-p26-docs, draft)</title>
+<title>Cum funcționează monitorizarea — Campus Uptime (DS-p26-docs, draft)</title>
 <link rel="stylesheet" href="layout.css">
 <style>
 /* ---------- This screen ---------- */
@@ -74,25 +74,25 @@ mark { background: var(--color-bg-subtle); color: var(--color-text-primary); out
   <div class="bar col">
     <div class="brand-group">
       <a class="brand" href="DS-p26-public-status.html" title="Campus Uptime: back to the status page"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="9" r="3.2" fill="currentColor"/><circle cx="16" cy="16" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="23" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Campus Uptime</span></a>
-      <button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="Switch to dark theme"><svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 016.2 2.5a6 6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M13 3l-1.3 1.3M4.3 11.7L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="Treci la tema întunecată"><svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 016.2 2.5a6 6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M13 3l-1.3 1.3M4.3 11.7L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </div>
-    <nav class="nav" aria-label="Main">
+    <nav class="nav" aria-label="Navigare principală">
         <a class="nav-link" href="DS-p26-public-status.html">Status</a>
         <a class="nav-link" href="DS-p26-api-docs.html">API</a>
-        <a class="nav-link" href="DS-p26-docs.html" aria-current="page">Docs</a>
+        <a class="nav-link" href="DS-p26-docs.html" aria-current="page">Documentație</a>
     </nav>
     <div class="actions">
-      <a class="pill" href="DS-p26-login.html">Login</a>
+      <a class="pill" href="DS-p26-login.html">Autentificare</a>
       <details class="menu">
-        <summary aria-label="Menu"><svg class="i-open" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
-        <nav class="drawer" aria-label="Main">
+        <summary aria-label="Meniu"><svg class="i-open" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+        <nav class="drawer" aria-label="Navigare principală">
           <div class="col">
             <ul class="drawer-list">
             <li><a class="drawer-link" href="DS-p26-public-status.html">Status</a></li>
             <li><a class="drawer-link" href="DS-p26-api-docs.html">API</a></li>
-            <li><a class="drawer-link" href="DS-p26-docs.html" aria-current="page">Docs</a></li>
+            <li><a class="drawer-link" href="DS-p26-docs.html" aria-current="page">Documentație</a></li>
             </ul>
-            <div class="drawer-actions"><a class="pill" href="DS-p26-login.html">Login</a></div>
+            <div class="drawer-actions"><a class="pill" href="DS-p26-login.html">Autentificare</a></div>
           </div>
         </nav>
       </details>
@@ -102,98 +102,90 @@ mark { background: var(--color-bg-subtle); color: var(--color-text-primary); out
 <main class="page col" id="main">
 <div class="docs">
   <div class="docs-head">
-    <h1>How monitoring works</h1>
-    <p>What Campus Uptime checks, when it opens and closes an incident, and how the numbers on the status page are calculated.</p>
+    <h1>Cum funcționează monitorizarea</h1>
+    <p>Ce verifică Campus Uptime, când deschide și închide un incident și cum se calculează cifrele de pe pagina de status.</p>
   </div>
 
-  <aside class="side" aria-label="Docs navigation">
+  <aside class="side" aria-label="Navigare în documentație">
     <div class="search" role="search">
-      <label for="q">Search the docs</label>
-      <input id="q" type="search" autocomplete="off" placeholder="For example: TLS, escalation" aria-describedby="count">
+      <label for="q">Caută în documentație</label>
+      <input id="q" type="search" autocomplete="off" placeholder="De exemplu: TLS, escaladare" aria-describedby="count">
       <p class="count" id="count" role="status" aria-live="polite"></p>
     </div>
-    <nav aria-label="On this page">
+    <nav aria-label="Pe această pagină">
       <ul class="toc" id="toc">
-        <li><a href="#checks">Checks</a></li>
-        <li><a href="#incidents">Incidents</a></li>
-        <li><a href="#maintenance">Maintenance windows</a></li>
-        <li><a href="#uptime">How uptime is calculated</a></li>
-        <li><a href="#alerts">Alerts and escalation</a></li>
+        <li><a href="#checks">Verificări</a></li>
+        <li><a href="#incidents">Incidente</a></li>
+        <li><a href="#maintenance">Ferestre de mentenanță</a></li>
+        <li><a href="#uptime">Cum se calculează disponibilitatea</a></li>
+        <li><a href="#alerts">Alerte și escaladare</a></li>
       </ul>
     </nav>
   </aside>
 
   <div class="content" id="content">
     <section class="doc" id="checks" aria-labelledby="checks-title">
-      <h2 id="checks-title"><img class="feat-icon" src="img/feature-checks.svg" alt="" width="32" height="32">Checks</h2>
-      <p>Each monitor points at one URL. A worker checks it every <span class="num">5</span> minutes by default; an admin can pick any interval from <span class="num">1</span> to <span class="num">60</span> minutes. A check waits up to <span class="num">30</span> seconds for an answer, long enough for a sleeping free host to wake up.</p>
-      <div class="checks">
-        <div class="card"><strong>HTTP status</strong><p>The answer must have the expected status code, <code>200</code> unless the monitor says otherwise. A <code>5xx</code> or any other code fails the check.</p></div>
-        <div class="card"><strong>Keyword</strong><p>If the monitor has a keyword, the page must contain it exactly, with the same capital letters. A missing keyword fails the check.</p></div>
-        <div class="card"><strong>Response time</strong><p>If the monitor has a threshold, a slower answer marks it Degraded. It still counts as up.</p></div>
-        <div class="card"><strong>TLS certificate expiry</strong><p>For HTTPS monitors the worker reads when the certificate expires and warns 30 days and again 7 days before.</p></div>
-      </div>
-      <p>A failed check records why: timeout, <code>5xx</code>, unexpected status, missing keyword, DNS, TLS or connection. Raw checks are kept for 7 days, then summed up per hour and per day.</p>
-    </section>
-
+<h2 id="checks-title"><img class="feat-icon" src="img/feature-checks.svg" alt="" width="32" height="32">Verificări</h2>
+<p>Fiecare monitor țintește un URL. Un worker îl verifică implicit la fiecare <span class="num">5</span> minute; un admin poate alege orice interval de la <span class="num">1</span> la <span class="num">60</span> de minute. O verificare așteaptă un răspuns până la <span class="num">30</span> de secunde, destul cât să se trezească o găzduire gratuită adormită.</p>
+<div class="checks">
+  <div class="card"><strong>Cod HTTP</strong><p>Răspunsul trebuie să aibă codul așteptat, <code>200</code> dacă monitorul nu spune altfel. Un <code>5xx</code> sau orice alt cod pică verificarea.</p></div>
+  <div class="card"><strong>Cuvânt-cheie</strong><p>Dacă monitorul are un cuvânt-cheie, pagina trebuie să îl conțină exact, cu aceleași majuscule. Un cuvânt-cheie lipsă pică verificarea.</p></div>
+  <div class="card"><strong>Timp de răspuns</strong><p>Dacă monitorul are un prag, un răspuns mai lent îl face Lent. Tot se socotește funcțional.</p></div>
+  <div class="card"><strong>Expirarea certificatului TLS</strong><p>Pentru monitoarele HTTPS, workerul citește când expiră certificatul și avertizează cu 30 de zile și din nou cu 7 zile înainte.</p></div>
+</div>
+<p>O verificare picată își notează cauza: timp depășit, <code>5xx</code>, cod neașteptat, cuvânt-cheie lipsă, DNS, TLS sau conexiune. Verificările brute se păstrează 7 zile, apoi se însumează pe oră și pe zi.</p>    </section>
     <section class="doc" id="incidents" aria-labelledby="incidents-title">
-      <h2 id="incidents-title"><img class="feat-icon" src="img/feature-incidents.svg" alt="" width="32" height="32">Incidents</h2>
-      <p>One failed check is not an incident: networks blip. An incident opens only when the failure is real.</p>
-      <ol class="steps">
-        <li>A worker's check fails.</li>
-        <li>A second, independent worker checks the same URL straight away and must fail too.</li>
-        <li>After <span class="num">2</span> consecutive confirmed failures the monitor is Down and an incident opens, with its cause.</li>
-        <li>After <span class="num">2</span> consecutive successful checks the incident closes by itself.</li>
-      </ol>
-      <h3>When the worker is the problem</h3>
-      <p>If most of one worker's monitors fail at once while the other worker reaches them fine, the fault is that worker's network (for example its DNS), not the sites. No incident is opened, and admins see a worker fault in the dashboard.</p>
-      <h3>Updates</h3>
-      <p>People on the team post updates as an incident moves through Investigating, Identified, Monitoring and Resolved. They appear on the status page.</p>
-    </section>
-
+<h2 id="incidents-title"><img class="feat-icon" src="img/feature-incidents.svg" alt="" width="32" height="32">Incidente</h2>
+<p>O verificare picată nu e un incident: rețelele mai au sughițuri. Un incident se deschide doar când eroarea e reală.</p>
+<ol class="steps">
+  <li>Verificarea unui worker pică.</li>
+  <li>Un al doilea worker, independent, verifică imediat același URL și trebuie să pice și el.</li>
+  <li>După <span class="num">2</span> eșecuri confirmate la rând, monitorul e Căzut și se deschide un incident, cu cauza lui.</li>
+  <li>După <span class="num">2</span> verificări reușite la rând, incidentul se închide singur.</li>
+</ol>
+<h3>Când problema e workerul</h3>
+<p>Dacă majoritatea monitoarelor unui worker pică deodată, iar celălalt worker ajunge la ele fără probleme, vina e a rețelei acelui worker (de exemplu DNS-ul lui), nu a site-urilor. Nu se deschide niciun incident, iar adminii văd în panou o defecțiune a workerului.</p>
+<h3>Actualizări</h3>
+<p>Oamenii din echipă publică actualizări pe măsură ce incidentul trece prin etapele Investigăm, Cauză identificată, Monitorizăm și Rezolvat. Ele apar pe pagina de status.</p>    </section>
     <section class="doc" id="maintenance" aria-labelledby="maintenance-title">
-      <h2 id="maintenance-title"><img class="feat-icon" src="img/feature-maintenance.svg" alt="" width="32" height="32">Maintenance windows</h2>
-      <p>Planned work should not look like an outage. During a maintenance window checks keep running, but no alerts are sent and downtime does not count against uptime.</p>
-      <ul>
-        <li><strong>Scheduled:</strong> pick a start and an end in the calendar.</li>
-        <li><strong>Quick:</strong> one click starts maintenance for 15, 30 or 60 minutes, for example right before a deploy.</li>
-      </ul>
-      <p>While a window is open the status page shows the monitor as Maintenance.</p>
-    </section>
-
+<h2 id="maintenance-title"><img class="feat-icon" src="img/feature-maintenance.svg" alt="" width="32" height="32">Ferestre de mentenanță</h2>
+<p>Lucrările planificate nu trebuie să arate ca o pană. În timpul unei ferestre de mentenanță verificările continuă, dar nu se trimit alerte, iar indisponibilitatea nu scade din disponibilitate.</p>
+<ul>
+  <li><strong>Programată:</strong> un admin al organizației alege un început și un sfârșit pe pagina Mentenanță, de la 1 oră până la mai puțin de 24 de ore.</li>
+  <li><strong>Recurentă:</strong> zilnic sau săptămânal, în zilele pe care le alegi, la o oră de început în ora României, de la 1 oră până la mai puțin de 24 de ore. Ora se stabilește după prima zi a regulii, așa că o regulă pusă iarna începe vara cu o oră mai târziu. O fereastră poate trece de miezul nopții.</li>
+  <li><strong>Rapidă:</strong> un clic pornește mentenanța pentru 15, 30 sau 60 de minute, de exemplu chiar înainte de un deploy. În timpul unei mentenanțe, prelungește fereastra cu atât.</li>
+</ul>
+<p>Cât timp o fereastră e deschisă, pagina de status arată monitorul ca Mentenanță.</p>    </section>
     <section class="doc" id="uptime" aria-labelledby="uptime-title">
-      <h2 id="uptime-title"><img class="feat-icon" src="img/feature-uptime.svg" alt="" width="32" height="32">How uptime is calculated</h2>
-      <p>Uptime comes from incidents, not from counting checks, so a monitor checked every minute and one checked every hour are measured the same way.</p>
-      <p class="formula">uptime = available time / (total time − maintenance time)</p>
-      <p>Downtime that falls inside a maintenance window is not counted. An incident that crosses midnight or the end of a month counts in each period only for the part inside it.</p>
-      <div class="card">
-        <h3>Example: November</h3>
-        <p>An incident runs from 31 October 23:00 to 1 November 02:00 UTC, and maintenance runs on 1 November from 00:00 to 01:00. November has 720 hours. Maintenance takes 1 hour, leaving 719. Of the incident, only 1 November 00:00 to 02:00 is in November, and its first hour is maintenance, so 1 hour counts as down.</p>
-        <p class="formula">(719 − 1) / 719 = 99.86%</p>
-      </div>
-    </section>
-
+<h2 id="uptime-title"><img class="feat-icon" src="img/feature-uptime.svg" alt="" width="32" height="32">Cum se calculează disponibilitatea</h2>
+<p>Disponibilitatea vine din incidente, nu din numărarea verificărilor, așa că un monitor verificat în fiecare minut și unul verificat o dată pe oră se măsoară la fel.</p>
+<p class="formula">disponibilitate = timp disponibil / (timp total − timp de mentenanță)</p>
+<p>Indisponibilitatea care cade într-o fereastră de mentenanță nu se socotește. Un incident care trece de miezul nopții sau de sfârșitul lunii se socotește în fiecare perioadă doar pentru partea din ea.</p>
+<div class="card">
+  <h3>Exemplu: noiembrie</h3>
+  <p>Un incident durează de pe 31 octombrie, 23:00, până pe 1 noiembrie, 02:00 UTC, iar mentenanța e pe 1 noiembrie, de la 00:00 la 01:00. Noiembrie are 720 de ore. Mentenanța ia 1 oră, rămân 719. Din incident, doar 1 noiembrie, 00:00–02:00, e în noiembrie, iar prima lui oră e mentenanță, așa că 1 oră se socotește căzută.</p>
+  <p class="formula">(719 − 1) / 719 = 99,86%</p>
+</div>    </section>
     <section class="doc" id="alerts" aria-labelledby="alerts-title">
-      <h2 id="alerts-title"><img class="feat-icon" src="img/feature-alerts.svg" alt="" width="32" height="32">Alerts and escalation</h2>
-      <p>When an incident opens, the primary contacts get one alert by email or Telegram, and one more when it is resolved: no alert for every failed check.</p>
-      <p>Each alert says which monitor and URL failed, the HTTP code or error, the cause, how long since the last good check, and has a link to acknowledge it.</p>
-      <h3>Escalation</h3>
-      <p>If nobody acknowledges the alert within 15 minutes, the secondary contact is alerted too. Organization admins can set this time up to 1 hour. Acknowledge from the link in the alert or in the dashboard.</p>
-    </section>
+<h2 id="alerts-title"><img class="feat-icon" src="img/feature-alerts.svg" alt="" width="32" height="32">Alerte și escaladare</h2>
+<p>Când se deschide un incident, contactele principale primesc o alertă pe email sau pe Telegram și încă una când se rezolvă: nu câte o alertă pentru fiecare verificare picată.</p>
+<p>Fiecare alertă spune ce monitor și ce URL au picat, codul HTTP sau eroarea, cauza, cât a trecut de la ultima verificare reușită și are un link pentru preluare.</p>
+<h3>Escaladare</h3>
+<p>Dacă nimeni nu preia alerta în 15 minute, e alertat și contactul secundar. Adminii organizației pot pune acest timp până la 1 oră. Preluarea se face din linkul din alertă sau din panou.</p>    </section>
 
-    <div class="none card" id="none" hidden><p>No section matches. Try another word, or <button class="btn" type="button" id="clear">clear the search</button>.</p></div>
+    <div class="none card" id="none" hidden><p>Nicio secțiune nu se potrivește. Încearcă alt cuvânt sau <button class="btn" type="button" id="clear">șterge căutarea</button>.</p></div>
   </div>
 </div>
   <footer class="site-footer">
-    <div class="f-notes"><p>Times are Romania time (EET, EEST in summer).</p></div>
-    <a href="DS-p26-public-status.html">Back to the status page</a>
+    <div class="f-notes"><p>Orele sunt în ora României (EET, EEST vara).</p></div>
+    <a href="DS-p26-public-status.html">Înapoi la pagina de status</a>
   </footer>
 </main>
 <script>
 /* Theme toggle: switches light and dark and remembers the choice (D-024). */
 (function () {
   var root = document.documentElement, btn = document.getElementById('theme-btn');
-  function label() { btn.setAttribute('aria-label', root.dataset.effective === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'); }
+  function label() { btn.setAttribute('aria-label', root.dataset.effective === 'dark' ? 'Treci la tema luminoasă' : 'Treci la tema întunecată'); }
   btn.addEventListener('click', function () {
     var next = root.dataset.effective === 'dark' ? 'light' : 'dark';
     localStorage.setItem('theme', next);
@@ -237,7 +229,7 @@ mark { background: var(--color-bg-subtle); color: var(--color-text-primary); out
     });
     document.getElementById('none').hidden = shown > 0;
     document.getElementById('count').textContent = term
-      ? (shown ? shown + (shown === 1 ? ' section matches' : ' sections match') : 'No section matches') : '';
+      ? (shown ? (shown === 1 ? '1 secțiune se potrivește' : shown + ' secțiuni se potrivesc') : 'Nicio secțiune nu se potrivește') : '';
   }
   q.addEventListener('input', filter);
   q.addEventListener('keydown', function (e) { if (e.key === 'Escape' && q.value) { q.value = ''; filter(); } });

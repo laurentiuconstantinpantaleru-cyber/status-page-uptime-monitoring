@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="ro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Monitors — Campus Uptime (DS-p26-admin-monitors, draft)</title>
+<title>Monitoare — Campus Uptime (DS-p26-admin-monitors, draft)</title>
 <link rel="stylesheet" href="layout.css">
 <style>
 /* ---------- This screen ---------- */
@@ -65,27 +65,27 @@ dialog .row { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-conte
   <div class="bar col">
     <div class="brand-group">
       <a class="brand" href="DS-p26-public-status.html" title="Campus Uptime: back to the status page"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="9" r="3.2" fill="currentColor"/><circle cx="16" cy="16" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="23" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Campus Uptime</span></a>
-      <button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="Switch to dark theme"><svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 016.2 2.5a6 6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M13 3l-1.3 1.3M4.3 11.7L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="Treci la tema întunecată"><svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 016.2 2.5a6 6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M13 3l-1.3 1.3M4.3 11.7L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </div>
-    <nav class="nav" aria-label="Main">
+    <nav class="nav" aria-label="Navigare principală">
         <a class="nav-link" href="DS-p26-public-status.html">Status</a>
-        <a class="nav-link" href="DS-p26-admin-monitors.html" aria-current="page">Dashboard</a>
+        <a class="nav-link" href="DS-p26-admin-monitors.html" aria-current="page">Panou</a>
         <a class="nav-link" href="DS-p26-api-docs.html">API</a>
-        <a class="nav-link" href="DS-p26-docs.html">Docs</a>
+        <a class="nav-link" href="DS-p26-docs.html">Documentație</a>
     </nav>
     <div class="actions">
-      <a class="pill" href="DS-p26-login.html">Login</a>
+      <a class="pill" href="DS-p26-login.html">Autentificare</a>
       <details class="menu">
-        <summary aria-label="Menu"><svg class="i-open" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
-        <nav class="drawer" aria-label="Main">
+        <summary aria-label="Meniu"><svg class="i-open" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+        <nav class="drawer" aria-label="Navigare principală">
           <div class="col">
             <ul class="drawer-list">
             <li><a class="drawer-link" href="DS-p26-public-status.html">Status</a></li>
-            <li><a class="drawer-link" href="DS-p26-admin-monitors.html" aria-current="page">Dashboard</a></li>
+            <li><a class="drawer-link" href="DS-p26-admin-monitors.html" aria-current="page">Panou</a></li>
             <li><a class="drawer-link" href="DS-p26-api-docs.html">API</a></li>
-            <li><a class="drawer-link" href="DS-p26-docs.html">Docs</a></li>
+            <li><a class="drawer-link" href="DS-p26-docs.html">Documentație</a></li>
             </ul>
-            <div class="drawer-actions"><a class="pill" href="DS-p26-login.html">Login</a></div>
+            <div class="drawer-actions"><a class="pill" href="DS-p26-login.html">Autentificare</a></div>
           </div>
         </nav>
       </details>
@@ -94,33 +94,33 @@ dialog .row { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-conte
 </header>
 <main class="page col" id="main">
 <div class="head">
-  <div><p class="org" id="org">Campus projects</p><h1>Monitors</h1>
-    <p class="role-note">Org admins can add, change and delete monitors; members can start maintenance (D-018).</p></div>
-  <a class="pill pill-primary" href="coming-soon.html?page=Add%20monitor">Add monitor</a>
+  <div><p class="org" id="org">Campus projects</p><h1>Monitoare</h1>
+    <p class="role-note">Adminii organizației pot adăuga, modifica și șterge monitoare; membrii pot porni mentenanța (D-018).</p></div>
+  <a class="pill pill-primary" href="coming-soon.html?page=Adaug%C4%83%20monitor">Adaugă monitor</a>
 </div>
 <section aria-labelledby="list-title">
-  <h2 id="list-title" class="visually-hidden">All monitors</h2>
+  <h2 id="list-title" class="visually-hidden">Toate monitoarele</h2>
   <div id="list"></div>
   <p class="live" id="live" role="status" aria-live="polite"></p>
 </section>
 <dialog id="confirm" aria-labelledby="confirm-title">
-  <h2 id="confirm-title">Delete monitor?</h2>
+  <h2 id="confirm-title">Ștergi monitorul?</h2>
   <p id="confirm-text"></p>
   <form method="dialog" class="row">
-    <button class="pill" value="cancel" autofocus>Cancel</button>
-    <button class="pill" value="delete">Delete monitor</button>
+    <button class="pill" value="cancel" autofocus>Renunță</button>
+    <button class="pill" value="delete">Șterge monitorul</button>
   </form>
 </dialog>
   <footer class="site-footer">
-    <div class="f-notes"><p>Times are Romania time (EET, EEST in summer).</p></div>
-    <a href="DS-p26-public-status.html">Back to the status page</a>
+    <div class="f-notes"><p>Orele sunt în ora României (EET, EEST vara).</p></div>
+    <a href="DS-p26-public-status.html">Înapoi la pagina de status</a>
   </footer>
 </main>
 <script>
 /* Theme toggle: switches light and dark and remembers the choice (D-024). */
 (function () {
   var root = document.documentElement, btn = document.getElementById('theme-btn');
-  function label() { btn.setAttribute('aria-label', root.dataset.effective === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'); }
+  function label() { btn.setAttribute('aria-label', root.dataset.effective === 'dark' ? 'Treci la tema luminoasă' : 'Treci la tema întunecată'); }
   btn.addEventListener('click', function () {
     var next = root.dataset.effective === 'dark' ? 'light' : 'dark';
     localStorage.setItem('theme', next);
@@ -144,7 +144,7 @@ var ICON = {
   maint: '<svg class="icon s-maint" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M8 4.2v4l2.6 1.6" fill="none" stroke="var(--color-bg-surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   nodata: '<svg class="icon s-nodata" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.4 2"/></svg>'
 };
-var LABEL = { ok: 'Operational', degraded: 'Degraded', outage: 'Down', maint: 'Maintenance', nodata: 'No data yet' };
+var LABEL = { ok: 'Funcțional', degraded: 'Lent', outage: 'Căzut', maint: 'Mentenanță', nodata: 'Fără date încă' };
 var SAMPLE = [
   ['Hug The Mug', 'https://hugthemug.ro/', 'ok', 5, '14:50', 182],
   ['Cafe Wien Sibiu', 'http://cafewien.ro/', 'ok', 5, '14:51', 240],
@@ -160,18 +160,18 @@ var LONG = [
 var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 
 function row(m, i) {
-  var last = m[4] ? '<span class="num">' + m[4] + ' EET</span>' + (m[5] ? ' · <span class="num">' + m[5] + ' ms</span>' : ' · no answer') : 'No checks yet';
+  var last = m[4] ? '<span class="num">' + m[4] + ' EET</span>' + (m[5] ? ' · <span class="num">' + m[5] + ' ms</span>' : ' · fără răspuns') : 'Nicio verificare încă';
   return '<li class="mon" data-i="' + i + '">' +
     '<div class="m-name"><strong>' + esc(m[0]) + '</strong><code>' + esc(m[1]) + '</code></div>' +
     '<div class="m-status"><span class="badge">' + ICON[m[2]] + '<span>' + LABEL[m[2]] + '</span></span></div>' +
-    '<div class="m-cell">Every <span class="num">' + m[3] + ' min</span> · Last check: ' + last + '</div>' +
+    '<div class="m-cell">La fiecare <span class="num">' + m[3] + ' min</span> · Ultima verificare: ' + last + '</div>' +
     '<div class="m-actions">' +
-      '<a class="pill" href="coming-soon.html?page=Edit%20monitor">Edit<span class="visually-hidden"> ' + esc(m[0]) + '</span></a>' +
-      '<details class="maint"><summary class="pill">Maintenance<span class="visually-hidden"> for ' + esc(m[0]) + '</span></summary>' +
-        '<div class="maint-panel card"><p>Pause alerts for</p>' +
-        [15, 30, 60].map(function (n) { return '<button type="button" data-maint="' + n + '">' + n + ' minutes</button>'; }).join('') +
+      '<a class="pill" href="coming-soon.html?page=Modific%C4%83%20monitor">Modifică<span class="visually-hidden"> ' + esc(m[0]) + '</span></a>' +
+      '<details class="maint"><summary class="pill">Mentenanță<span class="visually-hidden"> pentru ' + esc(m[0]) + '</span></summary>' +
+        '<div class="maint-panel card"><p>Oprește alertele pentru</p>' +
+        [15, 30, 60].map(function (n) { return '<button type="button" data-maint="' + n + '">' + n + ' de minute</button>'; }).join('') +
       '</div></details>' +
-      '<button class="pill" type="button" data-delete>Delete<span class="visually-hidden"> ' + esc(m[0]) + '</span></button>' +
+      '<button class="pill" type="button" data-delete>Șterge<span class="visually-hidden"> ' + esc(m[0]) + '</span></button>' +
     '</div></li>';
 }
 
@@ -179,16 +179,16 @@ var data = STATE === 'long' ? LONG.slice() : SAMPLE.slice();
 function render() {
   var list = document.getElementById('list');
   if (STATE === 'loading') {
-    list.innerHTML = '<div class="card" aria-busy="true"><p class="visually-hidden" role="status">Loading monitors</p><ul>' +
+    list.innerHTML = '<div class="card" aria-busy="true"><p class="visually-hidden" role="status">Se încarcă monitoarele</p><ul>' +
       [1, 2, 3].map(function () { return '<li class="mon" aria-hidden="true"><div class="skeleton" style="width: 60%"></div><div class="skeleton m-status" style="width: calc(var(--space-16) * 1.5)"></div><div class="skeleton m-cell" style="width: 80%"></div></li>'; }).join('') + '</ul></div>';
     return;
   }
   if (STATE === 'error') {
-    list.innerHTML = '<div class="empty card" role="alert"><p>Monitors could not load because the server did not answer. Try again in a moment.</p><a class="btn" href="?state=success">Try again</a></div>';
+    list.innerHTML = '<div class="empty card" role="alert"><p>Monitoarele nu s-au putut încărca pentru că serverul nu a răspuns. Încearcă din nou peste câteva momente.</p><a class="btn" href="?state=success">Încearcă din nou</a></div>';
     return;
   }
   if (STATE === 'empty' || data.length === 0) {
-    list.innerHTML = '<div class="empty card"><p>No monitors yet. Add the first one: it is checked every 5 minutes by default and appears on the status page after its first check.</p><a class="pill pill-primary" href="coming-soon.html?page=Add%20monitor">Add monitor</a></div>';
+    list.innerHTML = '<div class="empty card"><p>Niciun monitor încă. Adaugă-l pe primul: e verificat implicit la fiecare 5 minute și apare pe pagina de status după prima verificare.</p><a class="pill pill-primary" href="coming-soon.html?page=Adaug%C4%83%20monitor">Adaugă monitor</a></div>';
     return;
   }
   list.innerHTML = '<div class="card"><ul>' +
@@ -203,12 +203,12 @@ document.getElementById('list').addEventListener('click', function (e) {
   var mb = e.target.closest('[data-maint]');
   if (mb) {
     m[2] = 'maint'; render();
-    document.getElementById('live').textContent = 'Maintenance started for ' + m[0] + ': alerts paused for ' + mb.dataset.maint + ' minutes.';
+    document.getElementById('live').textContent = 'Mentenanță pornită pentru ' + m[0] + ': alertele sunt oprite ' + mb.dataset.maint + ' de minute.';
     return;
   }
   if (e.target.closest('[data-delete]')) {
     pending = { m: m, button: e.target.closest('[data-delete]') };
-    document.getElementById('confirm-text').textContent = 'Delete ' + m[0] + '? Its checks, incidents and maintenance windows are deleted too. This cannot be undone.';
+    document.getElementById('confirm-text').textContent = 'Ștergi ' + m[0] + '? Se șterg și verificările, incidentele și ferestrele lui de mentenanță. Acțiunea nu poate fi anulată.';
     document.getElementById('confirm').showModal();
   }
 });
@@ -217,7 +217,7 @@ document.getElementById('confirm').addEventListener('close', function () {
   if (!pending) return;
   if (dlg.returnValue === 'delete') {
     data.splice(data.indexOf(pending.m), 1); render();
-    document.getElementById('live').textContent = pending.m[0] + ' was deleted.';
+    document.getElementById('live').textContent = 'Monitorul ' + pending.m[0] + ' a fost șters.';
     document.querySelector('.pill-primary').focus();
   } else if (pending.button.isConnected) pending.button.focus();
   pending = null;

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="ro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Incidents — Campus Uptime (DS-p26-admin-incidents)</title>
+<title>Incidente — Campus Uptime (DS-p26-admin-incidents)</title>
 <link rel="stylesheet" href="layout.css">
 <style>
 /* ---------- This screen ---------- */
@@ -108,29 +108,29 @@ textarea.input { min-height: calc(var(--space-16) * 2); padding: var(--space-3);
   <div class="bar col">
     <div class="brand-group">
       <a class="brand" href="DS-p26-public-status.html" title="Campus Uptime: back to the status page"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="9" r="3.2" fill="currentColor"/><circle cx="16" cy="16" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="23" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Campus Uptime</span></a>
-      <button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="Switch to dark theme"><svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 016.2 2.5a6 6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M13 3l-1.3 1.3M4.3 11.7L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="Treci la tema întunecată"><svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 016.2 2.5a6 6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M13 3l-1.3 1.3M4.3 11.7L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </div>
-    <nav class="nav" aria-label="Main">
+    <nav class="nav" aria-label="Navigare principală">
         <a class="nav-link" href="DS-p26-public-status.html">Status</a>
-        <a class="nav-link" href="DS-p26-admin-monitors.html">Dashboard</a>
-        <a class="nav-link" href="DS-p26-admin-incidents.html" aria-current="page">Incidents</a>
+        <a class="nav-link" href="DS-p26-admin-monitors.html">Panou</a>
+        <a class="nav-link" href="DS-p26-admin-incidents.html" aria-current="page">Incidente</a>
         <a class="nav-link" href="DS-p26-api-docs.html">API</a>
-        <a class="nav-link" href="DS-p26-docs.html">Docs</a>
+        <a class="nav-link" href="DS-p26-docs.html">Documentație</a>
     </nav>
     <div class="actions">
-      <form method="post" action="DS-p26-login.html"><button class="pill" type="submit">Log out</button></form>
+      <form method="post" action="DS-p26-login.html"><button class="pill" type="submit">Ieșire</button></form>
       <details class="menu">
-        <summary aria-label="Menu"><svg class="i-open" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
-        <nav class="drawer" aria-label="Main">
+        <summary aria-label="Meniu"><svg class="i-open" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+        <nav class="drawer" aria-label="Navigare principală">
           <div class="col">
             <ul class="drawer-list">
             <li><a class="drawer-link" href="DS-p26-public-status.html">Status</a></li>
-            <li><a class="drawer-link" href="DS-p26-admin-monitors.html">Dashboard</a></li>
-            <li><a class="drawer-link" href="DS-p26-admin-incidents.html" aria-current="page">Incidents</a></li>
+            <li><a class="drawer-link" href="DS-p26-admin-monitors.html">Panou</a></li>
+            <li><a class="drawer-link" href="DS-p26-admin-incidents.html" aria-current="page">Incidente</a></li>
             <li><a class="drawer-link" href="DS-p26-api-docs.html">API</a></li>
-            <li><a class="drawer-link" href="DS-p26-docs.html">Docs</a></li>
+            <li><a class="drawer-link" href="DS-p26-docs.html">Documentație</a></li>
             </ul>
-            <div class="drawer-actions"><form method="post" action="DS-p26-login.html"><button class="pill" type="submit">Log out</button></form></div>
+            <div class="drawer-actions"><form method="post" action="DS-p26-login.html"><button class="pill" type="submit">Ieșire</button></form></div>
           </div>
         </nav>
       </details>
@@ -139,27 +139,27 @@ textarea.input { min-height: calc(var(--space-16) * 2); padding: var(--space-3);
 </header>
 <main class="page col" id="main">
 <div class="head">
-  <p class="org">Campus projects</p><h1>Incidents</h1>
-  <p class="role-note">Members and admins write the updates the status page shows (D-014). Incidents open and resolve on their own (D-006).</p>
+  <p class="org">Campus projects</p><h1>Incidente</h1>
+  <p class="role-note">Membrii și adminii scriu actualizările pe care le arată pagina de status (D-014). Incidentele se deschid și se rezolvă singure (D-006).</p>
 </div>
 <section class="section" aria-labelledby="open-title">
-  <div class="section-head"><h2 id="open-title">Open</h2></div>
+  <div class="section-head"><h2 id="open-title">Deschise</h2></div>
   <div class="list" id="open"></div>
 </section>
 <section class="section past" aria-labelledby="past-title">
-  <div class="section-head"><h2 id="past-title">Resolved in the last 90 days</h2></div>
+  <div class="section-head"><h2 id="past-title">Rezolvate în ultimele 90 de zile</h2></div>
   <div class="list" id="past"></div>
 </section>
   <footer class="site-footer">
-    <div class="f-notes"><p>Times are Romania time (EET, EEST in summer).</p></div>
-    <a href="DS-p26-public-status.html">Back to the status page</a>
+    <div class="f-notes"><p>Orele sunt în ora României (EET, EEST vara).</p></div>
+    <a href="DS-p26-public-status.html">Înapoi la pagina de status</a>
   </footer>
 </main>
 <script>
 /* Theme toggle: switches light and dark and remembers the choice (D-024). */
 (function () {
   var root = document.documentElement, btn = document.getElementById('theme-btn');
-  function label() { btn.setAttribute('aria-label', root.dataset.effective === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'); }
+  function label() { btn.setAttribute('aria-label', root.dataset.effective === 'dark' ? 'Treci la tema luminoasă' : 'Treci la tema întunecată'); }
   btn.addEventListener('click', function () {
     var next = root.dataset.effective === 'dark' ? 'light' : 'dark';
     localStorage.setItem('theme', next);
@@ -179,67 +179,67 @@ var STATE = new URLSearchParams(location.search).get('state') || 'success';
 var OUT = '<svg class="icon s-outage" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3" fill="currentColor"/><path d="M5.3 5.3l5.4 5.4M10.7 5.3l-5.4 5.4" stroke="var(--color-bg-surface)" stroke-width="1.8" stroke-linecap="round"/></svg>', OK = '<svg class="icon s-ok" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.5 8.2l2.3 2.3 4.7-4.8" fill="none" stroke="var(--color-bg-surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>', ERR = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3" fill="currentColor"/><path d="M5.3 5.3l5.4 5.4M10.7 5.3l-5.4 5.4" stroke="var(--color-bg-surface)" stroke-width="1.8" stroke-linecap="round"/></svg>';
 var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 var OPEN = [
-  { id: 41, title: 'Bookings API timed out', affects: 'Bookings API', started: '14:02 EET', down: '53 min', acked: 'Acknowledged by Andrei Admin at 14:12 EET.', updates: [
-    ['Identified', '14:31 EET', 'The database host ran out of disk space. We are freeing space and restarting the API.'],
-    ['Investigating', '14:10 EET', 'The bookings API does not answer. We are looking into it.']] },
-  { id: 42, title: 'Campus events app returned server errors', affects: 'Campus events app', started: '14:40 EET', down: '15 min', acked: null, updates: [] }
+  { id: 41, title: 'Bookings API nu a răspuns la timp', affects: 'Bookings API', started: '14:02 EET', down: '53 min', acked: 'Preluat de Andrei Admin la 14:12 EET.', updates: [
+    ['Cauză identificată', '14:31 EET', 'Serverul bazei de date a rămas fără spațiu pe disc. Eliberăm spațiu și repornim API-ul.'],
+    ['Investigăm', '14:10 EET', 'API-ul de rezervări nu răspunde. Ne uităm la ce se întâmplă.']] },
+  { id: 42, title: 'Campus events app răspunde cu erori de server', affects: 'Campus events app', started: '14:40 EET', down: '15 min', acked: null, updates: [] }
 ];
 var PAST = [
-  { id: 37, title: 'Hug The Mug could not be reached', affects: 'Hug The Mug', day: 'Tue 24 Nov 2026', lasted: '12 min', updates: [
-    ['Resolved', '24 Nov 09:20 EET', 'The hosting provider fixed a network fault. The site answers again.']] }
+  { id: 37, title: 'Hug The Mug nu a putut fi accesat', affects: 'Hug The Mug', day: 'mar., 24 nov. 2026', lasted: '12 min', updates: [
+    ['Rezolvat', '24 nov. 09:20 EET', 'Furnizorul de hosting a reparat o defecțiune de rețea. Site-ul răspunde din nou.']] }
 ];
 if (STATE === 'long') {
-  OPEN[0].title = 'Proiect de licență — platformă de rezervări pentru laboratoare, săli de curs și echipamente partajate timed out';
-  OPEN[0].updates.unshift(['Monitoring', '14:50 EET', 'We moved the database to a larger volume and restarted the API. Bookings work again for most rooms; the equipment calendar still loads slowly while the cache warms up. We keep watching the response times and will post again when they are back to normal, or in 30 minutes at the latest.']);
+  OPEN[0].title = 'Proiect de licență — platformă de rezervări pentru laboratoare, săli de curs și echipamente partajate nu a răspuns la timp';
+  OPEN[0].updates.unshift(['Monitorizăm', '14:50 EET', 'Am mutat baza de date pe un volum mai mare și am repornit API-ul. Rezervările merg din nou pentru majoritatea sălilor; calendarul echipamentelor încă se încarcă greu până se umple cache-ul. Urmărim timpii de răspuns și revenim când sunt din nou normali, sau cel târziu în 30 de minute.']);
 }
 function form(i, opts) {
   opts = opts || {};
-  var stages = ['Investigating', 'Identified', 'Monitoring', 'Resolved'].map(function (s) {
-    return '<label class="stage-opt"><input type="radio" name="stage" value="' + s.toLowerCase() + '"' + (opts.stage === s ? ' checked' : '') + '>' + s + '</label>';
+  var stages = [['investigating', 'Investigăm'], ['identified', 'Cauză identificată'], ['monitoring', 'Monitorizăm'], ['resolved', 'Rezolvat']].map(function (s) {
+    return '<label class="stage-opt"><input type="radio" name="stage" value="' + s[0] + '"' + (opts.stage === s[0] ? ' checked' : '') + '>' + s[1] + '</label>';
   }).join('');
   var err = opts.error;
   return '<form class="form" method="post" novalidate>' +
-    (opts.posted ? '<p class="done" role="status">' + OK.replace('class="icon s-ok"', '') + '<span>Update posted. It shows on the status page within 30 seconds.</span></p>' : '') +
-    (err === 'server' ? '<div class="alert" role="alert">' + ERR + '<p><strong>The update was not saved.</strong>The server did not answer. Your text is still here: try again in a moment.</p></div>' : '') +
-    '<fieldset class="stages"' + (err === 'stage' ? ' aria-describedby="stage-error-' + i + '"' : '') + '><legend>Stage</legend>' + stages + '</fieldset>' +
-    (err === 'stage' ? '<p class="error" id="stage-error-' + i + '">' + ERR + '<span>Choose a stage.</span></p>' : '') +
-    '<div class="field"><label for="body-' + i + '">Update</label>' +
+    (opts.posted ? '<p class="done" role="status">' + OK.replace('class="icon s-ok"', '') + '<span>Actualizare publicată. Apare pe pagina de status în cel mult 30 de secunde.</span></p>' : '') +
+    (err === 'server' ? '<div class="alert" role="alert">' + ERR + '<p><strong>Actualizarea nu a fost salvată.</strong>Serverul nu a răspuns. Textul tău a rămas aici: încearcă din nou peste câteva momente.</p></div>' : '') +
+    '<fieldset class="stages"' + (err === 'stage' ? ' aria-describedby="stage-error-' + i + '"' : '') + '><legend>Etapă</legend>' + stages + '</fieldset>' +
+    (err === 'stage' ? '<p class="error" id="stage-error-' + i + '">' + ERR + '<span>Alege o etapă.</span></p>' : '') +
+    '<div class="field"><label for="body-' + i + '">Actualizare</label>' +
     '<textarea class="input" id="body-' + i + '" name="body" maxlength="2000" aria-describedby="hint-' + i + (err === 'body' ? ' body-error-' + i : '') + '"' + (err === 'body' ? ' aria-invalid="true"' : '') + '>' + esc(opts.body || '') + '</textarea>' +
-    (err === 'body' ? '<p class="error" id="body-error-' + i + '">' + ERR + '<span>Write the update before posting.</span></p>' : '') +
-    '</div><div class="f-foot"><p class="hint" id="hint-' + i + '">Up to 2000 characters. Shown on the public status page.</p>' +
-    '<button class="submit" type="submit">Post update</button></div></form>';
+    (err === 'body' ? '<p class="error" id="body-error-' + i + '">' + ERR + '<span>Scrie actualizarea înainte să o publici.</span></p>' : '') +
+    '</div><div class="f-foot"><p class="hint" id="hint-' + i + '">Până la 2000 de caractere. Apare pe pagina publică de status.</p>' +
+    '<button class="submit" type="submit">Publică actualizarea</button></div></form>';
 }
 function timeline(u) {
-  if (!u.length) return '<p class="no-updates">No updates yet. The status page says "No updates yet." until you post one.</p>';
+  if (!u.length) return '<p class="no-updates">Nicio actualizare încă. Pagina de status spune „Nicio actualizare încă.” până publici una.</p>';
   return '<ol class="timeline">' + u.map(function (x) { return '<li><div class="u-head"><span class="stage">' + x[0] + '</span><time>' + x[1] + '</time></div><p>' + esc(x[2]) + '</p></li>'; }).join('') + '</ol>';
 }
 function ackRow(inc) {
-  var acked = inc.acked || (STATE === 'acked' ? 'Acknowledged by you at 14:55 EET.' : null);
+  var acked = inc.acked || (STATE === 'acked' ? 'Preluat de tine la 14:55 EET.' : null);
   if (acked) return '<p class="acked" role="' + (STATE === 'acked' && !inc.acked ? 'status' : 'note') + '">' + OK + '<span>' + acked + '</span></p>';
-  return '<div class="ack-row"><form method="post"><button class="pill" type="submit">Acknowledge<span class="visually-hidden"> ' + esc(inc.title) + '</span></button></form>' +
-    '<p class="hint">Tells the others you are on it and stops the escalation to the secondary contacts.</p></div>';
+  return '<div class="ack-row"><form method="post"><button class="pill" type="submit">Preiau incidentul<span class="visually-hidden"> ' + esc(inc.title) + '</span></button></form>' +
+    '<p class="hint">Le spune celorlalți că te ocupi și oprește escaladarea către contactele secundare.</p></div>';
 }
 function openCard(inc, i) {
   var opts = {};
-  if (i === 0 && STATE === 'error') opts = { error: 'server', stage: 'Monitoring', body: 'The API answers again; we are watching it.' };
-  if (i === 1 && STATE === 'error') opts = { error: 'body', stage: 'Investigating' };
+  if (i === 0 && STATE === 'error') opts = { error: 'server', stage: 'monitoring', body: 'API-ul răspunde din nou; îl urmărim.' };
+  if (i === 1 && STATE === 'error') opts = { error: 'body', stage: 'investigating' };
   if (i === 0 && STATE === 'posted') opts = { posted: true };
   var stage = inc.updates.length ? ' · ' + inc.updates[0][0] : '';
   return '<section class="notice card" style="--accent: var(--color-status-outage)" aria-labelledby="t-' + inc.id + '">' +
-    '<div class="n-head">' + OUT + '<div><p class="eyebrow">Open' + stage + '</p><h3 id="t-' + inc.id + '">' + esc(inc.title) + '</h3>' +
-    '<p class="meta">Started <span class="num">' + inc.started + '</span> · down for <span class="num">' + inc.down + '</span></p></div></div>' +
+    '<div class="n-head">' + OUT + '<div><p class="eyebrow">Deschis' + stage + '</p><h3 id="t-' + inc.id + '">' + esc(inc.title) + '</h3>' +
+    '<p class="meta">Început la <span class="num">' + inc.started + '</span> · căzut de <span class="num">' + inc.down + '</span></p></div></div>' +
     ackRow(inc) + timeline(inc.updates) + form(i, opts) + '</section>';
 }
 function pastCard(inc, i) {
   return '<section class="notice card" aria-labelledby="t-' + inc.id + '">' +
-    '<div class="n-head">' + OK + '<div><p class="eyebrow">Resolved · ' + inc.day + '</p><h3 id="t-' + inc.id + '">' + esc(inc.title) + '</h3>' +
-    '<p class="meta">Lasted <span class="num">' + inc.lasted + '</span></p></div></div>' +
-    '<details><summary>Updates and a new update</summary>' + timeline(inc.updates) + form(100 + i) + '</details></section>';
+    '<div class="n-head">' + OK + '<div><p class="eyebrow">Rezolvat · ' + inc.day + '</p><h3 id="t-' + inc.id + '">' + esc(inc.title) + '</h3>' +
+    '<p class="meta">A durat <span class="num">' + inc.lasted + '</span></p></div></div>' +
+    '<details><summary>Actualizări și o actualizare nouă</summary>' + timeline(inc.updates) + form(100 + i) + '</details></section>';
 }
 var open = document.getElementById('open'), past = document.getElementById('past');
 if (STATE === 'empty') {
-  open.innerHTML = '<div class="empty card"><p>No open incidents. When a monitor is confirmed down, its incident appears here so you can tell visitors what is going on.</p><a class="pill" href="DS-p26-admin-monitors.html">Go to monitors</a></div>';
-  past.innerHTML = '<div class="empty card"><p>No incidents resolved in the last 90 days.</p></div>';
+  open.innerHTML = '<div class="empty card"><p>Niciun incident deschis. Când un monitor e confirmat căzut, incidentul lui apare aici, ca să le poți spune vizitatorilor ce se întâmplă.</p><a class="pill" href="DS-p26-admin-monitors.html">Mergi la monitoare</a></div>';
+  past.innerHTML = '<div class="empty card"><p>Niciun incident rezolvat în ultimele 90 de zile.</p></div>';
 } else {
   open.innerHTML = OPEN.map(openCard).join('');
   past.innerHTML = PAST.map(pastCard).join('');

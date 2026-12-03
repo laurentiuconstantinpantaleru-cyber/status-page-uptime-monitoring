@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="ro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Acknowledge incident — Campus Uptime (DS-p26-ack)</title>
+<title>Preia incidentul — Campus Uptime (DS-p26-ack)</title>
 <link rel="stylesheet" href="layout.css">
 <style>
 /* ---------- This screen ---------- */
@@ -48,27 +48,27 @@
   <div class="bar col">
     <div class="brand-group">
       <a class="brand" href="DS-p26-public-status.html" title="Campus Uptime: back to the status page"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="9" r="3.2" fill="currentColor"/><circle cx="16" cy="16" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="23" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Campus Uptime</span></a>
-      <button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="Switch to dark theme"><svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 016.2 2.5a6 6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M13 3l-1.3 1.3M4.3 11.7L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="Treci la tema întunecată"><svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 016.2 2.5a6 6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M13 3l-1.3 1.3M4.3 11.7L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </div>
-    <nav class="nav" aria-label="Main">
+    <nav class="nav" aria-label="Navigare principală">
         <a class="nav-link" href="DS-p26-public-status.html">Status</a>
-        <a class="nav-link" href="DS-p26-admin-monitors.html">Dashboard</a>
+        <a class="nav-link" href="DS-p26-admin-monitors.html">Panou</a>
         <a class="nav-link" href="DS-p26-api-docs.html">API</a>
-        <a class="nav-link" href="DS-p26-docs.html">Docs</a>
+        <a class="nav-link" href="DS-p26-docs.html">Documentație</a>
     </nav>
     <div class="actions">
-      <a class="pill" href="DS-p26-login.html">Login</a>
+      <a class="pill" href="DS-p26-login.html">Autentificare</a>
       <details class="menu">
-        <summary aria-label="Menu"><svg class="i-open" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
-        <nav class="drawer" aria-label="Main">
+        <summary aria-label="Meniu"><svg class="i-open" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+        <nav class="drawer" aria-label="Navigare principală">
           <div class="col">
             <ul class="drawer-list">
             <li><a class="drawer-link" href="DS-p26-public-status.html">Status</a></li>
-            <li><a class="drawer-link" href="DS-p26-admin-monitors.html">Dashboard</a></li>
+            <li><a class="drawer-link" href="DS-p26-admin-monitors.html">Panou</a></li>
             <li><a class="drawer-link" href="DS-p26-api-docs.html">API</a></li>
-            <li><a class="drawer-link" href="DS-p26-docs.html">Docs</a></li>
+            <li><a class="drawer-link" href="DS-p26-docs.html">Documentație</a></li>
             </ul>
-            <div class="drawer-actions"><a class="pill" href="DS-p26-login.html">Login</a></div>
+            <div class="drawer-actions"><a class="pill" href="DS-p26-login.html">Autentificare</a></div>
           </div>
         </nav>
       </details>
@@ -78,22 +78,22 @@
 <main class="page col" id="main">
 <section class="ack" aria-labelledby="ack-title">
   <div class="ack-head">
-    <h1 id="ack-title">Acknowledge incident</h1>
-    <p id="lead">You got this link in an alert. Acknowledging tells the others that someone is on it.</p>
+    <h1 id="ack-title">Preia incidentul</h1>
+    <p id="lead">Ai primit linkul într-o alertă. Preluarea le spune celorlalți că cineva se ocupă.</p>
   </div>
   <div class="box card" id="box"></div>
-  <a class="back" href="DS-p26-public-status.html">Back to the status page</a>
+  <a class="back" href="DS-p26-public-status.html">Înapoi la pagina de status</a>
 </section>
   <footer class="site-footer">
-    <div class="f-notes"><p>Times are Romania time (EET, EEST in summer).</p></div>
-    <a href="DS-p26-public-status.html">Back to the status page</a>
+    <div class="f-notes"><p>Orele sunt în ora României (EET, EEST vara).</p></div>
+    <a href="DS-p26-public-status.html">Înapoi la pagina de status</a>
   </footer>
 </main>
 <script>
 /* Theme toggle: switches light and dark and remembers the choice (D-024). */
 (function () {
   var root = document.documentElement, btn = document.getElementById('theme-btn');
-  function label() { btn.setAttribute('aria-label', root.dataset.effective === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'); }
+  function label() { btn.setAttribute('aria-label', root.dataset.effective === 'dark' ? 'Treci la tema luminoasă' : 'Treci la tema întunecată'); }
   btn.addEventListener('click', function () {
     var next = root.dataset.effective === 'dark' ? 'light' : 'dark';
     localStorage.setItem('theme', next);
@@ -116,28 +116,28 @@
   var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var state = new URLSearchParams(location.search).get('state') || 'open';
   var title = state === 'long'
-    ? 'Proiect de licență — platformă de rezervări pentru laboratoare, săli de curs și echipamente partajate timed out'
-    : 'Bookings API timed out';
+    ? 'Proiect de licență — platformă de rezervări pentru laboratoare, săli de curs și echipamente partajate nu a răspuns la timp'
+    : 'Bookings API nu a răspuns la timp';
   function inc(icon, meta) {
     return '<div class="inc">' + icon + '<div><h2>' + esc(title) + '</h2><p class="meta">' + meta + '</p></div></div>';
   }
-  var openMeta = 'Campus projects · down since <span class="num">14:02 EET</span> · <span class="num">53 min</span>';
+  var openMeta = 'Campus projects · căzut de la <span class="num">14:02 EET</span> · <span class="num">53 min</span>';
   var box = document.getElementById('box'), lead = document.getElementById('lead');
   if (state === 'invalid') {
-    document.getElementById('ack-title').textContent = 'This link does not work';
-    lead.textContent = 'It may be cut short by your mail app, or the incident it was for was deleted. Signed-in members can acknowledge incidents in the admin panel.';
-    box.innerHTML = '<p class="explain">Copy the whole link from the alert, or open <a href="DS-p26-admin-incidents.html">Incidents</a> after you log in.</p>';
+    document.getElementById('ack-title').textContent = 'Linkul nu funcționează';
+    lead.textContent = 'Poate a fost tăiat de aplicația de email sau incidentul a fost șters. Membrii autentificați pot prelua incidentele din panoul de administrare.';
+    box.innerHTML = '<p class="explain">Copiază tot linkul din alertă sau deschide <a href="DS-p26-admin-incidents.html">Incidente</a> după ce intri în cont.</p>';
   } else if (state === 'done') {
-    box.innerHTML = inc(OUT, openMeta) + '<p class="done" role="status">' + OK + '<span><strong>Acknowledged at 14:55 EET.</strong>The secondary contacts will not be alerted. Everyone alerted gets a message when it is resolved.</span></p>';
+    box.innerHTML = inc(OUT, openMeta) + '<p class="done" role="status">' + OK + '<span><strong>Preluat la 14:55 EET.</strong>Contactele secundare nu vor fi alertate. Toți cei alertați primesc un mesaj când se rezolvă.</span></p>';
   } else if (state === 'already') {
-    box.innerHTML = inc(OUT, openMeta) + '<p class="done" role="status">' + OK + '<span><strong>Already acknowledged at 14:12 EET by Andrei Admin.</strong>Nothing more to do here. Everyone alerted gets a message when it is resolved.</span></p>';
+    box.innerHTML = inc(OUT, openMeta) + '<p class="done" role="status">' + OK + '<span><strong>Deja preluat la 14:12 EET de Andrei Admin.</strong>Nu mai e nimic de făcut aici. Toți cei alertați primesc un mesaj când se rezolvă.</span></p>';
   } else if (state === 'resolved') {
-    box.innerHTML = inc(OK, 'Campus projects · down from <span class="num">14:02</span> to <span class="num">14:55 EET</span>') +
-      '<p class="explain">This incident is resolved: the monitor is up again. There is nothing to acknowledge.</p>';
+    box.innerHTML = inc(OK, 'Campus projects · căzut de la <span class="num">14:02</span> până la <span class="num">14:55 EET</span>') +
+      '<p class="explain">Incidentul e rezolvat: monitorul funcționează din nou. Nu e nimic de preluat.</p>';
   } else {
     box.innerHTML = inc(OUT, openMeta) +
-      '<p class="explain">Acknowledging stops the escalation to the secondary contacts. The incident stays open until the monitor is up again.</p>' +
-      '<form method="post"><button class="submit" type="submit">Acknowledge</button></form>';
+      '<p class="explain">Preluarea oprește escaladarea către contactele secundare. Incidentul rămâne deschis până când monitorul funcționează din nou.</p>' +
+      '<form method="post"><button class="submit" type="submit">Preiau incidentul</button></form>';
     box.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); location.search = '?state=done'; });
   }
 })();

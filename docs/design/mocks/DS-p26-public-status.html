@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="ro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DS-p26-public-status — signal board mock (draft)</title>
+<title>DS-p26-public-status — mock signal board (draft)</title>
 <link rel="stylesheet" href="layout.css">
 <style>
 /* ---------- This screen (layout.css holds the tokens, background, header and footer) ---------- */
@@ -221,25 +221,25 @@ select { font: var(--text-sm-strong); color: var(--board-text); background: var(
   <div class="bar col">
     <div class="brand-group">
       <a class="brand" href="#top" title="Campus Uptime"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="9" r="3.2" fill="currentColor"/><circle cx="16" cy="16" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="23" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Campus Uptime</span></a>
-      <button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="Switch to dark theme"><svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 016.2 2.5a6 6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M13 3l-1.3 1.3M4.3 11.7L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="Treci la tema întunecată"><svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 016.2 2.5a6 6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M13 3l-1.3 1.3M4.3 11.7L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </div>
-    <nav class="nav" aria-label="Main">
+    <nav class="nav" aria-label="Navigare principală">
         <a class="nav-link" href="#top" aria-current="page">Status</a>
         <a class="nav-link" href="DS-p26-api-docs.html">API</a>
-        <a class="nav-link" href="DS-p26-docs.html">Docs</a>
+        <a class="nav-link" href="DS-p26-docs.html">Documentație</a>
     </nav>
     <div class="actions">
-      <a class="pill" href="DS-p26-login.html">Login</a>
+      <a class="pill" href="DS-p26-login.html">Autentificare</a>
       <details class="menu">
-        <summary aria-label="Menu"><svg class="i-open" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
-        <nav class="drawer" aria-label="Main">
+        <summary aria-label="Meniu"><svg class="i-open" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+        <nav class="drawer" aria-label="Navigare principală">
           <div class="col">
             <ul class="drawer-list">
             <li><a class="drawer-link" href="#top" aria-current="page">Status</a></li>
             <li><a class="drawer-link" href="DS-p26-api-docs.html">API</a></li>
-            <li><a class="drawer-link" href="DS-p26-docs.html">Docs</a></li>
+            <li><a class="drawer-link" href="DS-p26-docs.html">Documentație</a></li>
             </ul>
-            <div class="drawer-actions"><a class="pill" href="DS-p26-login.html">Login</a></div>
+            <div class="drawer-actions"><a class="pill" href="DS-p26-login.html">Autentificare</a></div>
           </div>
         </nav>
       </details>
@@ -255,44 +255,44 @@ select { font: var(--text-sm-strong); color: var(--board-text); background: var(
    toggle need script. Review states by URL: ?state=success|operational|long|empty|loading|error,
    ?theme=dark|light. No monitored URL appears anywhere. */
 const NOW_TEXT = '14:55';
-const LABEL = { ok: 'Operational', degraded: 'Degraded', outage: 'Down', maint: 'Maintenance', nodata: 'No data yet' };
-const DAY_LABEL = { ...LABEL, nodata: 'No data' };
+const LABEL = { ok: 'Funcțional', degraded: 'Lent', outage: 'Căzut', maint: 'Mentenanță', nodata: 'Fără date încă' };
+const DAY_LABEL = { ...LABEL, nodata: 'Fără date' };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const icon = (s, cls = 'lamp on') => `<span class="${cls} s-${s}"><svg aria-hidden="true"><use href="#i-${s}"/></svg></span>`;
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['ian.', 'feb.', 'mar.', 'apr.', 'mai', 'iun.', 'iul.', 'aug.', 'sept.', 'oct.', 'nov.', 'dec.'];
+const WEEKDAYS = ['dum.', 'lun.', 'mar.', 'mie.', 'joi', 'vin.', 'sâm.'];
 const TODAY = Date.UTC(2026, 10, 26);
-const dayText = (ago) => { const d = new Date(TODAY - ago * 864e5); return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}${ago === 0 ? ' (today)' : ''}`; };
+const dayText = (ago) => { const d = new Date(TODAY - ago * 864e5); return `${WEEKDAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}${ago === 0 ? ' (azi)' : ''}`; };
 
 const SAMPLE = {
   org: 'Campus projects',
   groups: [
     { name: 'Local businesses', monitors: [
-      { name: 'Corner bakery website', state: 'ok', u30: '99.91%', u90: '99.97%', days: { 8: ['outage', 'Down for 38 min'] } },
-      { name: 'Bistro table bookings', state: 'maint', u30: '100.00%', u90: '100.00%', days: { 0: ['maint', 'Maintenance since 14:30 EET'], 15: ['maint', 'Maintenance for 1 h'] } },
+      { name: 'Corner bakery website', state: 'ok', u30: '99,91%', u90: '99,97%', days: { 8: ['outage', 'Căzut timp de 38 min'] } },
+      { name: 'Bistro table bookings', state: 'maint', u30: '100,00%', u90: '100,00%', days: { 0: ['maint', 'Mentenanță de la 14:30 EET'], 15: ['maint', 'Mentenanță timp de 1 h'] } },
     ] },
     { name: 'Student projects', monitors: [
-      { name: 'Bookings API', state: 'outage', u30: '99.84%', u90: '99.94%', days: { 0: ['outage', 'Down since 14:02 EET'], 8: ['outage', 'Down for 12 min'] } },
-      { name: 'Campus events app', state: 'degraded', u30: '100.00%', u90: '100.00%', days: { 0: ['degraded', 'Slow responses since 13:40 EET'], 2: ['degraded', 'Slow responses for 25 min'] } },
-      { name: 'Thesis room booking', state: 'ok', u30: '99.82%', u90: '99.94%', days: { 1: ['outage', 'Down for 1 h 12 min'] } },
+      { name: 'Bookings API', state: 'outage', u30: '99,84%', u90: '99,94%', days: { 0: ['outage', 'Căzut de la 14:02 EET'], 8: ['outage', 'Căzut timp de 12 min'] } },
+      { name: 'Campus events app', state: 'degraded', u30: '100,00%', u90: '100,00%', days: { 0: ['degraded', 'Răspunsuri lente de la 13:40 EET'], 2: ['degraded', 'Răspunsuri lente timp de 25 min'] } },
+      { name: 'Thesis room booking', state: 'ok', u30: '99,82%', u90: '99,94%', days: { 1: ['outage', 'Căzut timp de 1 h 12 min'] } },
       { name: 'Library seat map', state: 'nodata', u30: '—', u90: '—', since: 0, days: {} },
     ] },
   ],
   active: [
-    { time: '14:02', title: 'Bookings API is not answering', affects: 'Bookings API', since: '14:02 EET', downFor: '53 min', state: 'outage',
+    { time: '14:02', title: 'Bookings API nu a răspuns la timp', affects: 'Bookings API', since: '14:02 EET', downFor: '53 min', state: 'outage',
       updates: [
-        { stage: 'Identified', at: '14:31 EET', body: 'Our hosting provider confirmed a failed storage volume. We are moving the database to a new volume and expect it to take about 40 minutes.' },
-        { stage: 'Investigating', at: '14:09 EET', body: 'Requests to the Bookings API time out. We are looking into it.' },
+        { stage: 'Cauză identificată', at: '14:31 EET', body: 'Furnizorul de hosting a confirmat că un volum de stocare s-a defectat. Mutăm baza de date pe un volum nou și ne așteptăm să dureze cam 40 de minute.' },
+        { stage: 'Investigăm', at: '14:09 EET', body: 'Cererile către Bookings API nu primesc răspuns la timp. Ne uităm la ce se întâmplă.' },
       ] },
-    { time: '13:40', title: 'Campus events app is slow', affects: 'Campus events app', since: '13:40 EET', downFor: null, state: 'degraded', updates: [] },
-    { time: '14:30', title: 'Planned maintenance on Bistro table bookings', affects: 'Bistro table bookings', since: '14:30 EET', until: '15:30 EET', state: 'maint', updates: [] },
+    { time: '13:40', title: 'Campus events app răspunde lent', affects: 'Campus events app', since: '13:40 EET', downFor: null, state: 'degraded', updates: [] },
+    { time: '14:30', title: 'Mentenanță planificată pentru Bistro table bookings', affects: 'Bistro table bookings', since: '14:30 EET', until: '15:30 EET', state: 'maint', updates: [] },
   ],
   past: [
-    { day: 'Wed 25 Nov 2026', items: [{ time: '09:14', title: 'Thesis room booking was not answering', affects: 'Thesis room booking', lasted: '1 h 12 min', summary: 'The app ran out of memory after a deploy. It was rolled back.' }] },
-    { day: 'Wed 18 Nov 2026', items: [
-      { time: '16:20', title: 'Corner bakery website returned server errors', affects: 'Corner bakery website', lasted: '38 min', summary: 'An image upload filled the disk. We removed the files and added a size limit.' },
-      { time: '11:05', title: 'Bookings API was not answering', affects: 'Bookings API', lasted: '12 min', summary: null },
+    { day: 'mie., 25 nov. 2026', items: [{ time: '09:14', title: 'Thesis room booking nu a răspuns la timp', affects: 'Thesis room booking', lasted: '1 h 12 min', summary: 'Aplicația a rămas fără memorie după un deploy. Deploy-ul a fost anulat.' }] },
+    { day: 'mie., 18 nov. 2026', items: [
+      { time: '16:20', title: 'Corner bakery website răspunde cu erori de server', affects: 'Corner bakery website', lasted: '38 min', summary: 'O încărcare de imagini a umplut discul. Am șters fișierele și am pus o limită de mărime.' },
+      { time: '11:05', title: 'Bookings API nu a răspuns la timp', affects: 'Bookings API', lasted: '12 min', summary: null },
     ] },
   ],
 };
@@ -300,11 +300,11 @@ const OPERATIONAL = { ...SAMPLE, active: [], groups: SAMPLE.groups.map((g) => ({
 const LONG = {
   org: 'Facultatea de Inginerie — Laboratorul de Sisteme Distribuite și Aplicații Web pentru Studenți și Parteneri Locali',
   groups: [{ name: 'Student projects', monitors: [
-    { name: 'Proiect de licență — platformă de rezervări pentru laboratoare, săli de curs și echipamente partajate', state: 'outage', u30: '98.95%', u90: '99.65%', days: { 0: ['outage', 'Down since 14:02 EET'], 1: ['outage', 'Down for 3 h 40 min'], 4: ['degraded', 'Slow responses for 2 h 5 min'] } },
-    ...Array.from({ length: 9 }, (_, i) => ({ name: `Student project ${i + 2}`, state: i === 3 ? 'degraded' : 'ok', u30: `99.9${i}%`, u90: `99.9${i}%`, days: i === 3 ? { 0: ['degraded', 'Slow responses since 12:10 EET'] } : {} })),
+    { name: 'Proiect de licență — platformă de rezervări pentru laboratoare, săli de curs și echipamente partajate', state: 'outage', u30: '98,95%', u90: '99,65%', days: { 0: ['outage', 'Căzut de la 14:02 EET'], 1: ['outage', 'Căzut timp de 3 h 40 min'], 4: ['degraded', 'Răspunsuri lente timp de 2 h 5 min'] } },
+    ...Array.from({ length: 9 }, (_, i) => ({ name: `Proiect studențesc ${i + 2}`, state: i === 3 ? 'degraded' : 'ok', u30: `99,9${i}%`, u90: `99,9${i}%`, days: i === 3 ? { 0: ['degraded', 'Răspunsuri lente de la 12:10 EET'] } : {} })),
   ] }],
-  active: [{ time: '14:02', title: 'Proiect de licență — platformă de rezervări pentru laboratoare, săli de curs și echipamente partajate is not answering', affects: 'Proiect de licență — platformă de rezervări pentru laboratoare, săli de curs și echipamente partajate', since: '14:02 EET', downFor: '53 min', state: 'outage',
-    updates: [{ stage: 'Investigating', at: '14:09 EET', body: 'Every request times out after 30 seconds, including the reservation pages, the calendar export and the equipment list; we are checking the database server and the hosting provider’s status, and will post again within 30 minutes.' }] }],
+  active: [{ time: '14:02', title: 'Proiect de licență — platformă de rezervări pentru laboratoare, săli de curs și echipamente partajate nu a răspuns la timp', affects: 'Proiect de licență — platformă de rezervări pentru laboratoare, săli de curs și echipamente partajate', since: '14:02 EET', downFor: '53 min', state: 'outage',
+    updates: [{ stage: 'Investigăm', at: '14:09 EET', body: 'Fiecare cerere rămâne fără răspuns după 30 de secunde, inclusiv paginile de rezervare, exportul de calendar și lista de echipamente; verificăm serverul bazei de date și starea furnizorului de hosting și revenim în cel mult 30 de minute.' }] }],
   past: SAMPLE.past,
 };
 
@@ -315,31 +315,31 @@ function board(d) {
   const ms = d.groups.flatMap((g) => g.monitors);
   const count = (s) => ms.filter((m) => m.state === s).length;
   const worst = ms.length ? worstOf(ms.map((m) => m.state)) : 'nodata';
-  const n = (k, word) => `${k} ${k === 1 ? 'component' : 'components'} ${word}`;
-  const headline = !ms.length ? 'No components yet'
-    : { outage: n(count('outage'), 'down'), degraded: n(count('degraded'), 'slow'), maint: 'Maintenance in progress', ok: 'All components operational', nodata: 'No data yet' }[worst];
-  const names = (s) => ms.filter((m) => m.state === s).map((m) => m.name).join(', ');
-  const summary = !ms.length ? 'Each component appears here after its first check.'
-    : worst === 'ok' ? 'Every component passed its last check.'
-    : worst === 'nodata' ? 'Each component shows its status after its first check.'
-    : `${names(worst)} ${count(worst) > 1 ? 'are' : 'is'} ${{ outage: 'down', degraded: 'slow', maint: 'in maintenance' }[worst]}. Everything else is working.`;
-  const tally = ms.length ? `<div class="tally" aria-label="Components by status">${[['outage', 'Down'], ['degraded', 'Slow'], ['maint', 'Maintenance'], ['ok', 'Operational']]
+  const n = (k, one, many) => `${k} ${k === 1 ? 'componentă ' + one : (k % 100 >= 20 || k % 100 === 0 ? 'de ' : '') + 'componente ' + many}`;
+  const headline = !ms.length ? 'Nicio componentă încă'
+    : { outage: n(count('outage'), 'căzută', 'căzute'), degraded: n(count('degraded'), 'lentă', 'lente'), maint: 'Mentenanță în desfășurare', ok: 'Toate componentele funcționează', nodata: 'Fără date încă' }[worst];
+  const names = (s) => { const l = ms.filter((m) => m.state === s).map((m) => m.name); return l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} și ${l.at(-1)}`; };
+  const summary = !ms.length ? 'Fiecare componentă apare aici după prima verificare.'
+    : worst === 'ok' ? 'Toate componentele au trecut de ultima verificare.'
+    : worst === 'nodata' ? 'Fiecare componentă își arată starea după prima verificare.'
+    : `${worst === 'maint' ? 'În mentenanță' : { outage: ['Componentă căzută', 'Componente căzute'], degraded: ['Componentă lentă', 'Componente lente'] }[worst][count(worst) > 1 ? 1 : 0]}: ${names(worst)}. Restul funcționează.`;
+  const tally = ms.length ? `<div class="tally" aria-label="Componente după stare">${[['outage', 'Căzute'], ['degraded', 'Lente'], ['maint', 'În mentenanță'], ['ok', 'Funcționale']]
     .map(([s, l]) => `<div>${icon(s, 'lamp')}<b class="fig">${count(s)}</b> ${l}</div>`).join('')}</div>` : '';
   return `<section class="panel board" aria-labelledby="overall">
-    <div class="board-top"><span class="board-org">${esc(d.org)}</span><span class="clock fig" aria-label="Updated at ${NOW_TEXT} EET">${NOW_TEXT} EET</span></div>
-    <div class="board-main">${icon(worst, 'lamp lamp-lg on')}<div><h1 id="overall">${esc(headline)}</h1><p>${esc(summary)}</p><p class="updated">Updated ${NOW_TEXT} EET · refreshed within 30 s of a change</p></div><img class="board-art" src="img/signal-board.svg" alt="" width="240" height="132"></div>
+    <div class="board-top"><span class="board-org">${esc(d.org)}</span><span class="clock fig" aria-label="Actualizat la ${NOW_TEXT} EET">${NOW_TEXT} EET</span></div>
+    <div class="board-main">${icon(worst, 'lamp lamp-lg on')}<div><h1 id="overall">${esc(headline)}</h1><p>${esc(summary)}</p><p class="updated">Actualizat la ${NOW_TEXT} EET · reîmprospătat în cel mult 30 s de la o schimbare</p></div><img class="board-art" src="img/signal-board.svg" alt="" width="240" height="132"></div>
     ${tally}</section>`;
 }
 
 function notices(d) {
   if (!d.active.length) return '';
-  return `<section class="notices-now" aria-labelledby="notices-title"><div class="section-head"><h2 id="notices-title">Announcements</h2><span class="meta">Now, newest first</span></div>
+  return `<section class="notices-now" aria-labelledby="notices-title"><div class="section-head"><h2 id="notices-title">Anunțuri</h2><span class="meta">Acum, cele mai noi primele</span></div>
   <ol class="panel notices">${d.active.map((a, i) => {
-    const meta = a.state === 'maint' ? `Affects ${esc(a.affects)} · from ${a.since} to <span class="num">${a.until}</span>`
-      : `Affects ${esc(a.affects)} · since <span class="num">${a.since}</span>${a.downFor ? ` · down for <span class="num">${a.downFor}</span>` : ''}`;
+    const meta = a.state === 'maint' ? `Afectează ${esc(a.affects)} · de la ${a.since} până la <span class="num">${a.until}</span>`
+      : `Afectează ${esc(a.affects)} · din <span class="num">${a.since}</span>${a.downFor ? ` · căzut de <span class="num">${a.downFor}</span>` : ''}`;
     const stage = a.updates[0] ? `<span class="stage">${a.updates[0].stage}</span>` : '';
-    const body = a.updates.length ? `<details class="updates" ${i === 0 ? 'open' : ''}><summary>Updates (${a.updates.length})</summary><ol>${a.updates.map((u) => `<li><span class="u-head">${u.stage}<span class="num">${u.at}</span></span><p>${esc(u.body)}</p></li>`).join('')}</ol></details>`
-      : `<p class="n-text">${a.state === 'maint' ? 'Planned work. Checks keep running; it does not count as downtime.' : 'No updates yet.'}</p>`;
+    const body = a.updates.length ? `<details class="updates" ${i === 0 ? 'open' : ''}><summary>Actualizări (${a.updates.length})</summary><ol>${a.updates.map((u) => `<li><span class="u-head">${u.stage}<span class="num">${u.at}</span></span><p>${esc(u.body)}</p></li>`).join('')}</ol></details>`
+      : `<p class="n-text">${a.state === 'maint' ? 'Lucrări planificate. Verificările continuă; nu se socotește indisponibilitate.' : 'Nicio actualizare încă.'}</p>`;
     return `<li class="notice"><div class="n-time fig">${a.time}<small>EET</small></div>${icon(a.state)}<div class="n-body"><h3>${stage}${esc(a.title)}</h3><p class="n-meta">${meta}</p>${body}</div></li>`;
   }).join('')}</ol></section>`;
 }
@@ -348,29 +348,29 @@ function band(m) {
   const items = [];
   for (let ago = 89; ago >= 0; ago--) {
     let [s, detail] = m.days[ago] || ['ok', 'No incidents'];
-    if (m.state === 'nodata') [s, detail] = ['nodata', 'No checks yet'];
+    if (m.state === 'nodata') [s, detail] = ['nodata', 'Nicio verificare încă'];
     items.push(`<li class="d-${s} s-${s}${ago >= 30 ? ' older' : ''}" style="--i:${89 - ago}" tabindex="${ago === 0 ? 0 : -1}" data-s="${s}" data-date="${dayText(ago)}" data-detail="${esc(detail)}"><span class="visually-hidden">${dayText(ago)}: ${DAY_LABEL[s]}. ${esc(detail)}</span></li>`);
   }
-  return `<ol class="band" aria-label="${esc(m.name)}, daily status, oldest first">${items.join('')}</ol>
-    <div class="b-foot"><span class="d90">90 days ago</span><span class="d30">30 days ago</span><span>Today</span></div>`;
+  return `<ol class="band" aria-label="${esc(m.name)}, starea pe zile, de la cea mai veche">${items.join('')}</ol>
+    <div class="b-foot"><span class="d90">acum 90 de zile</span><span class="d30">acum 30 de zile</span><span>Azi</span></div>`;
 }
 
 /* An uptime figure: the digits that count up are aria-hidden; screen readers get the final value. */
-const fig = (v) => /%$/.test(v) ? `<span aria-hidden="true" data-count="${parseFloat(v)}">${v}</span><span class="visually-hidden">${v}</span>` : v;
+const fig = (v) => /%$/.test(v) ? `<span aria-hidden="true" data-count="${parseFloat(v.replace(',', '.'))}">${v}</span><span class="visually-hidden">${v}</span>` : v;
 function components(d) {
   if (!d.groups.length) {
-    return `<section aria-labelledby="components-title"><div class="section-head"><h2 id="components-title">Components</h2></div>
-      <div class="panel empty"><p>Components will appear here after their first check, with their status and 90-day uptime.</p><a href="#admin">Manage monitors</a></div></section>`;
+    return `<section aria-labelledby="components-title"><div class="section-head"><h2 id="components-title">Componente</h2></div>
+      <div class="panel empty"><p>Componentele apar aici după prima verificare, cu starea și disponibilitatea pe 90 de zile.</p><a href="#admin">Administrează monitoarele</a></div></section>`;
   }
-  const rows = d.groups.map((g) => `<div class="group"><div class="group-title"><span>${esc(g.name)}</span><span>${g.monitors.length} ${g.monitors.length === 1 ? 'component' : 'components'}</span></div>
+  const rows = d.groups.map((g) => `<div class="group"><div class="group-title"><span>${esc(g.name)}</span><span>${g.monitors.length} ${g.monitors.length === 1 ? 'componentă' : 'componente'}</span></div>
     <ul class="rows">${g.monitors.map((m) => `<li class="row"><div class="r-top">${icon(m.state)}<p class="r-name" style="margin:0">${esc(m.name)}</p>
       <span class="r-state">${LABEL[m.state]}</span>
-      <span class="r-figs"><span class="r-fig fig">${fig(m.u30)}<span class="lbl">30 days</span><span class="visually-hidden"> uptime, 30 days</span></span><span class="r-fig fig">${fig(m.u90)}<span class="lbl">90 days</span><span class="visually-hidden"> uptime, 90 days</span></span></span></div>
+      <span class="r-figs"><span class="r-fig fig">${fig(m.u30)}<span class="lbl">30 de zile</span><span class="visually-hidden"> disponibilitate, 30 de zile</span></span><span class="r-fig fig">${fig(m.u90)}<span class="lbl">90 de zile</span><span class="visually-hidden"> disponibilitate, 90 de zile</span></span></span></div>
       ${band(m)}</li>`).join('')}</ul></div>`).join('');
-  return `<section aria-labelledby="components-title"><div class="section-head"><h2 id="components-title">Components</h2><span class="meta">Uptime excludes maintenance</span></div>
-    <div class="panel"><div class="cols" aria-hidden="true"><span></span><span>Component</span><span>Status</span><span>30 days</span><span>90 days</span></div>${rows}</div>
-    <ul class="legend" aria-label="Legend">${['ok', 'degraded', 'outage', 'maint', 'nodata'].map((s) => `<li><span class="sw d-${s} s-${s}" aria-hidden="true"><i></i><i></i><i></i></span>${icon(s, 'lamp')}${DAY_LABEL[s]}</li>`).join('')}</ul>
-    <p class="hint">Point at, tap or move with the arrow keys along a band to see each day. Each day runs from 02:00 (03:00 in summer) Romania time.</p></section>`;
+  return `<section aria-labelledby="components-title"><div class="section-head"><h2 id="components-title">Componente</h2><span class="meta">Disponibilitatea nu include mentenanța</span></div>
+    <div class="panel"><div class="cols" aria-hidden="true"><span></span><span>Componentă</span><span>Stare</span><span>30 de zile</span><span>90 de zile</span></div>${rows}</div>
+    <ul class="legend" aria-label="Legendă">${['ok', 'degraded', 'outage', 'maint', 'nodata'].map((s) => `<li><span class="sw d-${s} s-${s}" aria-hidden="true"><i></i><i></i><i></i></span>${icon(s, 'lamp')}${DAY_LABEL[s]}</li>`).join('')}</ul>
+    <p class="hint">Indică, atinge sau mută-te cu săgețile de-a lungul unei benzi ca să vezi fiecare zi. O zi începe la 02:00 (03:00 vara) ora României.</p></section>`;
 }
 
 /* ---------- Response times: same board language; mean and slowest, as the roll-ups keep them (D-045, Q-012 open) ---------- */
@@ -389,12 +389,12 @@ function series(m, range) {
 function chart(d) {
   const ms = withData(d);
   if (!ms.length) return '';
-  return `<section aria-labelledby="chart-title"><div class="section-head"><h2 id="chart-title">Response times</h2></div>
+  return `<section aria-labelledby="chart-title"><div class="section-head"><h2 id="chart-title">Timpi de răspuns</h2></div>
     <div class="panel chart-panel">
       <div class="controls">
-        <label class="field">Component<select id="chart-monitor">${ms.map((m, i) => `<option value="${i}"${i === chartMonitor ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>
-        <fieldset class="field" style="border:0;padding:0;margin:0"><legend style="padding:0;margin-bottom:var(--space-1)">Period</legend><div class="seg-ctl">
-          <label><input type="radio" name="period" value="24h"${chartRange === '24h' ? ' checked' : ''}>24 hours</label><label><input type="radio" name="period" value="30d"${chartRange === '30d' ? ' checked' : ''}>30 days</label></div></fieldset>
+        <label class="field">Componentă<select id="chart-monitor">${ms.map((m, i) => `<option value="${i}"${i === chartMonitor ? ' selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>
+        <fieldset class="field" style="border:0;padding:0;margin:0"><legend style="padding:0;margin-bottom:var(--space-1)">Perioadă</legend><div class="seg-ctl">
+          <label><input type="radio" name="period" value="24h"${chartRange === '24h' ? ' checked' : ''}>24 de ore</label><label><input type="radio" name="period" value="30d"${chartRange === '30d' ? ' checked' : ''}>30 de zile</label></div></fieldset>
       </div>
       <div id="chart-body"></div>
     </div></section>`;
@@ -409,33 +409,33 @@ function chartBody(d) {
   const top = Math.ceil(max * 1.15 / 100) * 100, x = (i) => L + (i / (vals.length - 1)) * (W - L - R), y = (v) => T + (1 - v / top) * (H - T - B);
   let path = '', gaps = '';
   vals.forEach((v, i) => {
-    if (v === null) { const x0 = x(Math.max(0, i - 0.5)), x1 = x(Math.min(vals.length - 1, i + 0.5)); gaps += `<rect class="gap" x="${x0}" y="${T}" width="${x1 - x0}" height="${H - T - B}"/><text class="gap-label" x="${(x0 + x1) / 2}" y="${T + 14}" text-anchor="end">No answers</text>`; return; }
+    if (v === null) { const x0 = x(Math.max(0, i - 0.5)), x1 = x(Math.min(vals.length - 1, i + 0.5)); gaps += `<rect class="gap" x="${x0}" y="${T}" width="${x1 - x0}" height="${H - T - B}"/><text class="gap-label" x="${(x0 + x1) / 2}" y="${T + 14}" text-anchor="end">Fără răspuns</text>`; return; }
     /* stepped trace, like a signal timeline */
     path += (i === 0 || vals[i - 1] === null) ? `M${x(i)},${y(v)}` : `H${x(i)}V${y(v)}`;
   });
   const peak = vals.indexOf(max);
   const ticks = [0, top / 2, top].map((t) => `<line class="rule" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text class="axis" x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`).join('');
-  const lab = chartRange === '24h' ? ['24 h ago', '12 h ago', 'now'] : ['30 days ago', '15 days ago', 'today'];
+  const lab = chartRange === '24h' ? ['acum 24 h', 'acum 12 h', 'acum'] : ['acum 30 de zile', 'acum 15 zile', 'azi'];
   const xl = lab.map((t, i) => `<text class="axis" x="${[L, (L + W - R) / 2, W - R][i]}" y="${H - 6}" text-anchor="${['start', 'middle', 'end'][i]}">${t}</text>`).join('');
-  const unit = chartRange === '24h' ? 'hour' : 'day';
-  return `<dl class="figures"><div><dt>Mean</dt><dd>${mean} ms</dd></div><div><dt>Slowest</dt><dd>${max} ms</dd></div><div><dt>Checks with an answer</dt><dd>${ok.length * (chartRange === '24h' ? 12 : 288)}</dd></div></dl>
-    <div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.name)}: mean response time per ${unit}, ${chartRange === '24h' ? 'last 24 hours' : 'last 30 days'}; mean ${mean} ms, slowest ${max} ms">${ticks}${gaps}<path class="trace" d="${path}"/><circle class="peak" cx="${x(peak)}" cy="${y(max)}" r="4"/>${xl}</svg></div>
-    <p class="chart-note">Mean per ${unit}, in milliseconds, of the checks that got an answer. Draft: the figures shown depend on Q-012.</p>
-    <details class="as-table"><summary>Show as a table</summary><table><thead><tr><th scope="col">${unit === 'hour' ? 'Hour (Romania time)' : 'Day (UTC)'}</th><th scope="col">Mean</th></tr></thead><tbody>${vals.map((v, i) => `<tr><td>${chartRange === '24h' ? `${String((i + 15) % 24).padStart(2, '0')}:00` : dayText(vals.length - 1 - i)}</td><td>${v === null ? 'no answers' : `${v} ms`}</td></tr>`).join('')}</tbody></table></details>`;
+  const unit = chartRange === '24h' ? 'oră' : 'zi';
+  return `<dl class="figures"><div><dt>Medie</dt><dd>${mean} ms</dd></div><div><dt>Cel mai lent</dt><dd>${max} ms</dd></div><div><dt>Verificări cu răspuns</dt><dd>${ok.length * (chartRange === '24h' ? 12 : 288)}</dd></div></dl>
+    <div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(m.name)}: timpul mediu de răspuns pe ${unit}, ${chartRange === '24h' ? 'ultimele 24 de ore' : 'ultimele 30 de zile'}; medie ${mean} ms, cel mai lent ${max} ms">${ticks}${gaps}<path class="trace" d="${path}"/><circle class="peak" cx="${x(peak)}" cy="${y(max)}" r="4"/>${xl}</svg></div>
+    <p class="chart-note">Media pe ${unit}, în milisecunde, a verificărilor care au primit răspuns. Draft: cifrele afișate depind de Q-012.</p>
+    <details class="as-table"><summary>Arată ca tabel</summary><table><thead><tr><th scope="col">${unit === 'oră' ? 'Ora (ora României)' : 'Ziua (UTC)'}</th><th scope="col">Medie</th></tr></thead><tbody>${vals.map((v, i) => `<tr><td>${chartRange === '24h' ? `${String((i + 15) % 24).padStart(2, '0')}:00` : dayText(vals.length - 1 - i)}</td><td>${v === null ? 'fără răspuns' : `${v} ms`}</td></tr>`).join('')}</tbody></table></details>`;
 }
 
 function past(d) {
-  const body = d.past.length ? d.past.map((day) => `<h3 class="day-title">${day.day}</h3><ol class="panel notices">${day.items.map((p) => `<li class="notice"><div class="n-time fig">${p.time}<small>EET</small></div>${icon('outage', 'lamp')}<div class="n-body"><h3>${esc(p.title)}</h3><p class="n-meta">Resolved · lasted <span class="num">${p.lasted}</span> · affects ${esc(p.affects)}</p>${p.summary ? `<p class="n-text">${esc(p.summary)}</p>` : ''}</div></li>`).join('')}</ol>`).join('')
-    : '<div class="panel empty"><p>No incidents in the last 90 days.</p></div>';
-  return `<section aria-labelledby="past-title"><div class="section-head"><h2 id="past-title">Earlier announcements</h2>${d.past.length ? '<span class="meta">Last 90 days, newest first</span>' : ''}</div>${body}</section>`;
+  const body = d.past.length ? d.past.map((day) => `<h3 class="day-title">${day.day}</h3><ol class="panel notices">${day.items.map((p) => `<li class="notice"><div class="n-time fig">${p.time}<small>EET</small></div>${icon('outage', 'lamp')}<div class="n-body"><h3>${esc(p.title)}</h3><p class="n-meta">Rezolvat · a durat <span class="num">${p.lasted}</span> · afectează ${esc(p.affects)}</p>${p.summary ? `<p class="n-text">${esc(p.summary)}</p>` : ''}</div></li>`).join('')}</ol>`).join('')
+    : '<div class="panel empty"><p>Niciun incident în ultimele 90 de zile.</p></div>';
+  return `<section aria-labelledby="past-title"><div class="section-head"><h2 id="past-title">Anunțuri anterioare</h2>${d.past.length ? '<span class="meta">Ultimele 90 de zile, cele mai noi primele</span>' : ''}</div>${body}</section>`;
 }
 
-const footer = () => `<footer class="site-footer"><div class="f-notes"><p>Times are Romania time (EET, EEST in summer).</p><p>Uptime excludes maintenance windows.</p></div><a href="DS-p26-api-docs.html">Status badge and API docs</a></footer>`;
-const loading = () => `<section class="panel board" aria-busy="true" aria-label="Loading status"><div class="board-top"><span class="sk" style="width:160px;height:16px;display:block"></span></div>
+const footer = () => `<footer class="site-footer"><div class="f-notes"><p>Orele sunt în ora României (EET, EEST vara).</p><p>Disponibilitatea nu include ferestrele de mentenanță.</p></div><a href="DS-p26-api-docs.html">Badge de status și documentația API</a></footer>`;
+const loading = () => `<section class="panel board" aria-busy="true" aria-label="Se încarcă statusul"><div class="board-top"><span class="sk" style="width:160px;height:16px;display:block"></span></div>
   <div class="board-main"><span class="sk" style="width:40px;height:40px;border-radius:50%;display:block"></span><div><span class="sk" style="width:70%;height:36px;display:block"></span><span class="sk" style="width:50%;height:16px;display:block;margin-top:12px"></span></div></div></section>
   <div class="panel" style="padding:var(--space-6);display:grid;gap:var(--space-6)">${[1, 2, 3].map(() => '<div><span class="sk" style="width:40%;height:18px;display:block"></span><span class="sk" style="height:10px;display:block;margin-top:12px"></span></div>').join('')}</div>`;
-const error = () => `<section class="panel board" aria-labelledby="overall"><div class="board-main">${icon('nodata', 'lamp lamp-lg')}<div><h1 id="overall">Status could not load</h1>
-  <p>This page could not reach the status service, so it cannot show current status, uptime or incidents. Try again in a moment.</p><p><button class="btn" type="button" data-retry>Try again</button></p></div></div></section>`;
+const error = () => `<section class="panel board" aria-labelledby="overall"><div class="board-main">${icon('nodata', 'lamp lamp-lg')}<div><h1 id="overall">Statusul nu s-a putut încărca</h1>
+  <p>Pagina nu a putut ajunge la serviciul de status, așa că nu poate arăta starea, disponibilitatea sau incidentele. Încearcă din nou peste câteva momente.</p><p><button class="btn" type="button" data-retry>Încearcă din nou</button></p></div></div></section>`;
 
 /* ---------- Intro: once per browser tab, never on a re-render; none with reduced motion ---------- */
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -445,7 +445,7 @@ function countUp(root) {
   const items = [...root.querySelectorAll('[data-count]')];
   const t0 = performance.now(), ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-count'));
   const ease = (t) => 1 - Math.pow(1 - t, 3);
-  const show = (t) => { for (const el of items) el.textContent = `${(Number(el.dataset.count) * ease(t)).toFixed(2)}%`; };
+  const show = (t) => { for (const el of items) el.textContent = `${(Number(el.dataset.count) * ease(t)).toFixed(2).replace('.', ',')}%`; };
   let done = false;
   (function step(now) {
     if (done) return;
@@ -522,7 +522,7 @@ let theme = params.get('theme') || localStorage.getItem('theme') || 'dark';
 function applyTheme() {
   document.documentElement.dataset.theme = theme;
   document.documentElement.dataset.effective = theme;
-  document.getElementById('theme-btn').setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  document.getElementById('theme-btn').setAttribute('aria-label', theme === 'dark' ? 'Treci la tema luminoasă' : 'Treci la tema întunecată');
 }
 document.getElementById('theme-btn').addEventListener('click', () => {
   theme = theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('theme', theme);

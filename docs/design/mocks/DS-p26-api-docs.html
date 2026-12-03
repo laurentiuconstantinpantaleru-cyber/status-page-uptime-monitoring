@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="ro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>API and status badge — Campus Uptime (DS-p26-api-docs)</title>
+<title>API și badge de status — Campus Uptime (DS-p26-api-docs)</title>
 <link rel="stylesheet" href="layout.css">
 <style>
 /* ---------- This screen ---------- */
@@ -64,25 +64,25 @@
   <div class="bar col">
     <div class="brand-group">
       <a class="brand" href="DS-p26-public-status.html" title="Campus Uptime: back to the status page"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="9" r="3.2" fill="currentColor"/><circle cx="16" cy="16" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="23" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>Campus Uptime</span></a>
-      <button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="Switch to dark theme"><svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 016.2 2.5a6 6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M13 3l-1.3 1.3M4.3 11.7L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="Treci la tema întunecată"><svg class="i-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.8A6 6 0 016.2 2.5a6 6 0 107.3 7.3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="i-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 1v1.8M8 13.2V15M1 8h1.8M13.2 8H15M3 3l1.3 1.3M11.7 11.7L13 13M13 3l-1.3 1.3M4.3 11.7L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     </div>
-    <nav class="nav" aria-label="Main">
+    <nav class="nav" aria-label="Navigare principală">
         <a class="nav-link" href="DS-p26-public-status.html">Status</a>
         <a class="nav-link" href="DS-p26-api-docs.html" aria-current="page">API</a>
-        <a class="nav-link" href="DS-p26-docs.html">Docs</a>
+        <a class="nav-link" href="DS-p26-docs.html">Documentație</a>
     </nav>
     <div class="actions">
-      <a class="pill" href="DS-p26-login.html">Login</a>
+      <a class="pill" href="DS-p26-login.html">Autentificare</a>
       <details class="menu">
-        <summary aria-label="Menu"><svg class="i-open" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
-        <nav class="drawer" aria-label="Main">
+        <summary aria-label="Meniu"><svg class="i-open" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+        <nav class="drawer" aria-label="Navigare principală">
           <div class="col">
             <ul class="drawer-list">
             <li><a class="drawer-link" href="DS-p26-public-status.html">Status</a></li>
             <li><a class="drawer-link" href="DS-p26-api-docs.html" aria-current="page">API</a></li>
-            <li><a class="drawer-link" href="DS-p26-docs.html">Docs</a></li>
+            <li><a class="drawer-link" href="DS-p26-docs.html">Documentație</a></li>
             </ul>
-            <div class="drawer-actions"><a class="pill" href="DS-p26-login.html">Login</a></div>
+            <div class="drawer-actions"><a class="pill" href="DS-p26-login.html">Autentificare</a></div>
           </div>
         </nav>
       </details>
@@ -92,46 +92,46 @@
 <main class="page col" id="main">
 <article class="doc" aria-labelledby="doc-title">
   <div class="doc-head">
-    <h1 id="doc-title">API and status badge</h1>
-    <p>List and create your organization's monitors from scripts and CI, and show live status in a README.</p>
+    <h1 id="doc-title">API și badge de status</h1>
+    <p>Listează și creează monitoarele organizației tale din scripturi și din CI, și arată starea în timp real într-un README.</p>
   </div>
 
-  <nav class="toc" aria-label="On this page">
-    <a href="#auth">Authentication</a><a href="#monitors">List monitors</a><a href="#create">Create a monitor</a><a href="#errors">Errors</a><a href="#limits">Rate limit</a><a href="#badge">Status badge</a>
+  <nav class="toc" aria-label="Pe această pagină">
+    <a href="#auth">Autentificare</a><a href="#monitors">Lista monitoarelor</a><a href="#create">Creează un monitor</a><a href="#errors">Erori</a><a href="#limits">Limita de cereri</a><a href="#badge">Badge de status</a>
   </nav>
 
   <section class="doc-section" id="auth" aria-labelledby="auth-title">
-    <h2 id="auth-title">Authentication</h2>
-    <p>Every <code>/api/v1</code> request needs a key in the <code>Authorization</code> header. A key belongs to one organization and sees only that organization's monitors.</p>
-    <p class="code-label">Request header</p>
+    <h2 id="auth-title">Autentificare</h2>
+    <p>Fiecare cerere către <code>/api/v1</code> are nevoie de o cheie în antetul <code>Authorization</code>. O cheie aparține unei singure organizații și vede doar monitoarele acelei organizații.</p>
+    <p class="code-label">Antetul cererii</p>
     <pre class="code" tabindex="0"><code>Authorization: Bearer &lt;public_id&gt;.&lt;secret&gt;</code></pre>
     <div class="card">
       <table class="levels">
-        <caption class="visually-hidden">What each key level can do</caption>
-        <thead><tr><th scope="col">Level</th><th scope="col">Can</th></tr></thead>
+        <caption class="visually-hidden">Ce poate face fiecare nivel de cheie</caption>
+        <thead><tr><th scope="col">Nivel</th><th scope="col">Poate</th></tr></thead>
         <tbody>
-          <tr><td><code>read</code></td><td>List monitors and read their current status.</td></tr>
-          <tr><td><code>write</code></td><td>Everything <code>read</code> can, plus create monitors.</td></tr>
+          <tr><td><code>read</code></td><td>Să listeze monitoarele și să citească starea lor curentă.</td></tr>
+          <tr><td><code>write</code></td><td>Tot ce poate <code>read</code>, plus să creeze monitoare.</td></tr>
         </tbody>
       </table>
     </div>
-    <p>Someone with access to the server creates a key. The command prints it once; store it somewhere safe, such as your CI's secret store. A lost key cannot be shown again: create a new one.</p>
-    <p class="code-label">Create a key (on the server)</p>
+    <p>O cheie o creează cineva cu acces la server. Comanda o afișează o singură dată; păstreaz-o într-un loc sigur, de exemplu în secretele CI-ului. O cheie pierdută nu mai poate fi afișată: creează una nouă.</p>
+    <p class="code-label">Creează o cheie (pe server)</p>
     <pre class="code" tabindex="0"><code>DATABASE_URL=… npm run apikey:create -- --org &lt;organization-slug&gt; --name "&lt;what it is for&gt;" --level &lt;read|write&gt;</code></pre>
     <ul class="plain">
-      <li>Keys go in the header, never in a URL, so they stay out of server logs.</li>
-      <li>The API reads no cookies: signing in to the admin pages does not give a script access.</li>
+      <li>Cheile merg în antet, niciodată în URL, ca să nu ajungă în logurile serverului.</li>
+      <li>API-ul nu citește cookie-uri: autentificarea în paginile de admin nu îi dă acces unui script.</li>
     </ul>
   </section>
 
   <section class="doc-section" id="monitors" aria-labelledby="monitors-title">
-    <h2 id="monitors-title">List monitors</h2>
+    <h2 id="monitors-title">Lista monitoarelor</h2>
     <p class="endpoint"><span class="method">GET</span><code>/api/v1/monitors</code></p>
-    <p>Every monitor of the key's organization, by id, with its current status.</p>
-    <p class="code-label">Request</p>
+    <p>Toate monitoarele organizației cheii, după id, cu starea lor curentă.</p>
+    <p class="code-label">Cerere</p>
     <pre class="code" tabindex="0"><code>curl https://&lt;your-status-host&gt;/api/v1/monitors \
   -H "Authorization: Bearer &lt;public_id&gt;.&lt;secret&gt;"</code></pre>
-    <p class="code-label">Response · 200 OK</p>
+    <p class="code-label">Răspuns · 200 OK</p>
     <pre class="code" tabindex="0"><code>{
   "monitors": [
     {
@@ -145,29 +145,29 @@
 }</code></pre>
     <div class="card">
       <table class="levels">
-        <caption class="visually-hidden">What each status value means</caption>
-        <thead><tr><th scope="col">status</th><th scope="col">Means</th></tr></thead>
+        <caption class="visually-hidden">Ce înseamnă fiecare valoare a câmpului status</caption>
+        <thead><tr><th scope="col">status</th><th scope="col">Înseamnă</th></tr></thead>
         <tbody>
-          <tr><td><code>operational</code></td><td>The last check passed.</td></tr>
-          <tr><td><code>degraded</code></td><td>The last check was slower than the monitor's latency threshold.</td></tr>
-          <tr><td><code>outage</code></td><td>An incident is open: two workers confirmed the failure.</td></tr>
-          <tr><td><code>maintenance</code></td><td>A maintenance window is running; no incident opens.</td></tr>
-          <tr><td><code>no_data</code></td><td>The monitor has not been checked yet.</td></tr>
+          <tr><td><code>operational</code></td><td>Ultima verificare a reușit.</td></tr>
+          <tr><td><code>degraded</code></td><td>Ultima verificare a fost mai lentă decât pragul de latență al monitorului.</td></tr>
+          <tr><td><code>outage</code></td><td>E un incident deschis: doi workeri au confirmat eroarea.</td></tr>
+          <tr><td><code>maintenance</code></td><td>Rulează o fereastră de mentenanță; nu se deschide niciun incident.</td></tr>
+          <tr><td><code>no_data</code></td><td>Monitorul nu a fost verificat încă.</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
   <section class="doc-section" id="create" aria-labelledby="create-title">
-    <h2 id="create-title">Create a monitor</h2>
+    <h2 id="create-title">Creează un monitor</h2>
     <p class="endpoint"><span class="method">POST</span><code>/api/v1/monitors</code></p>
-    <p>Needs a <code>write</code> key and <code>Content-Type: application/json</code>. <code>name</code> and <code>url</code> are required; <code>interval_minutes</code> (1–60, default 5), <code>expected_status</code> (100–599, default 200), <code>timeout_ms</code> (1000–60000, default 30000), <code>keyword</code> and <code>latency_threshold_ms</code> are optional. <code>null</code> means the same as leaving a field out; other fields are ignored.</p>
-    <p class="code-label">Request</p>
+    <p>Cere o cheie <code>write</code> și <code>Content-Type: application/json</code>. <code>name</code> și <code>url</code> sunt obligatorii; <code>interval_minutes</code> (1–60, implicit 5), <code>expected_status</code> (100–599, implicit 200), <code>timeout_ms</code> (1000–60000, implicit 30000), <code>keyword</code> și <code>latency_threshold_ms</code> sunt opționale. <code>null</code> înseamnă același lucru ca un câmp lipsă; celelalte câmpuri sunt ignorate.</p>
+    <p class="code-label">Cerere</p>
     <pre class="code" tabindex="0"><code>curl https://&lt;your-status-host&gt;/api/v1/monitors \
   -H "Authorization: Bearer &lt;public_id&gt;.&lt;secret&gt;" \
   -H "Content-Type: application/json" \
   -d '{"name": "Library catalogue", "url": "https://library.example/", "interval_minutes": 10}'</code></pre>
-    <p class="code-label">Response · 201 Created</p>
+    <p class="code-label">Răspuns · 201 Created</p>
     <pre class="code" tabindex="0"><code>{
   "id": 42,
   "name": "Library catalogue",
@@ -175,31 +175,31 @@
   "interval_minutes": 10,
   "status": "no_data"
 }</code></pre>
-    <p>The workers pick the new monitor up within a minute, and the public status page shows it within 30 seconds.</p>
+    <p>Workerii preiau monitorul nou în cel mult un minut, iar pagina publică de status îl arată în cel mult 30 de secunde.</p>
   </section>
 
   <section class="doc-section" id="errors" aria-labelledby="errors-title">
-    <h2 id="errors-title">Errors</h2>
-    <p>Every error is JSON with an <code>error</code> code and a <code>message</code> for people.</p>
+    <h2 id="errors-title">Erori</h2>
+    <p>Fiecare eroare e JSON, cu un cod <code>error</code> și un <code>message</code> pentru oameni, în engleză.</p>
     <div class="card">
       <table class="levels">
-        <caption class="visually-hidden">Error responses</caption>
-        <thead><tr><th scope="col">Status</th><th scope="col">When</th></tr></thead>
+        <caption class="visually-hidden">Răspunsurile de eroare</caption>
+        <thead><tr><th scope="col">Cod</th><th scope="col">Când</th></tr></thead>
         <tbody>
-          <tr><td><code>400 invalid_request</code></td><td>The body is not a JSON object, or fields are wrong; they are listed in <code>fields</code>.</td></tr>
-          <tr><td><code>401 unauthorized</code></td><td>The key is missing, malformed, unknown, wrong or revoked.</td></tr>
-          <tr><td><code>403 forbidden</code></td><td>A <code>read</code> key tried to create a monitor.</td></tr>
-          <tr><td><code>429 rate_limited</code></td><td>The key made more than 60 requests in the last minute.</td></tr>
-          <tr><td><code>500 internal</code></td><td>Something failed on the server. Try again later.</td></tr>
+          <tr><td><code>400 invalid_request</code></td><td>Corpul nu e un obiect JSON sau câmpurile sunt greșite; ele sunt listate în <code>fields</code>.</td></tr>
+          <tr><td><code>401 unauthorized</code></td><td>Cheia lipsește, e malformată, necunoscută, greșită sau revocată.</td></tr>
+          <tr><td><code>403 forbidden</code></td><td>O cheie <code>read</code> a încercat să creeze un monitor.</td></tr>
+          <tr><td><code>429 rate_limited</code></td><td>Cheia a făcut mai mult de 60 de cereri în ultimul minut.</td></tr>
+          <tr><td><code>500 internal</code></td><td>Ceva a eșuat pe server. Încearcă din nou mai târziu.</td></tr>
         </tbody>
       </table>
     </div>
   </section>
 
   <section class="doc-section" id="limits" aria-labelledby="limits-title">
-    <h2 id="limits-title">Rate limit</h2>
-    <p>Each key can make 60 requests in any 60 seconds. The next one gets <code>429 Too Many Requests</code>; wait the seconds in <code>Retry-After</code> and try again. Refused requests do not count.</p>
-    <p class="code-label">Response · 429 Too Many Requests</p>
+    <h2 id="limits-title">Limita de cereri</h2>
+    <p>Fiecare cheie poate face 60 de cereri în orice 60 de secunde. Următoarea primește <code>429 Too Many Requests</code>; așteaptă secundele din <code>Retry-After</code> și încearcă din nou. Cererile refuzate nu se socotesc.</p>
+    <p class="code-label">Răspuns · 429 Too Many Requests</p>
     <pre class="code" tabindex="0"><code>HTTP/1.1 429 Too Many Requests
 Retry-After: 30
 Content-Type: application/json
@@ -211,31 +211,31 @@ Content-Type: application/json
   </section>
 
   <section class="doc-section" id="badge" aria-labelledby="badge-title">
-    <h2 id="badge-title">Status badge</h2>
-    <p>A small SVG image with a monitor's current status. It is public and needs no key, so it works in a README.</p>
+    <h2 id="badge-title">Badge de status</h2>
+    <p>O imagine SVG mică, cu starea curentă a unui monitor. E publică și nu cere cheie, așa că merge într-un README.</p>
     <p class="endpoint"><span class="method">GET</span><code>/badge/:monitor_id.svg</code></p>
     <div class="badge-demo card">
-      <span class="shield" role="img" aria-label="Status: operational"><span class="k">status</span><span class="v"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.5 8.2l2.3 2.3 4.7-4.8" fill="none" stroke="var(--color-bg-surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>operational</span></span>
-      <p class="meta">Preview for monitor 12. The badge shows operational, degraded, outage, maintenance or no data.</p>
+      <span class="shield" role="img" aria-label="Stare: funcțional"><span class="k">stare</span><span class="v"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.5 8.2l2.3 2.3 4.7-4.8" fill="none" stroke="var(--color-bg-surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>funcțional</span></span>
+      <p class="meta">Previzualizare pentru monitorul 12. Badge-ul arată funcțional, lent, căzut, mentenanță sau fără date.</p>
     </div>
-    <p class="code-label" id="snippet-label">Markdown for your README</p>
+    <p class="code-label" id="snippet-label">Markdown pentru README</p>
     <div class="snippet">
       <pre class="code" tabindex="0" aria-labelledby="snippet-label"><code id="snippet">[![Status](https://&lt;your-status-host&gt;/badge/12.svg)](https://&lt;your-status-host&gt;/status)</code></pre>
-      <button class="pill" type="button" id="copy-btn" aria-describedby="copied">Copy</button>
+      <button class="pill" type="button" id="copy-btn" aria-describedby="copied">Copiază</button>
     </div>
     <p class="copied" id="copied" role="status" aria-live="polite"></p>
   </section>
 </article>
   <footer class="site-footer">
-    <div class="f-notes"><p>Times are Romania time (EET, EEST in summer).</p></div>
-    <a href="DS-p26-public-status.html">Back to the status page</a>
+    <div class="f-notes"><p>Orele sunt în ora României (EET, EEST vara).</p></div>
+    <a href="DS-p26-public-status.html">Înapoi la pagina de status</a>
   </footer>
 </main>
 <script>
 /* Theme toggle: switches light and dark and remembers the choice (D-024). */
 (function () {
   var root = document.documentElement, btn = document.getElementById('theme-btn');
-  function label() { btn.setAttribute('aria-label', root.dataset.effective === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'); }
+  function label() { btn.setAttribute('aria-label', root.dataset.effective === 'dark' ? 'Treci la tema luminoasă' : 'Treci la tema întunecată'); }
   btn.addEventListener('click', function () {
     var next = root.dataset.effective === 'dark' ? 'light' : 'dark';
     localStorage.setItem('theme', next);
@@ -256,9 +256,9 @@ Content-Type: application/json
   var text = document.getElementById('snippet').textContent;
   btn.addEventListener('click', function () {
     function done(ok) {
-      out.textContent = ok ? 'Copied to the clipboard.' : 'Could not copy. Select the text and copy it by hand.';
-      btn.textContent = ok ? 'Copied' : 'Copy';
-      setTimeout(function () { btn.textContent = 'Copy'; }, 2000);
+      out.textContent = ok ? 'Copiat în clipboard.' : 'Nu s-a putut copia. Selectează textul și copiază-l de mână.';
+      btn.textContent = ok ? 'Copiat' : 'Copiază';
+      setTimeout(function () { btn.textContent = 'Copiază'; }, 2000);
     }
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
     else {
