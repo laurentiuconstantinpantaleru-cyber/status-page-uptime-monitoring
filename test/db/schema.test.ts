@@ -24,6 +24,8 @@ import type { NewMonitor } from '../../src/web/api/monitor-input.js';
 import { createApiKey, mysqlApiStore } from '../../src/web/api/store.js';
 import { mysqlReportStore } from '../../src/web/reports/store.js';
 import { loadMaintenance } from '../../src/db/maintenance.js';
+import { parseSchedule } from '../../src/web/admin/maintenance.js';
+import { uptime } from '../../src/shared/uptime.js';
 import { createContact, mysqlAlertStore, mysqlTlsWarningStore } from '../../src/web/alerts/store.js';
 import { mysqlAckStore } from '../../src/web/alerts/ack.js';
 import { runRollups } from '../../src/web/rollups/job.js';
@@ -842,6 +844,47 @@ describe.skipIf(!url)('MySQL schema', () => {
       await expect(
         startQuickMaintenance(pool, new FakeClock(at(0)), { monitorId: monitor, minutes: 20, userId: null }),
       ).rejects.toThrow(/15, 30 or 60/);
+    });
+
+    it('a rule saved from the admin page in Romania time leaves its windows out of uptime (D-030, D-053)', async () => {
+      const monitor = await addMonitor('Admin rule');
+      const store = mysqlAdminStore(pool, new FakeClock(T0));
+      const parsed = parseSchedule({
+        monitor_id: String(monitor), frequency: 'daily', start_time: '03:00', duration_hours: '2', duration_minutes: '0', starts_on: '2026-12-04',
+      });
+      if (!parsed.ok) throw new Error('rule refused');
+      const before = await readStatusVersion(conn);
+      const id = await store.addMaintenanceSchedule({ monitorId: monitor, ...parsed.schedule, userId: null });
+
+      expect(await readStatusVersion(conn)).toBe(before + 1);
+      const from = new Date('2026-12-05T00:00:00.000Z');
+      const to = new Date('2026-12-06T00:00:00.000Z');
+      const maintenance = (await loadMaintenance(pool, from, to, monitor)).get(monitor) ?? [];
+      expect(maintenance).toEqual([{ startsAt: new Date('2026-12-05T01:00:00.000Z'), endsAt: new Date('2026-12-05T03:00:00.000Z') }]);
+      const incidents = [{ startedAt: new Date('2026-12-05T01:15:00.000Z'), resolvedAt: new Date('2026-12-05T02:15:00.000Z') }];
+      expect(uptime({ incidents, maintenance, from, to, now: to, historyStart: from })?.ratio).toBe(1);
+
+      const listed = (await store.maintenanceList(org, from)).find((m) => m.monitorId === monitor)!;
+      expect(listed.schedules).toEqual([{ id, ...parsed.schedule, endedAt: null }]);
+      expect(await store.maintenanceSchedule(id, org + 1000)).toBeNull();
+      await store.endMaintenanceSchedule(id, from);
+      expect(await store.maintenanceSchedule(id, org)).toBeNull();
+    });
+
+    it('deletes a scheduled window only before it starts, and lists only what has not ended', async () => {
+      const monitor = await addMonitor('Admin window');
+      const store = mysqlAdminStore(pool, new FakeClock(T0));
+      const id = await store.scheduleMaintenance({ monitorId: monitor, startsAt: at(60), endsAt: at(180), userId: null });
+
+      expect(await store.maintenanceWindow(id, org)).toEqual({ id, monitor: 'Admin window', startsAt: at(60), source: 'scheduled' });
+      expect(await store.maintenanceWindow(id, org + 1000)).toBeNull();
+      expect((await store.maintenanceList(org, at(0))).find((m) => m.monitorId === monitor)?.windows.map((w) => w.id)).toEqual([id]);
+      expect((await store.maintenanceList(org, at(180))).find((m) => m.monitorId === monitor)).toBeUndefined();
+      expect(await store.deleteUpcomingMaintenance(id, at(60))).toBe(false);
+      const before = await readStatusVersion(conn);
+      expect(await store.deleteUpcomingMaintenance(id, at(59))).toBe(true);
+      expect(await readStatusVersion(conn)).toBe(before + 1);
+      expect(await store.maintenanceWindow(id, org)).toBeNull();
     });
   });
   describe('sign-in and admin stores (D-034–D-038)', () => {

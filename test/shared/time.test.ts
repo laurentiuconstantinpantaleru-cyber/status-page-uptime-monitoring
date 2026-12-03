@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ZONE_NOTE, clockText, dateTimeText, localDayStart, localDayText, sameLocalDay, shortDateText, timeText, utcDayText, zoneOf,
+  ZONE_NOTE, clockText, dateTimeText, localDateValue, localDayStart, localDayText, localWeekday, romaniaToUtc, sameLocalDay, shortDateText,
+  timeText, utcDayText, zoneOf,
 } from '../../src/shared/time.js';
 
 // D-049: every time shown to people is Romania time (Europe/Bucharest) with EET or EEST; data stays UTC.
@@ -64,5 +65,36 @@ describe('days', () => {
 
   it('says what the times are in', () => {
     expect(ZONE_NOTE).toBe('Times are Romania time (EET, EEST in summer).');
+  });
+});
+
+describe('romaniaToUtc: a time people typed in Romania time, as the UTC instant (D-053)', () => {
+  it('takes two hours off in winter and three in summer', () => {
+    expect(romaniaToUtc('2026-12-06', '02:00')?.toISOString()).toBe('2026-12-06T00:00:00.000Z');
+    expect(romaniaToUtc('2026-07-01', '03:00')?.toISOString()).toBe('2026-07-01T00:00:00.000Z');
+  });
+
+  it('moves a time after midnight in Romania to the UTC day before', () => {
+    expect(romaniaToUtc('2026-12-07', '01:00')?.toISOString()).toBe('2026-12-06T23:00:00.000Z');
+  });
+
+  it('has no instant for a time skipped when summer time starts', () => {
+    expect(romaniaToUtc('2026-03-29', '03:30')).toBeNull();
+    expect(romaniaToUtc('2026-03-29', '02:59')?.toISOString()).toBe('2026-03-29T00:59:00.000Z');
+    expect(romaniaToUtc('2026-03-29', '04:00')?.toISOString()).toBe('2026-03-29T01:00:00.000Z');
+  });
+
+  it('reads a time that happens twice when summer time ends as the first one (EEST)', () => {
+    expect(romaniaToUtc('2026-10-25', '03:30')?.toISOString()).toBe('2026-10-25T00:30:00.000Z');
+  });
+});
+
+describe('localWeekday and localDateValue', () => {
+  it('give the Romania day, which may already be the next UTC day', () => {
+    const d = at('2026-11-25T22:30:00.000Z');
+
+    expect(localWeekday(d)).toBe(4);
+    expect(localDateValue(d)).toBe('2026-11-26');
+    expect(localDateValue(at('2026-11-25T12:00:00.000Z'))).toBe('2026-11-25');
   });
 });

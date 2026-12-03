@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { can } from '../../src/web/auth/access.js';
-import { HOST, INCIDENT_A, MONITOR_A, USERS, get, harness, post, signIn, type Harness, type Who } from './admin-fake.js';
+import {
+  HOST, INCIDENT_A, MONITOR_A, SCHEDULE_A, USERS, WINDOW_UPCOMING, get, harness, post, signIn, type Harness, type Who,
+} from './admin-fake.js';
 import { apiGet, apiHarness, apiPost, bearer, type ApiHarness, type KeyName } from './api-fake.js';
 
 // Every route × every role (D-018, D-036). "ok" is the route's own success: 200 for a page,
@@ -48,6 +50,22 @@ const ROUTES: Route[] = [
   { method: 'POST', url: `/admin/incidents/${INCIDENT_A}/ack`, fields: {},
     ok: { status: 303, location: `/admin/incidents?acked=${INCIDENT_A}#incident-${INCIDENT_A}` },
     roles: { visitor: 'login', member: 'ok', orgAdmin: 'ok', otherAdmin: 404, global: 'ok' } },
+  { method: 'GET', url: '/admin/maintenance', ok: { status: 200 },
+    roles: { visitor: 'login', ...ALL_SIGNED_IN } },
+  { method: 'POST', url: '/admin/maintenance/windows',
+    fields: { monitor_id: String(MONITOR_A), start_date: '2026-11-28', start_time: '02:00', end_date: '2026-11-28', end_time: '04:00' },
+    ok: { status: 303, location: '/admin/maintenance?scheduled=100' },
+    roles: { visitor: 'login', member: 403, orgAdmin: 'ok', otherAdmin: 404, global: 'ok' } },
+  { method: 'POST', url: '/admin/maintenance/schedules',
+    fields: { monitor_id: String(MONITOR_A), frequency: 'daily', start_time: '03:00', duration_hours: '2', duration_minutes: '0', starts_on: '2026-11-27' },
+    ok: { status: 303, location: '/admin/maintenance?added=100' },
+    roles: { visitor: 'login', member: 403, orgAdmin: 'ok', otherAdmin: 404, global: 'ok' } },
+  { method: 'POST', url: `/admin/maintenance/windows/${WINDOW_UPCOMING}/delete`, fields: {},
+    ok: { status: 303, location: '/admin/maintenance?deleted=1' },
+    roles: { visitor: 'login', member: 403, orgAdmin: 'ok', otherAdmin: 404, global: 'ok' } },
+  { method: 'POST', url: `/admin/maintenance/schedules/${SCHEDULE_A}/end`, fields: {},
+    ok: { status: 303, location: '/admin/maintenance?ended=1' },
+    roles: { visitor: 'login', member: 403, orgAdmin: 'ok', otherAdmin: 404, global: 'ok' } },
   { method: 'GET', url: `/ack/${'a'.repeat(43)}`, ok: { status: 200 },
     roles: { visitor: 'ok', ...ALL_SIGNED_IN } },
   { method: 'POST', url: '/logout', fields: {}, ok: { status: 303, location: '/login' },
@@ -88,6 +106,10 @@ describe('access matrix', () => {
         expect(h.admin.deleted).toEqual([]);
         expect(h.admin.updates).toEqual([]);
         expect(h.admin.acks).toEqual([]);
+        expect(h.admin.windows.map((w) => w.id)).toEqual([30, 31, 32]);
+        expect(h.admin.schedules.map((r) => [r.id, r.endedAt])).toEqual([[40, null]]);
+        expect(h.admin.deletedWindows).toEqual([]);
+        expect(h.admin.endedSchedules).toEqual([]);
       }
     },
   );

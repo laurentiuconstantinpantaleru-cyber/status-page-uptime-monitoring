@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { FakeClock } from '../../src/shared/clock.js';
 import { buildApp } from '../../src/web/app.js';
-import type { AdminGroup, AdminIncident, AdminStore, NewIncidentUpdate } from '../../src/web/admin/store.js';
+import type { AdminGroup, AdminIncident, AdminMaintenance, AdminStore, NewIncidentUpdate } from '../../src/web/admin/store.js';
 import { hashPassword } from '../../src/web/auth/password.js';
 import type { AuthStore, SessionRow, UserCredentials } from '../../src/web/auth/store.js';
 import type { ReportDownloads } from '../../src/web/reports/job.js';
@@ -22,6 +22,12 @@ export const ORG_A = 1;
 export const ORG_B = 2;
 export const MONITOR_A = 10;
 export const INCIDENT_A = 20;
+/** Maintenance of MONITOR_A: a one-off window that has not started, a quick one in progress, a daily rule. */
+export const WINDOW_UPCOMING = 30;
+export const WINDOW_IN_PROGRESS = 31;
+/** A window of organization B's monitor. */
+export const WINDOW_OTHER_ORG = 32;
+export const SCHEDULE_A = 40;
 
 export const USERS = {
   member: { id: 1, email: 'member@a.test', displayName: 'Mara Member', role: 'member', organizationId: ORG_A },
@@ -70,10 +76,22 @@ export interface FakeAdmin extends AdminStore {
   acks: { incidentId: number; userId: number; at: Date }[];
   deleted: number[];
   updates: (NewIncidentUpdate & { at: Date })[];
-  fail: { monitors?: boolean; incidents?: boolean; addUpdate?: boolean };
+  fail: { monitors?: boolean; incidents?: boolean; addUpdate?: boolean; maintenance?: boolean; saveMaintenance?: boolean };
+  windows: (AdminMaintenance['windows'][number] & { monitorId: number; userId: number | null })[];
+  schedules: (AdminMaintenance['schedules'][number] & { monitorId: number; userId: number | null })[];
+  deletedWindows: number[];
+  endedSchedules: number[];
 }
 
-export function fakeAdmin(opts: { groups?: AdminGroup[]; incidents?: (AdminIncident & { organizationId: number })[] } = {}): FakeAdmin {
+type FakeWindow = FakeAdmin['windows'][number];
+type FakeSchedule = FakeAdmin['schedules'][number];
+
+export function fakeAdmin(opts: {
+  groups?: AdminGroup[];
+  incidents?: (AdminIncident & { organizationId: number })[];
+  windows?: FakeWindow[];
+  schedules?: FakeSchedule[];
+} = {}): FakeAdmin {
   const groups: (AdminGroup & { organizationId: number })[] = (opts.groups as (AdminGroup & { organizationId: number })[]) ?? [
     {
       organizationId: ORG_A,
@@ -97,7 +115,28 @@ export function fakeAdmin(opts: { groups?: AdminGroup[]; incidents?: (AdminIncid
     startedAt: new Date('2026-11-26T14:02:00.000Z'), resolvedAt: null,
     updates: [{ stage: 'investigating', body: 'The bookings API does not answer.', createdAt: new Date('2026-11-26T14:10:00.000Z') }],
   }];
+  const windows: FakeWindow[] = opts.windows ?? [
+    { id: WINDOW_UPCOMING, monitorId: MONITOR_A, source: 'scheduled', userId: 2,
+      startsAt: new Date('2026-11-28T00:00:00.000Z'), endsAt: new Date('2026-11-28T02:00:00.000Z') },
+    { id: WINDOW_IN_PROGRESS, monitorId: MONITOR_A, source: 'quick', userId: 1,
+      startsAt: new Date('2026-11-26T14:50:00.000Z'), endsAt: new Date('2026-11-26T15:10:00.000Z') },
+    { id: WINDOW_OTHER_ORG, monitorId: 11, source: 'scheduled', userId: 3,
+      startsAt: new Date('2026-11-29T00:00:00.000Z'), endsAt: new Date('2026-11-29T01:00:00.000Z') },
+  ];
+  /** Every day 01:00–03:00 UTC (03:00–05:00 EET) since 20 Nov 2026. */
+  const schedules: FakeSchedule[] = opts.schedules ?? [
+    { id: SCHEDULE_A, monitorId: MONITOR_A, userId: 2, frequency: 'daily', weekdays: [], startMinute: 60, durationMinutes: 120,
+      startsOn: new Date('2026-11-20T00:00:00.000Z'), endedAt: null },
+  ];
+  const orgOf = (monitorId: number) => groups.find((g) => g.monitors.some((m) => m.id === monitorId))!;
+  const inScope = (monitorId: number, orgId: number | null) => orgId === null || orgOf(monitorId).organizationId === orgId;
+  const monitorName = (monitorId: number) => orgOf(monitorId).monitors.find((m) => m.id === monitorId)!.name;
+  let nextId = 100;
   const store: FakeAdmin = {
+    windows,
+    schedules,
+    deletedWindows: [],
+    endedSchedules: [],
     maintenance: [],
     acks: [],
     deleted: [],
@@ -141,6 +180,53 @@ export function fakeAdmin(opts: { groups?: AdminGroup[]; incidents?: (AdminIncid
     async addIncidentUpdate(u, now) {
       if (store.fail.addUpdate) throw new Error('database down');
       store.updates.push({ ...u, at: now });
+    },
+    async maintenanceList(orgId, now) {
+      if (store.fail.maintenance) throw new Error('database down');
+      const result: AdminMaintenance[] = [];
+      for (const g of groups) {
+        if (orgId !== null && g.organizationId !== orgId) continue;
+        for (const m of g.monitors) {
+          const w = windows.filter((x) => x.monitorId === m.id && x.endsAt > now)
+            .map(({ id, startsAt, endsAt, source }) => ({ id, startsAt, endsAt, source }));
+          const s = schedules.filter((x) => x.monitorId === m.id && x.endedAt === null)
+            .map(({ monitorId: _, userId: __, ...rule }) => rule);
+          if (w.length || s.length) result.push({ organization: g.organization, monitorId: m.id, monitor: m.name, windows: w, schedules: s });
+        }
+      }
+      return result;
+    },
+    async scheduleMaintenance(w) {
+      if (store.fail.saveMaintenance) throw new Error('database down');
+      const id = nextId++;
+      windows.push({ id, monitorId: w.monitorId, startsAt: w.startsAt, endsAt: w.endsAt, source: 'scheduled', userId: w.userId });
+      return id;
+    },
+    async addMaintenanceSchedule(rule) {
+      if (store.fail.saveMaintenance) throw new Error('database down');
+      const id = nextId++;
+      schedules.push({ ...rule, id, endedAt: null });
+      return id;
+    },
+    async maintenanceWindow(id, orgId) {
+      const w = windows.find((x) => x.id === id && inScope(x.monitorId, orgId));
+      return w ? { id: w.id, monitor: monitorName(w.monitorId), startsAt: w.startsAt, source: w.source } : null;
+    },
+    async deleteUpcomingMaintenance(id, now) {
+      const i = windows.findIndex((x) => x.id === id && x.source === 'scheduled' && x.startsAt > now);
+      if (i < 0) return false;
+      windows.splice(i, 1);
+      store.deletedWindows.push(id);
+      return true;
+    },
+    async maintenanceSchedule(id, orgId) {
+      const s = schedules.find((x) => x.id === id && x.endedAt === null && inScope(x.monitorId, orgId));
+      return s ? { id: s.id, monitor: monitorName(s.monitorId) } : null;
+    },
+    async endMaintenanceSchedule(id, now) {
+      const s = schedules.find((x) => x.id === id)!;
+      s.endedAt = now;
+      store.endedSchedules.push(id);
     },
   };
   return store;
