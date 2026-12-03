@@ -113,6 +113,7 @@ describe.skipIf(!url)('MySQL schema', () => {
       '0015_seed_student_projects_unispace_camin_arhivar.sql',
       '0016_tls_warnings.sql',
       '0017_seed_student_projects_fidelizare_voluntrack.sql',
+      '0018_student_projects_own_organizations.sql',
     ]);
 
     const applied = await rows<{ version: string; applied_at: Date }>(
@@ -241,177 +242,155 @@ describe.skipIf(!url)('MySQL schema', () => {
     ]);
   });
 
-  it('seeds the student projects that gave consent, once even when run twice', async () => {
-    // 0011's own three; 0013 adds more to the same organization.
-    const seeded = () =>
-      rows(
-        conn,
-        `SELECT o.name AS org_name, m.name, m.url, m.interval_minutes, m.expected_status, m.timeout_ms,
-                m.check_tls, m.keyword, m.latency_threshold_ms
-         FROM monitors m JOIN organizations o ON o.id = m.organization_id
-         WHERE o.slug = 'student-projects' AND m.url IN (?)
-         ORDER BY m.id`,
-        [[
-          'https://peer-review-double-blind-pentru-proiecte.onrender.com/',
-          'https://pricemonitor-ma.onrender.com/catalog',
-          'https://proiectweb1-production.up.railway.app/',
-        ]],
-      );
-    const monitor = (name: string, url: string, keyword: string) => ({
-      org_name: 'Student projects',
-      name,
-      url,
-      interval_minutes: 5,
-      expected_status: 200,
-      timeout_ms: 30000,
-      check_tls: 1,
-      keyword,
-      latency_threshold_ms: null,
-    });
-    const expected = [
-      monitor('Peer review', 'https://peer-review-double-blind-pentru-proiecte.onrender.com/', 'Peer review'),
-      monitor('P23 Sneaker Price Monitor', 'https://pricemonitor-ma.onrender.com/catalog', 'PriceMonitor'),
-      monitor('StudRide', 'https://proiectweb1-production.up.railway.app/', 'StudRide'),
-    ];
-
-    expect(await seeded()).toEqual(expected);
-
-    await conn.query(await readFile(join(MIGRATIONS_DIR, '0011_seed_student_projects.sql'), 'utf8'));
-
-    expect(await seeded()).toEqual(expected);
-    const [[{ orgs }]] = await conn.query<RowDataPacket[]>(
-      "SELECT COUNT(*) AS orgs FROM organizations WHERE slug = 'student-projects'",
+  // Since 0018 every student project has its own organization (D-054), so the seed tests
+  // find their monitors by url and expect the project's organization.
+  const projectMonitors = (urls: string[]) =>
+    rows(
+      conn,
+      `SELECT o.slug, o.name AS org_name, m.name, m.url, m.interval_minutes, m.expected_status, m.timeout_ms,
+              m.check_tls, m.keyword, m.latency_threshold_ms
+       FROM monitors m JOIN organizations o ON o.id = m.organization_id
+       WHERE m.url IN (?)
+       ORDER BY m.id`,
+      [urls],
     );
-    expect(orgs).toBe(1);
+  const projectMonitor = (slug: string, name: string, url: string, keyword: string | null, checkTls = 1) => ({
+    slug,
+    org_name: name,
+    name,
+    url,
+    interval_minutes: 5,
+    expected_status: 200,
+    timeout_ms: 30000,
+    check_tls: checkTls,
+    keyword,
+    latency_threshold_ms: null,
+  });
+  const PROJECTS = [
+    projectMonitor('peer-review', 'Peer review', 'https://peer-review-double-blind-pentru-proiecte.onrender.com/', 'Peer review'),
+    projectMonitor('p23-sneaker-price-monitor', 'P23 Sneaker Price Monitor', 'https://pricemonitor-ma.onrender.com/catalog', 'PriceMonitor'),
+    projectMonitor('studride', 'StudRide', 'https://proiectweb1-production.up.railway.app/', 'StudRide'),
+    projectMonitor('portal-practica-inginerie', 'Portal Practică Inginerie', 'https://internshipportalwebapp-production.up.railway.app/', 'Portal Practică'),
+    projectMonitor('web2-lab-demo', 'web2-lab-demo', 'https://web2-lab-demo.onrender.com/', null),
+    projectMonitor('evaluare-digitala', 'Evaluare Digitală', 'https://exam-platform-web-ip0s.onrender.com/', 'Evaluare Digitală'),
+    projectMonitor('unispace', 'UniSpace', 'https://unispace-ulbs.duckdns.org/', 'UniSpace'),
+    projectMonitor('app-camin', 'App Cămin', 'https://app-camin-rehearsal.vercel.app/', 'Căminul Meu'),
+    projectMonitor('arhivar', 'Arhivar', 'http://arhivar.swedencentral.cloudapp.azure.com/', 'Arhivă digitală', 0),
+    projectMonitor('fidelizare-poiana-avrigului', 'Fidelizare Poiana Avrigului', 'https://fidelizare-poianaavrigului.duckdns.org/', 'Poiana Avrigului'),
+    projectMonitor('voluntrack', 'VolunTrack', 'https://voluntrack.dev/', 'VolunTrack'),
+  ];
+  const seededProjects = (from: number, to: number) => {
+    const expected = PROJECTS.slice(from, to);
+    return { expected, actual: () => projectMonitors(expected.map((p) => p.url)) };
+  };
+
+  it('seeds the student projects that gave consent (0011), each now in its own organization', async () => {
+    const { expected, actual } = seededProjects(0, 3);
+    expect(await actual()).toEqual(expected);
   });
 
-  it('seeds three more consenting student projects in the same organization, once even when run twice', async () => {
-    const seeded = () =>
-      rows(
-        conn,
-        `SELECT o.name AS org_name, m.name, m.url, m.interval_minutes, m.expected_status, m.timeout_ms,
-                m.check_tls, m.keyword, m.latency_threshold_ms
-         FROM monitors m JOIN organizations o ON o.id = m.organization_id
-         WHERE o.slug = 'student-projects' AND m.url IN (?)
-         ORDER BY m.id`,
-        [[
-          'https://peer-review-double-blind-pentru-proiecte.onrender.com/',
-          'https://pricemonitor-ma.onrender.com/catalog',
-          'https://proiectweb1-production.up.railway.app/',
-          'https://internshipportalwebapp-production.up.railway.app/',
-          'https://web2-lab-demo.onrender.com/',
-          'https://exam-platform-web-ip0s.onrender.com/',
-        ]],
-      );
-    const monitor = (name: string, url: string, keyword: string | null) => ({
-      org_name: 'Student projects',
-      name,
-      url,
-      interval_minutes: 5,
-      expected_status: 200,
-      timeout_ms: 30000,
-      check_tls: 1,
-      keyword,
-      latency_threshold_ms: null,
-    });
-    const expected = [
-      monitor('Peer review', 'https://peer-review-double-blind-pentru-proiecte.onrender.com/', 'Peer review'),
-      monitor('P23 Sneaker Price Monitor', 'https://pricemonitor-ma.onrender.com/catalog', 'PriceMonitor'),
-      monitor('StudRide', 'https://proiectweb1-production.up.railway.app/', 'StudRide'),
-      monitor('Portal Practică Inginerie', 'https://internshipportalwebapp-production.up.railway.app/', 'Portal Practică'),
-      monitor('web2-lab-demo', 'https://web2-lab-demo.onrender.com/', null),
-      monitor('Evaluare Digitală', 'https://exam-platform-web-ip0s.onrender.com/', 'Evaluare Digitală'),
-    ];
-
-    expect(await seeded()).toEqual(expected);
-
-    await conn.query(await readFile(join(MIGRATIONS_DIR, '0013_seed_more_student_projects.sql'), 'utf8'));
-    await conn.query(await readFile(join(MIGRATIONS_DIR, '0011_seed_student_projects.sql'), 'utf8'));
-
-    expect(await seeded()).toEqual(expected);
-    const [[{ orgs }]] = await conn.query<RowDataPacket[]>(
-      "SELECT COUNT(*) AS orgs FROM organizations WHERE slug = 'student-projects'",
-    );
-    expect(orgs).toBe(1);
+  it('seeds three more consenting student projects (0013), each now in its own organization', async () => {
+    const { expected, actual } = seededProjects(3, 6);
+    expect(await actual()).toEqual(expected);
   });
 
-  it('seeds UniSpace, App Cămin and Arhivar in the same organization, Arhivar without TLS, once even when run twice', async () => {
-    const urls = ['https://unispace-ulbs.duckdns.org/', 'https://app-camin-rehearsal.vercel.app/', 'http://arhivar.swedencentral.cloudapp.azure.com/'];
-    const seeded = () =>
-      rows(
-        conn,
-        `SELECT o.name AS org_name, m.name, m.url, m.interval_minutes, m.expected_status, m.timeout_ms,
-                m.check_tls, m.keyword, m.latency_threshold_ms
-         FROM monitors m JOIN organizations o ON o.id = m.organization_id
-         WHERE o.slug = 'student-projects' AND m.url IN (?)
-         ORDER BY m.id`,
-        [urls],
-      );
-    const monitor = (name: string, url: string, keyword: string, checkTls: number) => ({
-      org_name: 'Student projects',
-      name,
-      url,
-      interval_minutes: 5,
-      expected_status: 200,
-      timeout_ms: 30000,
-      check_tls: checkTls,
-      keyword,
-      latency_threshold_ms: null,
-    });
-    const expected = [
-      monitor('UniSpace', urls[0], 'UniSpace', 1),
-      monitor('App Cămin', urls[1], 'Căminul Meu', 1),
-      monitor('Arhivar', urls[2], 'Arhivă digitală', 0),
-    ];
-
-    expect(await seeded()).toEqual(expected);
-
-    await conn.query(await readFile(join(MIGRATIONS_DIR, '0015_seed_student_projects_unispace_camin_arhivar.sql'), 'utf8'));
-
-    expect(await seeded()).toEqual(expected);
-    const [[{ orgs }]] = await conn.query<RowDataPacket[]>(
-      "SELECT COUNT(*) AS orgs FROM organizations WHERE slug = 'student-projects'",
-    );
-    expect(orgs).toBe(1);
+  it('seeds UniSpace, App Cămin and Arhivar (0015), Arhivar without TLS, each now in its own organization', async () => {
+    const { expected, actual } = seededProjects(6, 9);
+    expect(await actual()).toEqual(expected);
   });
 
-  it('seeds Fidelizare Poiana Avrigului and VolunTrack in the same organization, once even when run twice', async () => {
-    const urls = ['https://fidelizare-poianaavrigului.duckdns.org/', 'https://voluntrack.dev/'];
-    const seeded = () =>
-      rows(
-        conn,
-        `SELECT o.name AS org_name, m.name, m.url, m.interval_minutes, m.expected_status, m.timeout_ms,
-                m.check_tls, m.keyword, m.latency_threshold_ms
-         FROM monitors m JOIN organizations o ON o.id = m.organization_id
-         WHERE o.slug = 'student-projects' AND m.url IN (?)
-         ORDER BY m.id`,
-        [urls],
+  it('seeds Fidelizare Poiana Avrigului and VolunTrack (0017), each now in its own organization', async () => {
+    const { expected, actual } = seededProjects(9, 11);
+    expect(await actual()).toEqual(expected);
+  });
+
+  describe('a student project per organization (0018, D-054)', () => {
+    const MOVE = '0018_student_projects_own_organizations.sql';
+    const runMove = async () => conn.query(await readFile(join(MIGRATIONS_DIR, MOVE), 'utf8'));
+    const orgOf = async (slug: string) => {
+      const [[org]] = await conn.query<RowDataPacket[]>(
+        'SELECT id, is_public, escalation_timeout_minutes FROM organizations WHERE slug = ?',
+        [slug],
       );
-    const monitor = (name: string, url: string, keyword: string) => ({
-      org_name: 'Student projects',
-      name,
-      url,
-      interval_minutes: 5,
-      expected_status: 200,
-      timeout_ms: 30000,
-      check_tls: 1,
-      keyword,
-      latency_threshold_ms: null,
+      return org;
+    };
+
+    it('gives each of the 11 projects its own organization and leaves student-projects empty and not public', async () => {
+      expect(await projectMonitors(PROJECTS.map((p) => p.url))).toEqual(PROJECTS);
+      const student = await orgOf('student-projects');
+      expect(student.is_public).toBe(0);
+      const [[{ remaining }]] = await conn.query<RowDataPacket[]>(
+        'SELECT COUNT(*) AS remaining FROM monitors WHERE organization_id = ?',
+        [student.id],
+      );
+      expect(remaining).toBe(0);
+      for (const p of PROJECTS) {
+        expect(await orgOf(p.slug)).toMatchObject({ is_public: 1, escalation_timeout_minutes: student.escalation_timeout_minutes });
+      }
     });
-    const expected = [
-      monitor('Fidelizare Poiana Avrigului', urls[0], 'Poiana Avrigului'),
-      monitor('VolunTrack', urls[1], 'VolunTrack'),
-    ];
 
-    expect(await seeded()).toEqual(expected);
+    it('moves a monitor with its checks, incidents and alerts and copies the contacts once', async () => {
+      const student = await orgOf('student-projects');
+      const [[moved]] = await conn.query<RowDataPacket[]>('SELECT id FROM monitors WHERE url = ?', ['https://voluntrack.dev/']);
+      const monitor = Number(moved.id);
+      await conn.query('UPDATE monitors SET organization_id = ? WHERE id = ?', [student.id, monitor]);
+      const telegram = await insertId(
+        conn,
+        "INSERT INTO alert_contacts (organization_id, name, channel, address, priority, created_at) VALUES (?, 'Owner', 'telegram', '100', 'primary', ?)",
+        [student.id, T0],
+      );
+      await conn.query(
+        "INSERT INTO alert_contacts (organization_id, name, channel, address, priority, created_at) VALUES (?, 'Owner', 'email', 'owner@example.test', 'secondary', ?)",
+        [student.id, T0],
+      );
+      const check = await insertId(
+        conn,
+        "INSERT INTO checks (monitor_id, worker_id, checked_at, kind, outcome) VALUES (?, ?, ?, 'scheduled', 'down')",
+        [monitor, workerId, T0],
+      );
+      const incident = await insertId(conn, "INSERT INTO incidents (monitor_id, started_at, cause, http_status) VALUES (?, ?, 'http_5xx', 503)", [
+        monitor,
+        T0,
+      ]);
+      await conn.query("INSERT INTO incident_alerts (incident_id, kind, contact_id, created_at, sent_at) VALUES (?, 'opened', ?, ?, ?)", [
+        incident,
+        telegram,
+        T0,
+        T0,
+      ]);
 
-    await conn.query(await readFile(join(MIGRATIONS_DIR, '0017_seed_student_projects_fidelizare_voluntrack.sql'), 'utf8'));
+      await runMove();
+      await runMove();
 
-    expect(await seeded()).toEqual(expected);
-    const [[{ orgs }]] = await conn.query<RowDataPacket[]>(
-      "SELECT COUNT(*) AS orgs FROM organizations WHERE slug = 'student-projects'",
-    );
-    expect(orgs).toBe(1);
+      const voluntrack = await orgOf('voluntrack');
+      const [[after]] = await conn.query<RowDataPacket[]>('SELECT organization_id FROM monitors WHERE id = ?', [monitor]);
+      expect(Number(after.organization_id)).toBe(Number(voluntrack.id));
+      const [[kept]] = await conn.query<RowDataPacket[]>(
+        `SELECT (SELECT COUNT(*) FROM checks WHERE id = ? AND monitor_id = ?) AS checks,
+                (SELECT COUNT(*) FROM incidents WHERE id = ? AND monitor_id = ?) AS incidents,
+                (SELECT COUNT(*) FROM incident_alerts WHERE incident_id = ? AND contact_id = ?) AS alerts`,
+        [check, monitor, incident, monitor, incident, telegram],
+      );
+      expect(kept).toEqual({ checks: 1, incidents: 1, alerts: 1 });
+
+      for (const p of PROJECTS) {
+        const contacts = await rows(
+          conn,
+          `SELECT c.name, c.channel, c.address, c.priority FROM alert_contacts c JOIN organizations o ON o.id = c.organization_id
+           WHERE o.slug = ? ORDER BY c.channel`,
+          [p.slug],
+        );
+        expect(contacts).toEqual([
+          { name: 'Owner', channel: 'email', address: 'owner@example.test', priority: 'secondary' },
+          { name: 'Owner', channel: 'telegram', address: '100', priority: 'primary' },
+        ]);
+      }
+      const [[{ orgs }]] = await conn.query<RowDataPacket[]>(
+        'SELECT COUNT(*) AS orgs FROM organizations WHERE slug IN (?)',
+        [PROJECTS.map((p) => p.slug)],
+      );
+      expect(orgs).toBe(11);
+    });
   });
 
   it('serves the main check and incident queries from their indexes', async () => {
