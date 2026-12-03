@@ -3,7 +3,7 @@ import { systemClock } from '../shared/clock.js';
 import { mysqlAdminStore } from './admin/store.js';
 import { mysqlAckStore } from './alerts/ack.js';
 import { startAlerts } from './alerts/dispatcher.js';
-import { mysqlAlertStore } from './alerts/store.js';
+import { mysqlAlertStore, mysqlTlsWarningStore } from './alerts/store.js';
 import { telegramClient } from './alerts/telegram.js';
 import { mysqlApiStore } from './api/store.js';
 import { PdfCache } from './reports/cache.js';
@@ -47,8 +47,9 @@ const app = buildApp(
 );
 if (!pool) app.log.warn('DATABASE_URL is not set: GET /status, the admin pages and the API are not served');
 
-// Monthly reports (D-019, D-041), alerts (D-007, D-044) and check roll-ups (D-045): run in this
-// process, the only web process (D-029). Without SMTP or a Telegram token, that channel waits.
+// Monthly reports (D-019, D-041), alerts and TLS warnings (D-007, D-044, D-050) and check roll-ups
+// (D-045): run in this process, the only web process (D-029). Without SMTP or a Telegram token,
+// that channel waits.
 let stopReports = () => {};
 let stopAlerts = () => {};
 let stopRollups = () => {};
@@ -62,6 +63,7 @@ if (reportStore && pool) {
   stopAlerts = startAlerts({
     clock: systemClock,
     store: mysqlAlertStore(pool),
+    tlsStore: mysqlTlsWarningStore(pool),
     mailer,
     telegram: token ? telegramClient(token) : null,
     publicUrl,

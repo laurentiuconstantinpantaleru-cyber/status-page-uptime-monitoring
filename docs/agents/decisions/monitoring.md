@@ -18,7 +18,7 @@
 - **Rejected:** Single late alert (e.g. at 2 days); excessive daily warning spam.
 - **Evidence:** docs/survey-results.md:10
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-12-03
 
 ## D-011 · Raw check retention for 7 days with hourly and daily roll-up compaction
 - **Status:** approved
@@ -28,7 +28,7 @@
 - **Rejected:** Infinite raw data retention (causes table bloat and slow aggregation queries).
 - **Evidence:** docs/brief.md:21, docs/survey-results.md:11
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-30
+- **Confirmed:** 2026-12-03
 
 ## D-022 · Default check timeout of 30 seconds
 - **Status:** approved

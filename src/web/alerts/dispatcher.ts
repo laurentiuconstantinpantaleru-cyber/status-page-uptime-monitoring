@@ -2,6 +2,7 @@ import type { Clock } from '../../shared/clock.js';
 import { alertMessage, dueKinds, type AlertIncident, type AlertKind } from '../../shared/alerts.js';
 import { hashToken, newSessionToken } from '../auth/session.js';
 import { mailErrorFields, mailErrorLog, mailErrorText, type Mailer } from '../mail.js';
+import { dispatchTlsWarnings, type TlsWarningStore } from './tls.js';
 
 // The alert dispatcher (D-007, D-013, D-044). It runs every 30 seconds in the web process and
 // reads the incidents the workers open and resolve; the workers are not changed. One row per
@@ -97,14 +98,17 @@ export async function dispatchAlerts(deps: AlertDeps): Promise<void> {
   }
 }
 
-/** Runs now and every 30 seconds; a run still going when the next is due is not doubled. */
-export function startAlerts(deps: AlertDeps): () => void {
+/** Runs now and every 30 seconds, the incident alerts then the TLS warnings (D-050); a run still
+ *  going when the next is due is not doubled. */
+export function startAlerts(deps: AlertDeps & { tlsStore: TlsWarningStore }): () => void {
   let running = false;
   const tick = () => {
     if (running) return;
     running = true;
     dispatchAlerts(deps)
       .catch((error: unknown) => deps.log('alert dispatch failed', mailErrorLog(error)))
+      .then(() => dispatchTlsWarnings({ ...deps, store: deps.tlsStore }))
+      .catch((error: unknown) => deps.log('TLS warning dispatch failed', mailErrorLog(error)))
       .finally(() => {
         running = false;
       });

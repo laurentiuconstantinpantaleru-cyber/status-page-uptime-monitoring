@@ -3,6 +3,7 @@ import type { Queryable } from '../../db/maintenance.js';
 import type { Clock } from '../../shared/clock.js';
 import type { AlertIncident } from '../../shared/alerts.js';
 import type { AlertStore, Contact } from './dispatcher.js';
+import type { TlsWarningStore } from './tls.js';
 
 // Alerts in MySQL (D-007, D-044). Values go in as `?`.
 
@@ -104,6 +105,68 @@ export function mysqlAlertStore(pool: Pool): AlertStore {
 
     async saveAckToken(incidentId, tokenHash, now) {
       await pool.query('INSERT INTO incident_ack_tokens (token_hash, incident_id, created_at) VALUES (?, ?, ?)', [tokenHash, incidentId, now]);
+    },
+  };
+}
+
+const PRIMARY_CONTACTS = 'SELECT id, name, channel, address FROM alert_contacts WHERE organization_id = ? AND priority = \'primary\' ORDER BY id';
+const TLS_KEY = 'monitor_id = ? AND tls_expires_at = ? AND threshold_days = ? AND contact_id = ?';
+
+/** TLS expiry warnings (D-010, D-050): the same claim as the incident alerts, in tls_warnings. */
+export function mysqlTlsWarningStore(pool: Pool): TlsWarningStore {
+  return {
+    async certificates() {
+      // The latest check that had a certificate: a check without an answer does not hide it.
+      const [rows] = await pool.query<RowDataPacket[]>(
+        `SELECT * FROM (
+           SELECT m.id, m.organization_id, o.name AS organization, m.name AS monitor, m.url,
+                  (SELECT c.tls_expires_at FROM checks c WHERE c.monitor_id = m.id AND c.tls_expires_at IS NOT NULL
+                   ORDER BY c.checked_at DESC LIMIT 1) AS tls_expires_at
+           FROM monitors m JOIN organizations o ON o.id = m.organization_id
+           WHERE m.check_tls = TRUE) AS t
+         WHERE t.tls_expires_at IS NOT NULL ORDER BY t.id`,
+      );
+      return rows.map((r) => ({
+        monitorId: Number(r.id),
+        organizationId: Number(r.organization_id),
+        organization: r.organization as string,
+        monitor: r.monitor as string,
+        url: r.url as string,
+        expiresAt: r.tls_expires_at as Date,
+      }));
+    },
+
+    async contacts(orgId) {
+      const [rows] = await pool.query<RowDataPacket[]>(PRIMARY_CONTACTS, [orgId]);
+      return rows.map(toContact);
+    },
+
+    async claim(key, contactId, now) {
+      await pool.query(
+        'INSERT IGNORE INTO tls_warnings (monitor_id, tls_expires_at, threshold_days, contact_id, created_at) VALUES (?, ?, ?, ?, ?)',
+        [key.monitorId, key.expiresAt, key.threshold, contactId, now]);
+      // One UPDATE decides who sends: a second caller finds sending_at already set.
+      const [result] = await pool.query(
+        `UPDATE tls_warnings SET sending_at = ?
+         WHERE ${TLS_KEY} AND sent_at IS NULL
+           AND (next_try_at IS NULL OR next_try_at <= ?) AND (sending_at IS NULL OR sending_at <= ?)`,
+        [now, key.monitorId, key.expiresAt, key.threshold, contactId, now, new Date(now.getTime() - CLAIM_MS)],
+      );
+      return affected(result) === 1;
+    },
+
+    async markSent(key, contactId, now) {
+      await pool.query(
+        `UPDATE tls_warnings SET sent_at = ?, sending_at = NULL, next_try_at = NULL, last_error = NULL WHERE ${TLS_KEY}`,
+        [now, key.monitorId, key.expiresAt, key.threshold, contactId],
+      );
+    },
+
+    async release(key, contactId, error, nextTryAt) {
+      await pool.query(
+        `UPDATE tls_warnings SET sending_at = NULL, last_error = ?, next_try_at = ? WHERE ${TLS_KEY}`,
+        [error.slice(0, 1024), nextTryAt, key.monitorId, key.expiresAt, key.threshold, contactId],
+      );
     },
   };
 }

@@ -31,10 +31,11 @@ Done, with tests:
   secondary ones after the organization's timeout, one resolved alert; acknowledged from the
   alert's link or on `/admin/incidents` (D-007, D-044, C-002). Contacts come from
   `npm run contact:add`.
+- TLS expiry warnings to the primary contacts at 30 and 7 days before a certificate expires,
+  once per threshold and certificate; a renewed certificate is warned about again (D-010, D-050).
 
 Not done yet:
 
-- TLS expiry warnings (D-010): the days left are measured, nothing is sent yet.
 - Adding and editing monitors in the dashboard (the API can create them), scheduled maintenance,
   alert contacts and API keys from the web pages (they come from `npm run contact:add` and
   `npm run apikey:create`).

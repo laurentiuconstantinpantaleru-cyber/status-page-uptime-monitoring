@@ -55,6 +55,10 @@ export interface CheckResult {
   tlsDaysRemaining: number | null;
 }
 
+/** Whole days left before a certificate expires, rounded down; the TLS warnings use it too (D-050). */
+export const tlsDaysRemaining = (expiresAt: Date, now: Date): number =>
+  Math.floor((expiresAt.getTime() - now.getTime()) / DAY_MS);
+
 /** Judges a response that arrived: status, then keyword, then latency and certificate. */
 export function evaluateResponse(
   config: CheckConfig,
@@ -70,8 +74,7 @@ export function evaluateResponse(
     errorCause: null,
     slow: config.latencyThresholdMs !== null && latencyMs > config.latencyThresholdMs,
     tlsExpiresAt,
-    tlsDaysRemaining:
-      tlsExpiresAt === null ? null : Math.floor((tlsExpiresAt.getTime() - now.getTime()) / DAY_MS),
+    tlsDaysRemaining: tlsExpiresAt === null ? null : tlsDaysRemaining(tlsExpiresAt, now),
   };
 
   if (response.status !== config.expectedStatus) {

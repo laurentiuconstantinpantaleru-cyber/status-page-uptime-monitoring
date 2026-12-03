@@ -108,7 +108,7 @@
 - **Rejected:** The dispatcher in the workers (two of them would split the alerts); an outbox written by the workers (changes `recordCheck`'s transaction for nothing); a Telegram SDK (one HTTP call); one row per (incident, kind) for every contact (a retry after a partial failure would send the others twice); acknowledging on GET (mail scanners open links).
 - **Evidence:** src/shared/alerts.ts, src/web/alerts/dispatcher.ts, src/web/alerts/store.ts, src/web/alerts/telegram.ts, db/migrations/0010_alerts.sql, test/web/alerts.test.ts, test/shared/alerts.test.ts
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-12-03
 
 ## D-046 · A public status page per organization
 - **Status:** approved
@@ -129,3 +129,13 @@
 - **Evidence:** src/web/status/data.ts, src/web/status/model.ts, src/web/status/render.ts, src/web/views/status.html, src/web/public/status-chart.js, test/web/status-page.test.ts, test/web/status-model.test.ts, test/db/schema.test.ts
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-30
+
+## D-050 · TLS expiry warnings: thresholds, recipients, once per certificate
+- **Status:** approved
+- **Date:** 2026-12-03
+- **Rule:** The alert dispatcher (web process, every 30 seconds, D-044) also sends TLS expiry warnings; the workers are unchanged. For each monitor with `check_tls`, it reads the `tls_expires_at` of the monitor's latest check that had one and counts whole days left, rounded down (`tlsDaysRemaining`, as the check does). At 30 days or fewer the 30-day warning is due, at 7 or fewer the 7-day one; only the most urgent threshold is sent, so a certificate first seen with 5 days left gets the 7-day warning alone. An expired certificate gets none (its check fails and an incident opens). Warnings go to the organization's `primary` contacts by email and Telegram, also during maintenance. One row per (monitor, `tls_expires_at`, threshold, contact) in `tls_warnings`, claimed by one UPDATE (PATTERN-013): once per threshold and certificate, also after a restart; a failed send is retried as for incident alerts (D-044), and a channel without settings waits. A certificate is known by its expiry date, so a renewed one starts the thresholds again. Plain English text: subject `[TLS] The certificate for <monitor> expires in N days`, then the same sentence, `Expires:` in Romania time (D-049), the URL and the organization.
+- **Why:** D-010 asked for the two warnings and D-044 left them to their own plan. The user approved the plan on 2026-12-03 with its recommendations: primary contacts only, English text, only the most urgent threshold, sent during maintenance (an expiry is not downtime).
+- **Rejected:** Sending from the workers (D-044; two workers would double them); `tls_warned_30/7` columns on `monitors` (no record per contact, so a partial failure resends to the others); reusing `incident_alerts` (its incident is required); the secondary contacts at 7 days (not asked); a certificate fingerprint (not stored, and needs a worker change).
+- **Evidence:** src/shared/tls-warning.ts, src/web/alerts/tls.ts, src/web/alerts/store.ts (`mysqlTlsWarningStore`), src/web/alerts/dispatcher.ts (`startAlerts`), src/worker/check.ts (`tlsDaysRemaining`), db/migrations/0016_tls_warnings.sql, test/web/tls-warnings.test.ts, test/shared/tls-warning.test.ts, test/db/schema.test.ts
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-03

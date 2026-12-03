@@ -47,7 +47,7 @@ Telegram doar cu `TELEGRAM_BOT_TOKEN`, iar linkurile de confirmare au nevoie de 
 ## Comanda de teste
 
 ```bash
-npm test                                   # 724 de teste; cele MySQL (70) sunt sărite fără bază
+npm test                                   # 742 de teste; cele MySQL (74) sunt sărite fără bază
 npm run lint                               # tsc --noEmit + ledger-lint.py
 ```
 
@@ -56,7 +56,7 @@ Cu testele MySQL (o bază de aruncat, cu numele terminat în `_test`):
 ```bash
 docker run -d --rm --name uptime-schema-test -e MYSQL_ROOT_PASSWORD=change-me \
   -e MYSQL_DATABASE=uptime_test -p 127.0.0.1:3308:3306 mysql:8.4
-TEST_DATABASE_URL=mysql://root:change-me@localhost:3308/uptime_test npm test   # 724 de teste
+TEST_DATABASE_URL=mysql://root:change-me@localhost:3308/uptime_test npm test   # 742 de teste
 ```
 
 ## Clienții reali
@@ -78,7 +78,7 @@ Detaliile sunt în `INTERVIEW.md`, `MONITORS.md` și `docs/survey-results.md`.
 |---|---|---|---|
 | N (eșecuri confirmate până la incident) | 2 | D-006, `docs/agents/decisions/incidents.md:3` | `src/shared/incidents.ts:4` (`OPEN_AFTER = 2`); test `test/shared/incidents.test.ts:39` „uses N = 2 and M = 2” |
 | M (succese până la închidere) | 2 | D-006, `docs/agents/decisions/incidents.md:3` | `src/shared/incidents.ts:6` (`CLOSE_AFTER = 2`); test `test/shared/incidents.test.ts:67` „resolves after 2 consecutive successes” |
-| Avertizare TLS | 30 de zile (și 7) | D-010, `docs/agents/decisions/monitoring.md:13` | **PARTIAL:** zilele rămase se calculează la fiecare check (`src/worker/check.ts:73`, test `test/worker/check.test.ts:85`), dar avertizarea nu se trimite: dispecerul de alerte există (D-044), avertizările TLS au un plan separat, neconstruit |
+| Avertizare TLS | 30 de zile (și 7) | D-010, `docs/agents/decisions/monitoring.md:13`; D-050 | **OK în cod** (pe live după următorul deploy): dispecerul de alerte trimite contactelor primary, pe email și Telegram, o avertizare la 30 de zile și una la 7, o singură dată pe prag și certificat (`src/shared/tls-warning.ts:23`, `src/web/alerts/tls.ts`); teste cu ceas simulat `test/web/tls-warnings.test.ts:95` (30 de zile), `:119` (7 zile), `:138` (nicio a doua alertă, nici după repornire), `:161` (certificat reînnoit) |
 | Interval implicit | 5 minute (1–60) | D-016, `docs/agents/decisions/monitoring.md:3` | `db/migrations/0001_initial_schema.sql:35` (`DEFAULT 5`), `:46` (`CHECK 1–60`); API: `src/web/api/monitor-input.ts` (implicit 5) |
 | Date brute | 7 zile, apoi roll-up orar (păstrat 60 de zile) / zilnic (păstrat) | D-011, D-045 (`docs/agents/decisions/monitoring.md`), Q-023 answered | `src/shared/rollup.ts` (`RAW_RETENTION_MS`, `HOURLY_RETENTION_MS`), `src/web/rollups/job.ts`, `db/migrations/0012_check_rollups.sql`; teste `test/shared/rollup.test.ts`, `test/web/rollup-job.test.ts`, `test/db/schema.test.ts` „check roll-ups and raw retention”: agregatele egale cu datele brute, a doua rulare nu schimbă nimic, nimic neagregat nu se șterge, raportul lunar dă aceeași latență după ștergere |
 | Escaladare | al doilea contact după 15 min fără confirmare (configurabil până la 60, per organizație) | D-007, `docs/agents/decisions/incidents.md:13`; D-044 | `src/shared/alerts.ts:35` (`dueKinds`); test `test/web/alerts.test.ts:147` „escalates to the secondary contacts 15 minutes after the primary alert, once; acknowledged in time, it does not”; confirmarea: `test/web/ack.test.ts:33`; commit-uri `94ff6c9`, `c7a5114` |
@@ -109,8 +109,6 @@ Detaliile sunt în `INTERVIEW.md`, `MONITORS.md` și `docs/survey-results.md`.
   alertele pe email nu sunt active acolo; contactele de email își primesc alertele abia după ce
   SMTP e setat (D-044). Tot fără SMTP, rapoartele lunare nu pleacă pe email; se descarcă din
   `/admin/reports`.
-- **Avertizările de expirare TLS (D-010).** Zilele rămase se calculează, dar trimiterea are un plan
-  separat, neconstruit încă.
 - **Adăugare / editare de monitoare din dashboard.** Butoanele sunt dezactivate, „coming soon” (D-037);
   crearea merge prin API (`POST /api/v1/monitors`, C-004).
 - **Mentenanță programată din interfață.** Regulile recurente și ferestrele unice sunt în store și

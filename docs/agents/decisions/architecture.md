@@ -46,7 +46,7 @@
 - **Rejected:** PostgreSQL (the user knows MySQL better); Redis (unnecessary complexity for single-host setup, as in D-003); MongoDB (weak relational consistency for incident tracking, as in D-003); LISTEN/NOTIFY for invalidation (not available in MySQL).
 - **Evidence:** docs/brief.md:21, docs/brief.md:22
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-12-03
 
 ## D-021 · Plain SQL migrations applied forward-only by an own runner
 - **Status:** approved
@@ -56,7 +56,7 @@
 - **Rejected:** knex migrations (adds a query builder nobody asked for); dbmate (an external binary to install locally and in CI); database time defaults (bypass the simulated clock).
 - **Evidence:** src/db/migrate.ts, db/migrations/0001_initial_schema.sql
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-12-03
 
 ## D-004 · Vitest with injectable clock for simulated-time tests
 - **Status:** approved
@@ -66,7 +66,7 @@
 - **Rejected:** Jest (slower, complex ESM setup with TypeScript); `setTimeout`/sleep-based testing (non-deterministic and slow).
 - **Evidence:** docs/brief.md:19, docs/brief.md:24, docs/brief.md:33
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-19
+- **Confirmed:** 2026-12-03
 
 ## D-005 · Multi-worker check architecture with two-phase failure confirmation
 - **Status:** approved
@@ -137,4 +137,4 @@
 - **Rejected:** The browser's own time zone (alerts and PDFs have no browser, and one page would show two zones); "ora României" as the label (the interface is in English, CONTEXT.md); moving days and months to Romania time (a calculation change, not asked).
 - **Evidence:** src/shared/time.ts, test/shared/time.test.ts, src/shared/alerts.ts, src/web/status/render.ts, src/web/public/status-chart.js, src/web/reports/pdf.ts, src/web/admin/render.ts, Q-011
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-02
+- **Confirmed:** 2026-12-03

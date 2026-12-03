@@ -34,7 +34,7 @@
 - **Example:** src/shared/clock.ts, test/shared/clock.test.ts
 - **Why:** Enables instant, 100% deterministic testing of 30-day/90-day intervals and cross-month uptime boundaries without test delays or flaky sleeps.
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-12-03
 
 ## PATTERN-002 · Multi-worker ping confirmation before state change
 - **Status:** candidate
@@ -61,7 +61,7 @@
 - **Example:** db/migrations/0001_initial_schema.sql, src/db/migrate.ts (`applied_at`)
 - **Why:** A database default reads the server's clock, which simulated-time tests cannot move (D-004, D-021).
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-12-03
 
 ## PATTERN-005 · Mock screenshots through headless Chrome inside fixed-width iframes
 - **Status:** candidate
@@ -79,7 +79,7 @@
 - **Example:** src/worker/check.ts (`HttpClient`, `classifyError`), test/worker/check.test.ts; the real adapter src/worker/http-client.ts, tested against a local server in test/worker/http-client.test.ts (the one place tests open a socket)
 - **Why:** Tests stay offline and deterministic (D-004), and the mapping from error to cause is tested instead of hidden in the adapter.
 - **Source:** session 2026-11-26 · confidence medium
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-12-03
 
 ## PATTERN-007 · A CI job that needs secrets is skipped, not failed, while they are missing
 - **Status:** candidate
@@ -139,6 +139,7 @@
 - **Example:** db/migrations/0008_monthly_reports.sql, src/web/reports/store.ts (`saveReport`, `claimEmail`), src/web/reports/job.ts, test/web/report-job.test.ts
 - **Why:** No lock or queue is needed for the result to be made once, and the effect is sent once except when a process dies between the send and the UPDATE.
 - **Source:** session 2026-11-26 · confidence medium
+- **Confirmed:** 2026-12-03
 
 ## PATTERN-014 · A catch-up job: a progress row locked FOR UPDATE, rows recounted and replaced, deletes until a batch deletes nothing
 - **Status:** candidate

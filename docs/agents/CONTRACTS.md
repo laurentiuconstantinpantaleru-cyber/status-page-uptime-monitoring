@@ -53,7 +53,7 @@
 - **We rely on:** `200` with `{"ok": true}` for a delivered message; `chat_id` is `alert_contacts.address` (the numeric chat id, negative for groups).
 - **Known quirks:** `429` with `parameters.retry_after` (seconds): no new try before it (`incident_alerts.next_try_at`); `400` (chat not found) and `403` (bot blocked) keep `last_error` and are tried at the next run; the token is in the URL, so no error, log or `last_error` carries the URL, the token or the chat id; duplicates are suppressed by `incident_alerts` (D-044).
 - **Evidence:** docs/brief.md:12, src/web/alerts/telegram.ts, test/web/telegram.test.ts
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-12-03
 
 ### C-003 · Target HTTP/HTTPS Services & TLS probing
 - **Status:** approved
