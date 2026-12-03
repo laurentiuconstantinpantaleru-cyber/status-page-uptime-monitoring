@@ -104,14 +104,14 @@ fieldset { border: 0; padding: 0; min-width: 0; }
 
 /* ================= Header (same as DS-p26-public-status) ================= */
 .site-header { border-bottom: 1px solid var(--color-border); position: relative; }
-.bar { display: flex; align-items: center; gap: var(--space-6); min-height: var(--space-16); }
-.brand-group { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.bar { display: flex; align-items: center; gap: var(--space-4); min-height: var(--space-16); }
+.brand-group { display: flex; align-items: center; gap: var(--space-2); flex: none; } /* the name is never cut */
 .brand { display: flex; align-items: center; gap: var(--space-2); min-width: 0; color: var(--color-text-primary);
   text-decoration: none; font: var(--text-lg); border-radius: var(--radius-md); }
 .brand svg { width: var(--space-8); height: var(--space-8); flex: none; color: var(--color-brand); }
 .brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nav { display: flex; align-items: center; gap: var(--space-1); }
-.nav-link { display: inline-flex; align-items: center; min-height: var(--space-8); padding: 0 var(--space-3);
+.nav-link { display: inline-flex; align-items: center; min-height: var(--space-8); padding: 0 var(--space-2);
   border-radius: var(--radius-pill); white-space: nowrap; font: var(--text-sm-strong); color: var(--color-text-secondary); text-decoration: none; }
 .nav-link:hover { background: var(--color-bg-subtle); color: var(--color-text-primary); }
 .nav-link[aria-current="page"] { color: var(--color-text-primary); background: var(--color-bg-subtle); }
