@@ -1,0 +1,129 @@
+<%/* DS-p26-admin-maintenance (D-051): two forms for org admins, then the maintenance that has not ended. Times are Romania time (D-053). */%>
+<%~ include('../partials/page-head.html', it) %>
+<%
+var ERR_ALERT = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="3" fill="currentColor"/><path d="M5.3 5.3l5.4 5.4M10.7 5.3l-5.4 5.4" stroke="var(--color-bg-surface)" stroke-width="1.8" stroke-linecap="round"/></svg>';
+var REPEAT = '<svg class="icon icon-sm s-maint" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 7a5 5 0 019-2.5M13 9a5 5 0 01-9 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12.5 1.8v3h-3M3.5 14.2v-3h3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function invalid(f, key, id) {
+  if (f.errors[key]) { %> aria-invalid="true" aria-describedby="<%= id %>-error"<% }
+}
+function error(f, key, id) {
+  if (f.errors[key]) { %><%~ include('../partials/field-error.html', { id: id + '-error', text: f.errors[key] }) %><% }
+}
+function failed(f) {
+  if (f.failed) { %>
+  <div class="alert" role="alert"><%~ ERR_ALERT %><p><strong>The maintenance was not saved because the server did not answer. Try again in a moment.</strong>What you typed is still here.</p></div>
+<% }
+}
+function monitorSelect(f, id) { %>
+  <div class="field"><label for="<%= id %>">Monitor</label>
+    <select class="input" id="<%= id %>" name="monitor_id"<% invalid(f, 'monitor', id) %>>
+      <option value="">Choose a monitor</option>
+<% it.monitors.forEach(function (g) { %>
+<% if (it.showGroups) { %>      <optgroup label="<%= g.organization %>">
+<% } %>
+<% g.monitors.forEach(function (m) { %>
+      <option value="<%= m.id %>"<% if (f.values.monitor_id === m.id) { %> selected<% } %>><%= m.name %></option>
+<% }) %>
+<% if (it.showGroups) { %>      </optgroup>
+<% } %>
+<% }) %>
+    </select>
+    <% error(f, 'monitor', id) %>
+  </div>
+<% }
+function v(f, name) { return f.values[name] || ''; }
+%>
+<main class="page col" id="main">
+<div class="head">
+  <div><p class="org"><%= it.org %></p><h1>Maintenance</h1>
+    <p class="role-note"><% if (it.admin) { %>Org admins can schedule, delete and end maintenance; members can see it.<% } else { %>Only an org admin can schedule or remove maintenance. Ask one in your organization.<% } %></p></div>
+</div>
+<% if (it.notice) { %>
+<p class="live" role="status"><%= it.notice %></p>
+<% } %>
+<% if (it.admin) { var o = it.oneOff, r = it.recurring; %>
+<section class="section" aria-labelledby="new-title">
+  <div class="section-head"><h2 id="new-title">Schedule maintenance</h2><span class="meta">Alerts pause and the time is left out of uptime</span></div>
+  <div class="maint-forms">
+    <form class="card maint-form" method="post" action="/admin/maintenance/windows" novalidate>
+      <h3>One-off window</h3><p class="intro">A single window, for a planned migration or a deploy.</p>
+      <% failed(o) %>
+      <% monitorSelect(o, 'o-monitor') %>
+      <div class="pair">
+        <div class="field"><label for="o-start-date">Start date</label><input class="input" id="o-start-date" name="start_date" type="date" value="<%= v(o, 'start_date') %>"<% invalid(o, 'start', 'o-start') %>></div>
+        <div class="field"><label for="o-start-time">Start time</label><input class="input" id="o-start-time" name="start_time" type="time" value="<%= v(o, 'start_time') %>"<% invalid(o, 'start', 'o-start') %>></div>
+      </div>
+      <% error(o, 'start', 'o-start') %>
+      <div class="pair">
+        <div class="field"><label for="o-end-date">End date</label><input class="input" id="o-end-date" name="end_date" type="date" value="<%= v(o, 'end_date') %>"<% invalid(o, 'end', 'o-end') %>></div>
+        <div class="field"><label for="o-end-time">End time</label><input class="input" id="o-end-time" name="end_time" type="time" value="<%= v(o, 'end_time') %>"<% invalid(o, 'end', 'o-end') %>></div>
+      </div>
+      <% error(o, 'end', 'o-end') %>
+      <p class="hint">Romania time. From 1 hour to less than 24 hours.</p>
+      <button class="pill pill-primary" type="submit">Schedule window</button>
+    </form>
+    <form class="card maint-form" method="post" action="/admin/maintenance/schedules" novalidate>
+      <h3>Recurring window</h3><p class="intro">Repeats every day or on chosen weekdays, for backups or nightly jobs.</p>
+      <% failed(r) %>
+      <% monitorSelect(r, 'r-monitor') %>
+      <fieldset class="field"<% if (r.errors.frequency) { %> aria-describedby="r-frequency-error"<% } %>><legend>Repeats</legend><div class="opts">
+        <label class="opt"><input type="radio" name="frequency" value="daily"<% if (v(r, 'frequency') === 'daily') { %> checked<% } %>>Every day</label>
+        <label class="opt"><input type="radio" name="frequency" value="weekly"<% if (v(r, 'frequency') === 'weekly') { %> checked<% } %>>Weekly</label>
+      </div></fieldset>
+      <% error(r, 'frequency', 'r-frequency') %>
+      <fieldset class="field"<% if (r.errors.weekdays) { %> aria-describedby="r-weekdays-error"<% } %>><legend>On (weekly only)</legend><div class="opts">
+<% it.weekdays.forEach(function (d) { %>
+        <label class="opt"><input type="checkbox" name="<%= d.name %>" value="on"<% if (v(r, d.name) === 'on') { %> checked<% } %>><%= d.label %></label>
+<% }) %>
+      </div></fieldset>
+      <% error(r, 'weekdays', 'r-weekdays') %>
+      <div class="pair">
+        <div class="field"><label for="r-start">Start time</label><input class="input" id="r-start" name="start_time" type="time" value="<%= v(r, 'start_time') %>"<% invalid(r, 'start', 'r-start') %>></div>
+        <fieldset class="field"><legend>Duration</legend><div class="duration">
+          <label class="suffix"><input class="input" name="duration_hours" type="number" inputmode="numeric" min="1" max="23" value="<%= v(r, 'duration_hours') %>"<% invalid(r, 'duration', 'r-duration') %>><span>h</span></label>
+          <label class="suffix"><input class="input" name="duration_minutes" type="number" inputmode="numeric" min="0" max="59" value="<%= v(r, 'duration_minutes') %>"<% invalid(r, 'duration', 'r-duration') %>><span>min</span></label>
+        </div></fieldset>
+      </div>
+      <% error(r, 'start', 'r-start') %>
+      <% error(r, 'duration', 'r-duration') %>
+      <div class="field"><label for="r-starts-on">First day</label><input class="input" id="r-starts-on" name="starts_on" type="date" value="<%= v(r, 'starts_on') %>"<% invalid(r, 'startsOn', 'r-starts-on') %>></div>
+      <% error(r, 'startsOn', 'r-starts-on') %>
+      <p class="hint">Romania time, set by the first day: a rule set in winter starts an hour later in summer. From 1 hour to less than 24 hours.</p>
+      <button class="pill pill-primary" type="submit">Add recurring window</button>
+    </form>
+  </div>
+</section>
+<% } %>
+<section class="section" aria-labelledby="list-title">
+  <div class="section-head"><h2 id="list-title">Scheduled maintenance</h2><span class="meta">Upcoming and running windows, and recurring rules</span></div>
+<% if (it.error) { %>
+  <div class="alert" role="alert"><%~ ERR_ALERT %><p><strong>Maintenance could not load.</strong>The server did not answer. Reload the page in a moment.</p></div>
+<% } else if (it.organizations.length === 0) { %>
+  <div class="empty card"><p>No maintenance scheduled. Windows you add appear here; during one, alerts pause and the time is left out of uptime.</p><% if (it.admin) { %><a class="pill pill-primary" href="#new-title">Schedule maintenance</a><% } %></div>
+<% } else { %>
+  <div class="groups">
+<% it.organizations.forEach(function (g) { %>
+<% if (it.showGroups) { %>
+    <h3 class="group-name"><%= g.name %></h3>
+<% } %>
+<% g.monitors.forEach(function (m) { %>
+    <div class="group">
+      <h3 class="maint-monitor"><%= m.name %></h3>
+      <div class="card"><ul>
+<% m.items.forEach(function (w) { %>
+        <li class="win">
+          <div class="w-when"><span class="badge"><% if (w.kind === 'recurring') { %><%~ REPEAT %><span>Recurring</span><% } else { %><%~ it.smallIcons.maint %><span><%= w.kind === 'progress' ? 'In progress' : 'One-off' %></span><% } %></span>
+            <strong><%= w.when %></strong><span class="meta"><%= w.meta %></span></div>
+<% if (w.action) { %>
+          <form method="post" action="<%= w.action.href %>"><button class="pill" type="submit"><%= w.action.label %><span class="visually-hidden"> <%= m.name %>: <%= w.when %></span></button></form>
+<% } %>
+        </li>
+<% }) %>
+      </ul></div>
+    </div>
+<% }) %>
+<% }) %>
+  </div>
+<% } %>
+</section>
+<%~ include('../partials/page-foot.html', it) %>

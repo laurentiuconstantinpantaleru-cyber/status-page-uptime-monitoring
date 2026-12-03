@@ -92,3 +92,33 @@ export const utcDateText = (at: Date) => `${at.getUTCDate()} ${MONTHS[at.getUTCM
 
 /** `25 Nov`, the UTC date without the year (a chart day). */
 export const utcDayMonthText = (at: Date) => `${at.getUTCDate()} ${MONTHS[at.getUTCMonth()]}`;
+
+/** Weekday of the Romania day at `at`, 0 = Sunday. */
+export function localWeekday(at: Date): number {
+  const l = local(at);
+  return new Date(Date.UTC(l.year, l.month - 1, l.day)).getUTCDay();
+}
+
+/** `2026-11-26`, the Romania date, as a date field's value. */
+export function localDateValue(at: Date): string {
+  const l = local(at);
+  return `${l.year}-${two(l.month)}-${two(l.day)}`;
+}
+
+/**
+ * The UTC instant of a Romania wall-clock date and time (`2026-12-06`, `02:00`) that people typed (D-053).
+ * Null for a time skipped when summer time starts; an hour that repeats when it ends is read as the
+ * first one (EEST). The caller checks the shapes first.
+ */
+export function romaniaToUtc(date: string, time: string): Date | null {
+  const [y, mo, d] = date.split('-').map(Number);
+  const [h, mi] = time.split(':').map(Number);
+  const wall = Date.UTC(y, mo - 1, d, h, mi);
+  // Romania is UTC+3 or UTC+2: the earlier candidate is the summer reading.
+  for (const offsetMinutes of [180, 120]) {
+    const at = new Date(wall - offsetMinutes * MINUTE_MS);
+    const l = local(at);
+    if (Date.UTC(l.year, l.month - 1, l.day, l.hour, l.minute) === wall) return at;
+  }
+  return null;
+}

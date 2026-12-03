@@ -7,12 +7,16 @@ import {
 } from '../auth/session.js';
 import type { AuthStore } from '../auth/store.js';
 import { parseUpdate } from './incidents.js';
-import { renderAck, renderDeleteConfirm, renderIncidents, renderLogin, renderMonitors, renderReports, type FormState } from './render.js';
+import { WEEKDAY_FIELDS, parseSchedule, parseWindow } from './maintenance.js';
+import {
+  renderAck, renderDeleteConfirm, renderIncidents, renderLogin, renderMaintenance, renderMonitors, renderReports, ruleText, windowText,
+  type FormState, type MaintenanceFormState,
+} from './render.js';
 import type { AckStore } from '../alerts/ack.js';
 import type { ReportDownloads } from '../reports/job.js';
 import type { AdminStore } from './store.js';
 
-// Sign-in and the admin pages (D-034, D-036–D-038, D-040). Every check runs on the server: the role (D-042)
+// Sign-in and the admin pages (D-034, D-036–D-038, D-040, D-051). Every check runs on the server: the role (D-042)
 // in `guard`, the organization in the store's queries, the form fields here.
 
 export interface AdminDeps {
@@ -34,6 +38,9 @@ const ID = /^[1-9][0-9]{0,15}$/;
 const ACK_TOKEN = /^[A-Za-z0-9_-]{43}$/;
 /** A monthly report file: `YYYY-MM.pdf`. */
 const REPORT_FILE = /^([0-9]{4})-(0[1-9]|1[0-2])\.pdf$/;
+/** What the maintenance forms send, kept to show again after a refused post. */
+const WINDOW_FIELDS = ['monitor_id', 'start_date', 'start_time', 'end_date', 'end_time'];
+const SCHEDULE_FIELDS = ['monitor_id', 'frequency', 'start_time', 'duration_hours', 'duration_minutes', 'starts_on', ...WEEKDAY_FIELDS.map((d) => d.name)];
 
 type Fields = Record<string, string>;
 
@@ -189,6 +196,119 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminDeps, clock
     if (!monitor) return notFound(reply);
     await store.deleteMonitor(monitor.id);
     return reply.redirect(`/admin/monitors?${new URLSearchParams({ deleted: monitor.name })}`, 303);
+  });
+
+  /* ---------- Scheduled maintenance (DS-p26-admin-maintenance, D-051) ---------- */
+
+  const maintenancePage = async (
+    request: FastifyRequest,
+    reply: FastifyReply,
+    code: number,
+    forms: { oneOff?: MaintenanceFormState; recurring?: MaintenanceFormState },
+    notice: (items: Awaited<ReturnType<AdminStore['maintenanceList']>>) => string | null = () => null,
+  ) => {
+    const u = user(request);
+    const scope = scopeOf(u);
+    const now = clock.now();
+    const view = { org: await orgLine(u), everyOrg: scope === null, admin: can(u, 'manage_maintenance'), now, ...forms };
+    try {
+      const [items, monitors] = await Promise.all([store.maintenanceList(scope, now), store.monitors(scope, now)]);
+      return html(reply, code, renderMaintenance({ ...view, items, monitors, notice: notice(items) }));
+    } catch (error) {
+      request.log.error(error, 'maintenance could not load');
+      return html(reply, 503, renderMaintenance({ ...view, items: null, monitors: [], notice: null }));
+    }
+  };
+  const typedOf = (fields: Fields, names: string[]) =>
+    Object.fromEntries(names.map((n) => [n, typeof fields[n] === 'string' ? fields[n] : '']));
+  /** The monitor a form names, in the user's organization; null when it names none (a field error). */
+  const formMonitor = async (fields: Fields, u: SignedInUser) => {
+    const raw = typeof fields.monitor_id === 'string' ? fields.monitor_id.trim() : '';
+    if (!ID.test(raw)) return null;
+    return (await store.monitor(Number(raw), scopeOf(u))) ?? 'not-found';
+  };
+
+  app.get<{ Querystring: { scheduled?: string; added?: string; deleted?: string; ended?: string } }>(
+    '/admin/maintenance',
+    { preHandler: guard('view') },
+    async (request, reply) => {
+      const { scheduled, added, deleted, ended } = request.query;
+      return maintenancePage(request, reply, 200, {}, (items) => {
+        const now = clock.now();
+        if (typeof scheduled === 'string' && ID.test(scheduled)) {
+          const m = items.find((x) => x.windows.some((w) => w.id === Number(scheduled)));
+          const w = m?.windows.find((x) => x.id === Number(scheduled));
+          if (m && w) return `Maintenance scheduled for ${m.monitor}: ${windowText(w)}.`;
+        }
+        if (typeof added === 'string' && ID.test(added)) {
+          const m = items.find((x) => x.schedules.some((r) => r.id === Number(added)));
+          const r = m?.schedules.find((x) => x.id === Number(added));
+          if (m && r) {
+            const text = ruleText(r, now);
+            return `Recurring maintenance added for ${m.monitor}: ${text.charAt(0).toLowerCase()}${text.slice(1)}.`;
+          }
+        }
+        if (deleted === '1') return 'The maintenance window was deleted.';
+        if (ended === '1') return 'The recurring maintenance was ended. Its past windows stay in the uptime history.';
+        return null;
+      });
+    },
+  );
+
+  app.post('/admin/maintenance/windows', { preHandler: guard('manage_maintenance') }, async (request, reply) => {
+    const u = user(request);
+    const fields = fieldsOf(request);
+    const monitor = await formMonitor(fields, u);
+    if (monitor === 'not-found') return notFound(reply);
+    const values = typedOf(fields, WINDOW_FIELDS);
+    const parsed = parseWindow(fields);
+    if (!parsed.ok) return maintenancePage(request, reply, 400, { oneOff: { values, errors: parsed.errors } });
+    let id: number;
+    try {
+      id = await store.scheduleMaintenance({ monitorId: parsed.monitorId, startsAt: parsed.startsAt, endsAt: parsed.endsAt, userId: u.id });
+    } catch (error) {
+      request.log.error(error, 'maintenance window could not be saved');
+      return maintenancePage(request, reply, 503, { oneOff: { values, errors: {}, failed: true } });
+    }
+    return reply.redirect(`/admin/maintenance?scheduled=${id}`, 303);
+  });
+
+  app.post('/admin/maintenance/schedules', { preHandler: guard('manage_maintenance') }, async (request, reply) => {
+    const u = user(request);
+    const fields = fieldsOf(request);
+    const monitor = await formMonitor(fields, u);
+    if (monitor === 'not-found') return notFound(reply);
+    const values = typedOf(fields, SCHEDULE_FIELDS);
+    const parsed = parseSchedule(fields);
+    if (!parsed.ok) return maintenancePage(request, reply, 400, { recurring: { values, errors: parsed.errors } });
+    let id: number;
+    try {
+      id = await store.addMaintenanceSchedule({ monitorId: parsed.monitorId, ...parsed.schedule, userId: u.id });
+    } catch (error) {
+      request.log.error(error, 'maintenance rule could not be saved');
+      return maintenancePage(request, reply, 503, { recurring: { values, errors: {}, failed: true } });
+    }
+    return reply.redirect(`/admin/maintenance?added=${id}`, 303);
+  });
+
+  // D-051: only a scheduled window that has not started; a started one is part of the uptime history.
+  app.post('/admin/maintenance/windows/:id/delete', { preHandler: guard('manage_maintenance') }, async (request, reply) => {
+    const id = idOf(request);
+    const w = id === null ? null : await store.maintenanceWindow(id, scopeOf(user(request)));
+    if (!w) return notFound(reply);
+    if (w.source !== 'scheduled' || !(await store.deleteUpcomingMaintenance(w.id, clock.now()))) {
+      return plain(reply, 409, 'This window has already started, so it stays in the uptime history.');
+    }
+    return reply.redirect('/admin/maintenance?deleted=1', 303);
+  });
+
+  // D-031: a rule is ended, never deleted, so past uptime and reports stay the same.
+  app.post('/admin/maintenance/schedules/:id/end', { preHandler: guard('manage_maintenance') }, async (request, reply) => {
+    const id = idOf(request);
+    const rule = id === null ? null : await store.maintenanceSchedule(id, scopeOf(user(request)));
+    if (!rule) return notFound(reply);
+    await store.endMaintenanceSchedule(rule.id, clock.now());
+    return reply.redirect('/admin/maintenance?ended=1', 303);
   });
 
   /* ---------- Monthly reports (D-019, D-041) ---------- */

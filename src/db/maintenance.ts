@@ -10,7 +10,7 @@ export interface Queryable {
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 
 /** A maintenance_schedules row as the expansion needs it (D-031). */
-function toSchedule(row: RowDataPacket): MaintenanceSchedule {
+export function toSchedule(row: RowDataPacket): MaintenanceSchedule {
   return {
     frequency: row.frequency,
     weekdays: row.weekdays === '' ? [] : String(row.weekdays).split(',').map((d) => WEEKDAYS.indexOf(d)),
@@ -20,6 +20,10 @@ function toSchedule(row: RowDataPacket): MaintenanceSchedule {
     endedAt: row.ended_at,
   };
 }
+
+/** The columns `toSchedule` reads, as they are selected. */
+export const SCHEDULE_COLUMNS = `frequency, weekdays, TIME_TO_SEC(start_time) DIV 60 AS start_minute, duration_minutes,
+            DATE_FORMAT(starts_on, '%Y-%m-%d') AS starts_on, ended_at`;
 
 export function weekdayNames(weekdays: number[]): string {
   return weekdays.map((d) => WEEKDAYS[d]).join(',');
@@ -44,8 +48,7 @@ export async function loadMaintenance(
   );
   // A rule's window may start up to 7 days before `from` and still run into it.
   const [schedules] = await db.query<RowDataPacket[]>(
-    `SELECT monitor_id, frequency, weekdays, TIME_TO_SEC(start_time) DIV 60 AS start_minute, duration_minutes,
-            DATE_FORMAT(starts_on, '%Y-%m-%d') AS starts_on, ended_at
+    `SELECT monitor_id, ${SCHEDULE_COLUMNS}
      FROM maintenance_schedules
      WHERE starts_on < ? AND (ended_at IS NULL OR ended_at > DATE_SUB(?, INTERVAL 7 DAY))${only}`,
     [to, from, ...ids],

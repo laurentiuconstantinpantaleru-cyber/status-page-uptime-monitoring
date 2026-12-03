@@ -1,4 +1,4 @@
-// Who may do what (D-042) and the cross-site check on every POST outside /api/ (D-040).
+// Who may do what (D-052) and the cross-site check on every POST outside /api/ (D-040).
 
 export type Role = 'member' | 'org_admin' | 'global_admin';
 
@@ -10,13 +10,14 @@ export interface SignedInUser {
   organizationId: number | null;
 }
 
-export type Permission = 'view' | 'maintenance' | 'write_update' | 'manage_monitors';
+/** `maintenance`: quick maintenance (D-012); `manage_maintenance`: scheduled windows and rules (D-051). */
+export type Permission = 'view' | 'maintenance' | 'write_update' | 'manage_monitors' | 'manage_maintenance';
 
 const MEMBER: Permission[] = ['view', 'maintenance', 'write_update'];
 const ALLOWED: Record<Role, Permission[]> = {
   member: MEMBER,
-  org_admin: [...MEMBER, 'manage_monitors'],
-  global_admin: [...MEMBER, 'manage_monitors'],
+  org_admin: [...MEMBER, 'manage_monitors', 'manage_maintenance'],
+  global_admin: [...MEMBER, 'manage_monitors', 'manage_maintenance'],
 };
 
 export const can = (user: SignedInUser, permission: Permission) => ALLOWED[user.role].includes(permission);

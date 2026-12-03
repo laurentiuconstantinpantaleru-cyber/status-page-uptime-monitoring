@@ -1,15 +1,18 @@
 import { css, render, type HeaderView } from '../page.js';
 import { duration } from '../status/model.js';
 import { LABEL, incidentTitle, shownTime, stageLabel, timeline } from '../status/render.js';
-import { localDayText, shortDateText, timeText } from '../../shared/time.js';
+import { clockText, localDateValue, localDayText, localWeekday, sameLocalDay, shortDateText, timeText, zoneOf } from '../../shared/time.js';
+import { occurrences, type MaintenanceSchedule } from '../../shared/maintenance.js';
+import { WEEKDAY_FIELDS } from './maintenance.js';
 import type { UpdateErrors } from './incidents.js';
 import { STAGES } from './incidents.js';
 import { monthTitle } from '../../shared/report.js';
 import { nextFirst, reportMonths, type ReportOrg } from '../reports/months.js';
 import type { AckIncident } from '../alerts/ack.js';
-import type { AdminGroup, AdminIncident } from './store.js';
+import type { AdminGroup, AdminIncident, AdminMaintenance } from './store.js';
 
-// The sign-in and admin pages (DS-p26-login, DS-p26-admin-monitors, DS-p26-admin-incidents, DS-p26-admin-reports).
+// The sign-in and admin pages (DS-p26-login, DS-p26-admin-monitors, DS-p26-admin-incidents, DS-p26-admin-reports,
+// DS-p26-admin-maintenance).
 // Eta escapes every value (autoEscape), so names, URLs and update texts stay text (XSS).
 
 const ADMIN_CSS = css('admin.css');
@@ -17,13 +20,14 @@ const LOGIN_CSS = css('login.css');
 const ACK_CSS = css('ack.css');
 
 /** `admin`: the user may download reports (D-042), so Reports is linked; members never see it. */
-function adminHeader(current: 'monitors' | 'incidents' | 'reports', admin: boolean): HeaderView {
+function adminHeader(current: 'monitors' | 'incidents' | 'maintenance' | 'reports', admin: boolean): HeaderView {
   return {
     brandHref: '/status',
     links: [
       { label: 'Status', href: '/status', current: false },
       { label: 'Dashboard', href: '/admin/monitors', current: current === 'monitors' },
       { label: 'Incidents', href: '/admin/incidents', current: current === 'incidents' },
+      { label: 'Maintenance', href: '/admin/maintenance', current: current === 'maintenance' },
       ...(admin ? [{ label: 'Reports', href: '/admin/reports', current: current === 'reports' }] : []),
       { label: 'API', href: '/api', current: false },
       { label: 'Docs', href: '/docs', current: false },
@@ -244,3 +248,99 @@ export function renderAck(view: AckView): string {
   });
 }
 
+
+/* ---------- Maintenance (DS-p26-admin-maintenance, D-051) ---------- */
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** `Sun 6 Dec 2026, 02:00 – 04:00 EET`; the end's day and zone are written when they differ. */
+export function windowText(w: { startsAt: Date; endsAt: Date }): string {
+  const { startsAt: s, endsAt: e } = w;
+  const start = `${localDayText(s)}, ${clockText(s)}`;
+  if (!sameLocalDay(s, e)) return `${start} ${zoneOf(s)} – ${localDayText(e)}, ${timeText(e)}`;
+  return zoneOf(s) === zoneOf(e) ? `${start} – ${timeText(e)}` : `${start} ${zoneOf(s)} – ${timeText(e)}`;
+}
+
+const listOf = (words: string[]) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);
+
+/**
+ * `Every Mon and Thu, 03:00–05:00 EET`: the rule as its next window falls on the Romania clock, so a
+ * rule set in winter reads an hour later in summer (D-053).
+ */
+export function ruleText(rule: MaintenanceSchedule, now: Date): string {
+  const from = new Date(Math.max(now.getTime(), rule.startsOn.getTime()));
+  const next = occurrences(rule, from, new Date(from.getTime() + 8 * DAY_MS))[0];
+  if (!next) return 'No more windows';
+  const end = new Date(next.startsAt.getTime() + rule.durationMinutes * 60_000);
+  const times = `${clockText(next.startsAt)}–${clockText(end)} ${zoneOf(next.startsAt)}`;
+  if (rule.frequency === 'daily') return `Every day, ${times}`;
+  const week = occurrences(rule, next.startsAt, new Date(next.startsAt.getTime() + 7 * DAY_MS));
+  const days = new Set(week.map((w) => localWeekday(w.startsAt)));
+  return `Every ${listOf(WEEKDAY_FIELDS.filter((d) => days.has(d.day)).map((d) => d.label))}, ${times}`;
+}
+
+/** What a maintenance form shows again after a refused or failed post. */
+export interface MaintenanceFormState {
+  values: Record<string, string>;
+  errors: Record<string, string | undefined>;
+  failed?: boolean;
+}
+
+export interface MaintenanceView {
+  /** Null when they could not load. */
+  items: AdminMaintenance[] | null;
+  /** The monitors the forms offer. */
+  monitors: AdminGroup[];
+  org: string;
+  everyOrg: boolean;
+  /** Org or global admin: the forms, Delete and End rule (D-052); Reports in the header. */
+  admin: boolean;
+  now: Date;
+  oneOff?: MaintenanceFormState;
+  recurring?: MaintenanceFormState;
+  notice: string | null;
+}
+
+export function renderMaintenance(view: MaintenanceView): string {
+  const { now } = view;
+  const today = localDateValue(now);
+  const oneOff = view.oneOff ?? { values: { start_date: today, end_date: today }, errors: {} };
+  const recurring = view.recurring ?? { values: { frequency: 'daily', duration_minutes: '0', starts_on: today }, errors: {} };
+  const organizations: { name: string; monitors: object[] }[] = [];
+  for (const m of view.items ?? []) {
+    if (organizations.at(-1)?.name !== m.organization) organizations.push({ name: m.organization, monitors: [] });
+    const rules = m.schedules.map((r) => ({
+      kind: 'recurring',
+      id: r.id,
+      when: ruleText(r, now),
+      meta: `${r.frequency === 'daily' ? 'Daily' : 'Weekly'} · ${duration(r.durationMinutes * 60_000)} · since ${shortDateText(new Date(r.startsOn.getTime() + r.startMinute * 60_000))}`,
+      action: view.admin ? { href: `/admin/maintenance/schedules/${r.id}/end`, label: 'End rule' } : null,
+    }));
+    const windows = m.windows.map((w) => {
+      const started = w.startsAt <= now;
+      return {
+        kind: started ? 'progress' : 'once',
+        id: w.id,
+        when: started ? `Now until ${sameLocalDay(now, w.endsAt) ? timeText(w.endsAt) : `${localDayText(w.endsAt)}, ${timeText(w.endsAt)}`}` : windowText(w),
+        meta: w.source === 'quick' ? 'Quick maintenance' : `One-off · ${duration(w.endsAt.getTime() - w.startsAt.getTime())}`,
+        action: view.admin && !started && w.source === 'scheduled' ? { href: `/admin/maintenance/windows/${w.id}/delete`, label: 'Delete' } : null,
+      };
+    });
+    organizations.at(-1)!.monitors.push({ name: m.monitor, items: [...rules, ...windows] });
+  }
+  return render('admin/maintenance.html', {
+    css: ADMIN_CSS,
+    header: adminHeader('maintenance', view.admin),
+    title: 'Maintenance',
+    org: view.org,
+    admin: view.admin,
+    error: view.items === null,
+    organizations,
+    showGroups: view.everyOrg,
+    monitors: view.monitors.map((g) => ({ organization: g.organization, monitors: g.monitors.map((m) => ({ id: String(m.id), name: m.name })) })),
+    weekdays: WEEKDAY_FIELDS,
+    oneOff: { ...oneOff, failed: oneOff.failed ?? false },
+    recurring: { ...recurring, failed: recurring.failed ?? false },
+    notice: view.notice,
+  });
+}

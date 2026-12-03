@@ -3,7 +3,7 @@ import { loadMaintenance, weekdayNames, type Queryable } from '../../db/maintena
 import type { Clock } from '../../shared/clock.js';
 import { quickWindow, type MaintenanceSchedule } from '../../shared/maintenance.js';
 
-// Writes for maintenance (D-012, D-031). No route calls them yet: the admin sign-in is open (Q-008).
+// Writes for maintenance (D-012, D-031), called by the admin pages (D-037, D-051).
 // Each write bumps the status version, so the status page shows it within 30 s (D-020).
 
 const bumpStatusVersion = (db: Queryable) =>
@@ -74,4 +74,15 @@ export async function endMaintenanceSchedule(db: Queryable, clock: Clock, id: nu
     id,
   ]);
   await bumpStatusVersion(db);
+}
+
+/** Deletes a scheduled one-off window that has not started; false when it has, or is quick (D-051). */
+export async function deleteUpcomingWindow(db: Queryable, clock: Clock, id: number): Promise<boolean> {
+  const [result] = await db.query<RowDataPacket[]>(
+    "DELETE FROM maintenance_windows WHERE id = ? AND source = 'scheduled' AND starts_at > ?",
+    [id, clock.now()],
+  );
+  if ((result as unknown as { affectedRows: number }).affectedRows !== 1) return false;
+  await bumpStatusVersion(db);
+  return true;
 }

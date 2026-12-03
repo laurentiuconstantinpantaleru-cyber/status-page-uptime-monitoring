@@ -1,10 +1,13 @@
 import type { Pool, PoolConnection, RowDataPacket } from 'mysql2/promise';
-import { loadMaintenance, type Queryable } from '../../db/maintenance.js';
+import { SCHEDULE_COLUMNS, loadMaintenance, toSchedule, type Queryable } from '../../db/maintenance.js';
 import type { Clock } from '../../shared/clock.js';
-import { startQuickMaintenance } from '../maintenance/store.js';
+import type { MaintenanceSchedule } from '../../shared/maintenance.js';
+import {
+  addMaintenanceSchedule, deleteUpcomingWindow, endMaintenanceSchedule, scheduleMaintenance, startQuickMaintenance,
+} from '../maintenance/store.js';
 import { monitorStatus, type IncidentUpdate, type Status } from '../status/model.js';
 
-// What the admin pages read and write (D-037, D-038). `orgId` null means every organization (a
+// What the admin pages read and write (D-037, D-038, D-051). `orgId` null means every organization (a
 // global admin); otherwise every query is limited to that organization. Values go in as `?`.
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -44,6 +47,15 @@ export interface NewIncidentUpdate {
   body: string;
 }
 
+/** One monitor's maintenance that has not ended (D-051): windows by start, rules by id. */
+export interface AdminMaintenance {
+  organization: string;
+  monitorId: number;
+  monitor: string;
+  windows: { id: number; startsAt: Date; endsAt: Date; source: 'scheduled' | 'quick' }[];
+  schedules: (MaintenanceSchedule & { id: number })[];
+}
+
 export interface AdminStore {
   /** The name shown above the page heading. */
   organizationName(id: number): Promise<string | null>;
@@ -60,6 +72,20 @@ export interface AdminStore {
   acknowledgeIncident(id: number, userId: number, now: Date): Promise<boolean>;
   /** Inserts the update and bumps the status version in one transaction (D-033). */
   addIncidentUpdate(update: NewIncidentUpdate, now: Date): Promise<void>;
+  /** Windows that have not ended and rules that have not been ended, per monitor that has any. */
+  maintenanceList(orgId: number | null, now: Date): Promise<AdminMaintenance[]>;
+  /** A one-off window; bumps the status version. Returns its id. */
+  scheduleMaintenance(w: { monitorId: number; startsAt: Date; endsAt: Date; userId: number }): Promise<number>;
+  /** A recurring rule; bumps the status version. Returns its id. */
+  addMaintenanceSchedule(s: Omit<MaintenanceSchedule, 'endedAt'> & { monitorId: number; userId: number | null }): Promise<number>;
+  /** A window of the organization, or null. */
+  maintenanceWindow(id: number, orgId: number | null): Promise<{ id: number; monitor: string; startsAt: Date; source: 'scheduled' | 'quick' } | null>;
+  /** Deletes a scheduled window that has not started at `now` and bumps the status version; false when it had. */
+  deleteUpcomingMaintenance(id: number, now: Date): Promise<boolean>;
+  /** A rule of the organization that has not been ended, or null. */
+  maintenanceSchedule(id: number, orgId: number | null): Promise<{ id: number; monitor: string } | null>;
+  /** Ends the rule at `now` (D-031); bumps the status version. */
+  endMaintenanceSchedule(id: number, now: Date): Promise<void>;
 }
 
 const orgFilter = (orgId: number | null, column: string) =>
@@ -225,6 +251,78 @@ export function mysqlAdminStore(pool: Pool, clock: Clock): AdminStore {
           [u.incidentId, u.userId, u.stage, u.body, now],
         );
       });
+    },
+
+    async maintenanceList(orgId, now) {
+      const org = orgFilter(orgId, 'm.organization_id');
+      const [windows] = await pool.query<RowDataPacket[]>(
+        `SELECT w.id, w.monitor_id, w.starts_at, w.ends_at, w.source
+         FROM maintenance_windows w JOIN monitors m ON m.id = w.monitor_id
+         WHERE w.ends_at > ?${org.sql}
+         ORDER BY w.starts_at, w.id`,
+        [now, ...org.values],
+      );
+      const [schedules] = await pool.query<RowDataPacket[]>(
+        `SELECT s.id, s.monitor_id, ${SCHEDULE_COLUMNS}
+         FROM maintenance_schedules s JOIN monitors m ON m.id = s.monitor_id
+         WHERE s.ended_at IS NULL${org.sql}
+         ORDER BY s.id`,
+        org.values,
+      );
+      const ids = [...new Set([...windows, ...schedules].map((r) => Number(r.monitor_id)))];
+      if (ids.length === 0) return [];
+      const [monitors] = await pool.query<RowDataPacket[]>(
+        `SELECT m.id, m.name, o.name AS org_name FROM monitors m JOIN organizations o ON o.id = m.organization_id
+         WHERE m.id IN (?) ORDER BY o.id, m.id`,
+        [ids],
+      );
+      return monitors.map((m) => ({
+        organization: m.org_name as string,
+        monitorId: Number(m.id),
+        monitor: m.name as string,
+        windows: windows.filter((w) => Number(w.monitor_id) === Number(m.id)).map((w) => ({
+          id: Number(w.id), startsAt: w.starts_at as Date, endsAt: w.ends_at as Date, source: w.source as 'scheduled' | 'quick',
+        })),
+        schedules: schedules.filter((r) => Number(r.monitor_id) === Number(m.id)).map((r) => ({ id: Number(r.id), ...toSchedule(r) })),
+      }));
+    },
+
+    scheduleMaintenance(w) {
+      return scheduleMaintenance(pool, clock, w);
+    },
+
+    addMaintenanceSchedule(s) {
+      return addMaintenanceSchedule(pool, clock, s);
+    },
+
+    async maintenanceWindow(id, orgId) {
+      const org = orgFilter(orgId, 'm.organization_id');
+      const [rows] = await pool.query<RowDataPacket[]>(
+        `SELECT w.id, w.starts_at, w.source, m.name FROM maintenance_windows w JOIN monitors m ON m.id = w.monitor_id
+         WHERE w.id = ?${org.sql}`,
+        [id, ...org.values],
+      );
+      return rows[0]
+        ? { id: Number(rows[0].id), monitor: rows[0].name as string, startsAt: rows[0].starts_at as Date, source: rows[0].source }
+        : null;
+    },
+
+    deleteUpcomingMaintenance(id, now) {
+      return deleteUpcomingWindow(pool, { now: () => now }, id);
+    },
+
+    async maintenanceSchedule(id, orgId) {
+      const org = orgFilter(orgId, 'm.organization_id');
+      const [rows] = await pool.query<RowDataPacket[]>(
+        `SELECT s.id, m.name FROM maintenance_schedules s JOIN monitors m ON m.id = s.monitor_id
+         WHERE s.id = ? AND s.ended_at IS NULL${org.sql}`,
+        [id, ...org.values],
+      );
+      return rows[0] ? { id: Number(rows[0].id), monitor: rows[0].name as string } : null;
+    },
+
+    endMaintenanceSchedule(id, now) {
+      return endMaintenanceSchedule(pool, { now: () => now }, id);
     },
   };
 }
