@@ -29,7 +29,8 @@ designs:
     source: src/web/views/admin/maintenance.html
     screenshots: [screens/DS-p26-admin-maintenance.light.png, screens/DS-p26-admin-maintenance.dark.png]
     design_ref: mocks/DS-p26-admin-maintenance.html
-    status: draft
+    # 2026-12-03: mock confirmed by the user and built (D-051, D-052, D-053); one-off and recurring forms, Delete before start, End rule
+    status: implemented
   - id: DS-p26-ack
     kind: screen
     source: src/web/views/ack.html

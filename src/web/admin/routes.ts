@@ -16,7 +16,7 @@ import type { AckStore } from '../alerts/ack.js';
 import type { ReportDownloads } from '../reports/job.js';
 import type { AdminStore } from './store.js';
 
-// Sign-in and the admin pages (D-034, D-036–D-038, D-040, D-051). Every check runs on the server: the role (D-042)
+// Sign-in and the admin pages (D-034, D-036–D-038, D-040, D-051). Every check runs on the server: the role (D-052)
 // in `guard`, the organization in the store's queries, the form fields here.
 
 export interface AdminDeps {

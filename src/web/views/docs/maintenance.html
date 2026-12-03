@@ -1,8 +1,8 @@
 <h2 id="maintenance-title">Maintenance windows</h2>
 <p>Planned work should not look like an outage. During a maintenance window checks keep running, but no alerts are sent and downtime does not count against uptime.</p>
 <ul>
-  <li><strong>Scheduled:</strong> pick a start and an end in the calendar.</li>
-  <li><strong>Recurring:</strong> every day, or every week on the days you choose, at a start time in UTC. A window may run past midnight.</li>
+  <li><strong>Scheduled:</strong> an org admin picks a start and an end on the Maintenance page, from 1 hour to less than 24 hours.</li>
+  <li><strong>Recurring:</strong> every day, or every week on the days you choose, at a start time in Romania time, for 1 hour to less than 24 hours. The time is set by the rule's first day, so a rule set in winter starts an hour later in summer. A window may run past midnight.</li>
   <li><strong>Quick:</strong> one click starts maintenance for 15, 30 or 60 minutes, for example right before a deploy. During maintenance it extends the window by that length.</li>
 </ul>
 <p>While a window is open the status page shows the monitor as Maintenance.</p>

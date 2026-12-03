@@ -10,6 +10,7 @@
 ### [Admin](decisions/admin.md)
 - D-037 · The monitors dashboard and its actions
 - D-038 · Writing incident updates
+- D-051 · Scheduled maintenance page
 
 ### [Api](decisions/api.md)
 - D-025 · API keys: levels, storage, header, rate limit and public badge
@@ -28,7 +29,7 @@
 - D-009 · Explicit out-of-scope architectural and functional boundaries
 - D-027 · Scheduling and work split of check workers
 - D-029 · Production on one VPS, deployed from CI after the tests
-- D-049 · Times are shown in Romania time; stored and calculated in UTC
+- D-053 · Times are shown and typed in Romania time; stored and calculated in UTC
 
 ### [Auth](decisions/auth.md)
 - D-034 · Passwords hashed with bcrypt; accounts created from the command line
@@ -66,6 +67,6 @@
 - D-043 · Report PDFs stay off the status page's path; the latency query reads one index
 
 ### [Roles](decisions/roles.md)
-- D-042 · Role permission matrix
+- D-052 · Role permission matrix
 
 ---

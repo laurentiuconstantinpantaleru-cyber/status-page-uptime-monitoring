@@ -18,3 +18,13 @@
 - **Rejected:** Closing an incident from a `resolved` update (would fight the worker's M=2 rule); editing and deleting updates (not requested).
 - **Evidence:** src/web/admin/incidents.ts, test/web/admin-incidents.test.ts
 - **Source:** user · confidence high
+
+## D-051 · Scheduled maintenance page
+- **Status:** approved
+- **Date:** 2026-12-03
+- **Rule:** `GET /admin/maintenance` (DS-p26-admin-maintenance) lists, per monitor of the user's organization (every organization for a global admin), the windows that have not ended and the recurring rules that have not been ended. An org admin or global admin (D-052) posts a one-off window (`POST /admin/maintenance/windows`: monitor, start and end date and time) or a daily or weekly rule (`POST /admin/maintenance/schedules`: monitor, frequency, weekdays, start time, duration in hours and minutes, first day), all in Romania time (D-053). The server checks: the monitor is in the user's scope (else 404), the end comes after the start, a window or rule lasts at least 1 hour and less than 24 hours, a weekly rule has a weekday, the time exists in Romania. A scheduled window is deleted only before it starts (`POST /admin/maintenance/windows/:id/delete`, else 409); a quick or started window stays. A rule is ended, never deleted (`POST /admin/maintenance/schedules/:id/end`, D-031). Every write bumps `status_version`. Forms post and redirect with 303 (PATTERN-011) and are protected by the Origin check (D-040).
+- **Why:** The user approved the plan and the mock on 2026-12-03, with the recommendations: 1 h to under 24 h for both kinds, deletion only before a window starts, End rule for rules.
+- **Rejected:** Deleting a started window or a rule (would rewrite past uptime and monthly reports, D-031); 24 h exactly (needs a migration of the daily CHECK and a change to D-031); one form switched by script (D-024).
+- **Evidence:** src/web/admin/routes.ts, src/web/admin/maintenance.ts, src/web/admin/store.ts, src/web/maintenance/store.ts (`deleteUpcomingWindow`), src/web/views/admin/maintenance.html, test/web/admin-maintenance.test.ts, test/web/access-matrix.test.ts, test/db/schema.test.ts
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-03

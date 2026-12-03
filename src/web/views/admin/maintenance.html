@@ -77,14 +77,12 @@ function v(f, name) { return f.values[name] || ''; }
 <% }) %>
       </div></fieldset>
       <% error(r, 'weekdays', 'r-weekdays') %>
-      <div class="pair">
-        <div class="field"><label for="r-start">Start time</label><input class="input" id="r-start" name="start_time" type="time" value="<%= v(r, 'start_time') %>"<% invalid(r, 'start', 'r-start') %>></div>
-        <fieldset class="field"><legend>Duration</legend><div class="duration">
-          <label class="suffix"><input class="input" name="duration_hours" type="number" inputmode="numeric" min="1" max="23" value="<%= v(r, 'duration_hours') %>"<% invalid(r, 'duration', 'r-duration') %>><span>h</span></label>
-          <label class="suffix"><input class="input" name="duration_minutes" type="number" inputmode="numeric" min="0" max="59" value="<%= v(r, 'duration_minutes') %>"<% invalid(r, 'duration', 'r-duration') %>><span>min</span></label>
-        </div></fieldset>
-      </div>
+      <div class="field"><label for="r-start">Start time</label><input class="input" id="r-start" name="start_time" type="time" value="<%= v(r, 'start_time') %>"<% invalid(r, 'start', 'r-start') %>></div>
       <% error(r, 'start', 'r-start') %>
+      <fieldset class="field"><legend>Duration</legend><div class="duration">
+        <label class="suffix"><input class="input" name="duration_hours" aria-label="Duration, hours" type="number" inputmode="numeric" min="1" max="23" value="<%= v(r, 'duration_hours') %>"<% invalid(r, 'duration', 'r-duration') %>><span>h</span></label>
+        <label class="suffix"><input class="input" name="duration_minutes" aria-label="Duration, minutes" type="number" inputmode="numeric" min="0" max="59" value="<%= v(r, 'duration_minutes') %>"<% invalid(r, 'duration', 'r-duration') %>><span>min</span></label>
+      </div></fieldset>
       <% error(r, 'duration', 'r-duration') %>
       <div class="field"><label for="r-starts-on">First day</label><input class="input" id="r-starts-on" name="starts_on" type="date" value="<%= v(r, 'starts_on') %>"<% invalid(r, 'startsOn', 'r-starts-on') %>></div>
       <% error(r, 'startsOn', 'r-starts-on') %>

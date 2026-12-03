@@ -16,7 +16,7 @@
 - **Confirmed:** 2026-11-26
 
 ## D-042 · Role permission matrix
-- **Status:** approved
+- **Status:** superseded-by D-052
 - **Date:** 2026-11-26
 - **Rule:** Four roles exist with the following permissions:
   - **Visitor** — public status page only; no login required.
@@ -27,4 +27,17 @@
 - **Rejected:** As D-018; a per-organization report schedule (not asked for; D-019 fixes the 1st).
 - **Evidence:** docs/brief.md:17, src/web/auth/access.ts, test/web/access-matrix.test.ts
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-30
+
+## D-052 · Role permission matrix
+- **Status:** approved
+- **Date:** 2026-12-03
+- **Rule:** Four roles exist with the following permissions:
+  - **Visitor** — public status page only; no login required.
+  - **Member** — view monitors, incidents and scheduled maintenance; acknowledge incidents; write human incident timeline updates; start quick maintenance mode (15/30/60 min). Cannot create or delete monitors, cannot schedule, delete or end maintenance windows and rules, cannot view alert contacts, cannot manage API keys, cannot download monthly reports.
+  - **Org Admin** — all Member actions plus: create, modify, delete monitors; schedule one-off and recurring maintenance windows, delete a window that has not started and end a rule (D-051); view and manage alert contacts; manage API keys; download monthly reports on demand — within their organization only. Monthly reports go out automatically on the 1st (D-019, D-041); there is no schedule to set.
+  - **Global Admin** — all Org Admin actions across all organizations.
+- **Why:** As D-042. The user approved the scheduled maintenance page on 2026-12-03, with org admins who schedule and remove maintenance and members who only see it.
+- **Rejected:** As D-042; members scheduling maintenance (the user gave it to org admins only).
+- **Evidence:** docs/brief.md:17, src/web/auth/access.ts (`manage_maintenance`), test/web/access-matrix.test.ts
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-03

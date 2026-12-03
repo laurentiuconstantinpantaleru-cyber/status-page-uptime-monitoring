@@ -11,3 +11,13 @@
 - **Status:** open
 - **Blocks:** Surfacing `worker_faults` (D-015) to operators; there is no admin panel yet.
 - **Who answers:** user
+
+## Q-025 · May an org admin schedule a one-off window or a rule that starts in the past?
+- **Status:** open
+- **Blocks:** A check on the start of a new window or rule; today the page accepts any start (D-051), so a window placed over a past outage leaves it out of uptime and of a report not yet made.
+- **Who answers:** user
+
+## Q-026 · Do Delete and End rule on the maintenance page ask for confirmation first?
+- **Status:** open
+- **Blocks:** A confirmation page for the two actions; DESIGN.md asks destructive actions to confirm or offer undo, while the approved mock of DS-p26-admin-maintenance posts them at once (as built).
+- **Who answers:** user

@@ -19,7 +19,7 @@ const ADMIN_CSS = css('admin.css');
 const LOGIN_CSS = css('login.css');
 const ACK_CSS = css('ack.css');
 
-/** `admin`: the user may download reports (D-042), so Reports is linked; members never see it. */
+/** `admin`: the user may download reports (D-052), so Reports is linked; members never see it. */
 function adminHeader(current: 'monitors' | 'incidents' | 'maintenance' | 'reports', admin: boolean): HeaderView {
   return {
     brandHref: '/status',

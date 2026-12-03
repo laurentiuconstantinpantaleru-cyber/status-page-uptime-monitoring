@@ -28,7 +28,7 @@
 - **Rejected:** Requiring full calendar entry setup for routine short deploys.
 - **Evidence:** docs/survey-results.md:16
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-12-03
 
 ## D-013 · Alert payload structure: HTTP code, error cause, and time since last successful check
 - **Status:** approved
@@ -68,7 +68,7 @@
 - **Rejected:** Counting checks (a 1-minute and a 60-minute monitor would not be comparable); counting the days before a monitor existed as available; 100 % for a period that was all maintenance; rounding to the nearest (99.996 % would show 100.00 % despite downtime).
 - **Evidence:** src/shared/uptime.ts, test/shared/uptime.test.ts, src/web/views/docs/uptime.html
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-12-03
 
 ## D-031 · Recurring maintenance rules and the quick button's extension
 - **Status:** approved
@@ -78,7 +78,7 @@
 - **Rejected:** Generating rows in `maintenance_windows` from a job (a new job; stale rows after an edit); a full RRULE field or a recurrence library (daily and weekly do not need one); deleting a rule (would rewrite past uptime and monthly reports, D-019).
 - **Evidence:** src/shared/maintenance.ts, src/db/maintenance.ts, src/web/maintenance/store.ts, db/migrations/0006_maintenance_schedules.sql, test/shared/maintenance.test.ts
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-12-03
 
 ## D-032 · Incidents and uptime on the public status page
 - **Status:** approved

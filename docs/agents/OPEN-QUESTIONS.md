@@ -12,6 +12,8 @@
 ### [Admin](questions/admin.md)
 - Q-008 · How do users sign in to the admin interface? · _answered_
 - Q-019 · Where and how does the admin panel show worker_fault episodes?
+- Q-025 · May an org admin schedule a one-off window or a rule that starts in the past?
+- Q-026 · Do Delete and End rule on the maintenance page ask for confirmation first?
 
 ### [Api](questions/api.md)
 - Q-016 · Where do the API and status badge docs live? · _answered_

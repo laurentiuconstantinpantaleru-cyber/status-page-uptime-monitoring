@@ -1,5 +1,5 @@
 /**
- * The one place that turns a UTC `Date` into text for people (D-049): Romania time, `Europe/Bucharest`,
+ * The one place that turns a UTC `Date` into text for people (D-053, formerly D-049): Romania time, `Europe/Bucharest`,
  * with summer time by the time zone rules and its abbreviation, EET (UTC+2) or EEST (UTC+3).
  * Data, queries, uptime, days and months stay UTC; only what people read goes through here.
  * The JSON API keeps UTC ISO 8601 and never uses this.

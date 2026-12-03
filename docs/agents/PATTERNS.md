@@ -24,6 +24,7 @@
 - PATTERN-016 · A page image is a hand-drawn SVG file, inlined as a data URI in an `<img>` · candidate
 - PATTERN-017 · Mocks link one shared layout.css and keep only their own screen's styles · candidate
 - PATTERN-018 · An intro animation: decided in the head, once per tab, never hiding the state · candidate
+- PATTERN-019 · A time people type in Romania time goes through `romaniaToUtc`, refusing the skipped hour · candidate
 
 ---
 
@@ -105,6 +106,7 @@
 - **Example:** src/shared/maintenance.ts (`occurrences`), src/db/maintenance.ts (`loadMaintenance`), test/shared/maintenance.test.ts
 - **Why:** No job has to generate rows ahead of time, an edit or an end leaves no stale rows, and the expansion is tested with plain dates instead of a database (D-004).
 - **Source:** session 2026-11-26 · confidence medium
+- **Confirmed:** 2026-12-03
 
 ## PATTERN-010 · An admin route: a guard preHandler for the role, the organization in the SQL, 404 outside it
 - **Status:** candidate
@@ -122,7 +124,7 @@
 - **Example:** src/web/admin/routes.ts (`/admin/incidents/:id/updates`, `/admin/monitors/:id/maintenance`), src/web/admin/incidents.ts (`parseUpdate`), test/web/admin-incidents.test.ts
 - **Why:** Reloading after a post does not post again, and errors and success read the same with or without script.
 - **Source:** session 2026-11-26 · confidence medium
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-12-03
 
 ## PATTERN-012 · A JSON API route group: its own plugin, the key checked in onRequest, its own error handler
 - **Status:** candidate
@@ -172,6 +174,7 @@
 - **Example:** docs/design/mocks/layout.css, docs/design/mocks/DS-p26-docs.html
 - **Why:** A change to the shared layout is made once in the mocks, as in the code, instead of in every mock's copy.
 - **Source:** session 2026-12-02 · confidence medium
+- **Confirmed:** 2026-12-03
 
 ## PATTERN-018 · An intro animation: decided in the head, once per tab, never hiding the state
 - **Status:** candidate
@@ -181,3 +184,10 @@
 - **Why:** The class is set before the first paint, so nothing flickers; a reload or new data in the same tab does not replay it; and the state is never late or wrong for long.
 - **Source:** session 2026-12-02 · confidence medium
 
+## PATTERN-019 · A time people type in Romania time goes through `romaniaToUtc`, refusing the skipped hour
+- **Status:** candidate
+- **Use when:** A form takes a date and a time from people (maintenance windows, later perhaps report or alert settings).
+- **How:** Check the shapes (`YYYY-MM-DD` that round-trips, `HH:MM`) in a pure parser, then call `romaniaToUtc(date, time)` from `src/shared/time.ts`. Null means the time was skipped when summer time started: answer a field error that says so. An hour that repeats in October is read as the first (EEST). Store and compare the UTC `Date`; show it again through the formatters of the same file. A recurring rule takes the offset of its first day.
+- **Example:** src/shared/time.ts (`romaniaToUtc`), src/web/admin/maintenance.ts (`parseWindow`, `parseSchedule`), test/shared/time.test.ts
+- **Why:** One conversion for every form keeps D-053 true, and the two summer time edges are tested once instead of in every parser.
+- **Source:** session 2026-12-03 · confidence medium
