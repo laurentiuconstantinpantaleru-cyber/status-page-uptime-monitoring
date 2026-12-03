@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { MONITOR_A, ORG_A, fakeAdmin, get, harness, post, signIn, USERS, type Harness } from './admin-fake.js';
+import { MONITOR_A, MONITOR_RETIRED, ORG_A, fakeAdmin, get, harness, post, signIn, USERS, withRetired, type Harness } from './admin-fake.js';
 
 let h: Harness | undefined;
 afterEach(async () => {
@@ -95,6 +95,19 @@ describe('GET /admin/monitors (DS-p26-admin-monitors, D-037)', () => {
     expect(response.body).toContain('Nicio verificare încă');
   });
 
+  it('shows a retired monitor as Retras, without the maintenance menu; an org admin can still delete it (D-056)', async () => {
+    h = harness({ admin: withRetired() });
+    const response = await get(h.app, '/admin/monitors', await signIn(h.app, 'orgAdmin'));
+
+    expect(count(response.body, 'class="mon"')).toBe(2);
+    expect(response.body).toContain('<strong>Old archive</strong><code>http://archive.example/</code>');
+    expect(response.body).toContain('<span>Retras</span>');
+    expect(count(response.body, `action="/admin/monitors/${MONITOR_A}/maintenance"`)).toBe(3);
+    expect(response.body).not.toContain(`action="/admin/monitors/${MONITOR_RETIRED}/maintenance"`);
+    expect(response.body).not.toContain('Mentenanță<span class="visually-hidden"> pentru Old archive</span>');
+    expect(response.body).toContain(`href="/admin/monitors/${MONITOR_RETIRED}/delete"`);
+  });
+
   it('shows what the last action did', async () => {
     h = harness();
     const cookie = await signIn(h.app, 'member');
@@ -120,6 +133,16 @@ describe('POST /admin/monitors/:id/maintenance (D-012, D-037)', () => {
     const response = await post(h.app, `/admin/monitors/${MONITOR_A}/maintenance`, { minutes }, await signIn(h.app, 'member'));
 
     expect(response.statusCode).toBe(400);
+    expect(h.admin.maintenance).toEqual([]);
+  });
+});
+
+describe('POST /admin/monitors/:id/maintenance on a retired monitor (D-056)', () => {
+  it('answers 404 and starts nothing', async () => {
+    h = harness({ admin: withRetired() });
+    const response = await post(h.app, `/admin/monitors/${MONITOR_RETIRED}/maintenance`, { minutes: '30' }, await signIn(h.app, 'member'));
+
+    expect(response.statusCode).toBe(404);
     expect(h.admin.maintenance).toEqual([]);
   });
 });

@@ -171,7 +171,7 @@ export class MySqlStore implements WorkerStore {
   async listMonitors(): Promise<MonitorRow[]> {
     const [rows] = await this.pool.query<RowDataPacket[]>(
       `SELECT id, url, interval_minutes, expected_status, timeout_ms, keyword, check_tls, latency_threshold_ms
-       FROM monitors ORDER BY id`,
+       FROM monitors WHERE retired_at IS NULL ORDER BY id`,
     );
     return rows.map((r) => ({
       id: Number(r.id),

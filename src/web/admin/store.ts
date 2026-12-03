@@ -21,6 +21,8 @@ export interface AdminMonitor {
   intervalMinutes: number;
   status: Status;
   lastCheck: { checkedAt: Date; latencyMs: number | null } | null;
+  /** Taken out of monitoring (D-056): listed, but not checked and not open to maintenance. */
+  retired: boolean;
 }
 
 export interface AdminGroup {
@@ -60,7 +62,7 @@ export interface AdminStore {
   /** The name shown above the page heading. */
   organizationName(id: number): Promise<string | null>;
   monitors(orgId: number | null, now: Date): Promise<AdminGroup[]>;
-  monitor(id: number, orgId: number | null): Promise<{ id: number; name: string } | null>;
+  monitor(id: number, orgId: number | null): Promise<{ id: number; name: string; retired: boolean } | null>;
   startQuickMaintenance(monitorId: number, minutes: number, userId: number): Promise<void>;
   /** Deletes the monitor with its checks, incidents and maintenance, and bumps the status version. */
   deleteMonitor(id: number): Promise<void>;
@@ -118,7 +120,7 @@ export function mysqlAdminStore(pool: Pool, clock: Clock): AdminStore {
     async monitors(orgId, now) {
       const org = orgFilter(orgId, 'm.organization_id');
       const [monitors] = await pool.query<RowDataPacket[]>(
-        `SELECT m.id, m.name, m.url, m.interval_minutes, m.latency_threshold_ms, m.created_at, o.id AS org_id, o.name AS org_name,
+        `SELECT m.id, m.name, m.url, m.interval_minutes, m.latency_threshold_ms, m.created_at, m.retired_at, o.id AS org_id, o.name AS org_name,
                 EXISTS (SELECT 1 FROM incidents i WHERE i.monitor_id = m.id AND i.resolved_at IS NULL) AS has_open
          FROM monitors m JOIN organizations o ON o.id = m.organization_id
          WHERE 1 = 1${org.sql}
@@ -160,6 +162,7 @@ export function mysqlAdminStore(pool: Pool, clock: Clock): AdminStore {
         }, now);
         groups[groups.length - 1].monitors.push({
           id, name: row.name as string, url: row.url as string, intervalMinutes: Number(row.interval_minutes), status, lastCheck: last,
+          retired: row.retired_at !== null,
         });
       }
       return groups;
@@ -167,8 +170,8 @@ export function mysqlAdminStore(pool: Pool, clock: Clock): AdminStore {
 
     async monitor(id, orgId) {
       const org = orgFilter(orgId, 'organization_id');
-      const [rows] = await pool.query<RowDataPacket[]>(`SELECT id, name FROM monitors WHERE id = ?${org.sql}`, [id, ...org.values]);
-      return rows[0] ? { id: Number(rows[0].id), name: rows[0].name as string } : null;
+      const [rows] = await pool.query<RowDataPacket[]>(`SELECT id, name, retired_at FROM monitors WHERE id = ?${org.sql}`, [id, ...org.values]);
+      return rows[0] ? { id: Number(rows[0].id), name: rows[0].name as string, retired: rows[0].retired_at !== null } : null;
     },
 
     async startQuickMaintenance(monitorId, minutes, userId) {

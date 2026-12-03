@@ -122,8 +122,9 @@ async function loadMonthIn(db: Queryable, orgId: number, year: number, month: nu
   if (!orgs[0]) return null;
   const { from, to } = utcMonth(year, month);
   const [monitors] = await db.query<RowDataPacket[]>(
-    'SELECT id, name, url, created_at FROM monitors WHERE organization_id = ? ORDER BY id',
-    [orgId],
+    // A retired monitor is listed for a month that starts before it was retired (D-056).
+    'SELECT id, name, url, created_at FROM monitors WHERE organization_id = ? AND (retired_at IS NULL OR retired_at > ?) ORDER BY id',
+    [orgId, from],
   );
   const ids = monitors.map((m) => Number(m.id));
   const none = [[] as RowDataPacket[]] as const;

@@ -493,6 +493,7 @@ Content-Type: application/json
       delete: 'Șterge',
       started: (name: string, n: number) => `Mentenanță pornită pentru ${name}: alertele sunt oprite ${minutes(n)}.`,
       deleted: (name: string) => `Monitorul ${name} a fost șters.`,
+      retired: 'Retras',
     },
     deleteMonitor: {
       title: 'Șterge monitorul',

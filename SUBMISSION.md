@@ -68,12 +68,15 @@ Detaliile sunt în `INTERVIEW.md`, `MONITORS.md` și `docs/survey-results.md`.
   la 5 minute.
 - **Proprietari de aplicații (colegi):** un formular online cu 10 întrebări, 4 respondenți
   (`INTERVIEW.md`). Este un formular, nu 3 interviuri față în față.
-- **Proiecte ale colegilor:** 11 confirmate (`MONITORS.md`, „Student Projects (11/10
+- **Proiecte ale colegilor:** 11 monitorizate (`MONITORS.md`, „Student Projects (11/10
   Confirmed)”), în migrările `db/migrations/0011_seed_student_projects.sql`,
-  `0013_seed_more_student_projects.sql`, `0015_seed_student_projects_unispace_camin_arhivar.sql`
-  și `0017_seed_student_projects_fidelizare_voluntrack.sql`. Din 03.12.2026 fiecare proiect e o
-  organizație proprie, cu pagina `/status/<slug>` și doar alertele lui
-  (`0018_student_projects_own_organizations.sql`, D-054).
+  `0013_seed_more_student_projects.sql`, `0015_seed_student_projects_unispace_camin_arhivar.sql`,
+  `0017_seed_student_projects_fidelizare_voluntrack.sql` și
+  `0019_seed_student_project_p21_facturare.sql` (P21 Facturare, acord pe 03.12.2026). Din 03.12.2026
+  fiecare proiect e o organizație proprie, cu pagina `/status/<slug>` și doar alertele lui
+  (`0018_student_projects_own_organizations.sql`, D-054). Arhivar e retras pe 03.12.2026: nu mai e
+  verificat și nu mai apare pe pagina publică, dar istoricul lui rămâne (`0021_retire_arhivar.sql`,
+  D-056; `MONITORS.md`, „Retrase”).
 
 ## Variabilele mele
 
@@ -90,7 +93,7 @@ Detaliile sunt în `INTERVIEW.md`, `MONITORS.md` și `docs/survey-results.md`.
 
 | # | Cerință | Stare | Dovadă |
 |---|---|---|---|
-| 1 | Minim 12 monitoare reale rulează pe live de minim 14 zile; status page-ul public e accesibil | **PARTIAL** | Live din **30.11.2026, ~17:55 (UTC+2)** pe https://status.up-time.dev/status (AWS EC2); cele 14 zile se împlinesc pe 14.12.2026. Pe live rulează 8 monitoare reale; cele 3 adăugate pe 02.12.2026 și cele 2 adăugate pe 03.12.2026 intră la următorul deploy. `MONITORS.md`: 13 monitoare reale cu acord (`db/migrations/0002_seed_local_businesses.sql`, `0011_seed_student_projects.sql`, `0013_seed_more_student_projects.sql`, `0015_seed_student_projects_unispace_camin_arhivar.sql`, `0017_seed_student_projects_fidelizare_voluntrack.sql`). Pagina publică: `GET /status` pentru toate organizațiile publice și `GET /status/<slug>` pentru una (D-046; `src/web/app.ts`, test `test/web/status-page.test.ts:114` „shows the 90- and 30-day uptime of each component…” și `GET /status/:slug (D-046)` în același fișier), commit `1d7b4ac` |
+| 1 | Minim 12 monitoare reale rulează pe live de minim 14 zile; status page-ul public e accesibil | **PARTIAL** | Live din **30.11.2026, ~17:55 (UTC+2)** pe https://status.up-time.dev/status (AWS EC2); cele 14 zile se împlinesc pe 14.12.2026. Pe live rulează 8 monitoare reale; cele 3 adăugate pe 02.12.2026 și cele 3 adăugate pe 03.12.2026 intră la următorul deploy, iar Arhivar (adăugat pe 02.12.2026) e retras pe 03.12.2026. `MONITORS.md`: 13 monitoare reale cu acord (2 firme locale și 11 proiecte ale colegilor; `db/migrations/0002_seed_local_businesses.sql`, `0011_seed_student_projects.sql`, `0013_seed_more_student_projects.sql`, `0015_seed_student_projects_unispace_camin_arhivar.sql`, `0017_seed_student_projects_fidelizare_voluntrack.sql`, `0019_seed_student_project_p21_facturare.sql`; Arhivar retras în `0021_retire_arhivar.sql`, D-056). Pagina publică: `GET /status` pentru toate organizațiile publice și `GET /status/<slug>` pentru una (D-046; `src/web/app.ts`, test `test/web/status-page.test.ts:114` „shows the 90- and 30-day uptime of each component…” și `GET /status/:slug (D-046)` în același fișier), commit `1d7b4ac` |
 | 2 | Un incident real (sau provocat) detectat, alertat pe Telegram și închis automat | **OK** | Detectarea și închiderea automată: `test/worker/worker.test.ts:102` „opens an incident after 2 confirmed failures and resolves it after 2 successes”, commit `476f3a3`. Alertarea pe email și Telegram, o dată la deschidere și o dată la rezolvare: `test/web/alerts.test.ts:113`, `:131`, `:187`; cererea `sendMessage`: `test/web/telegram.test.ts:19`; commit `94ff6c9`. **Pe live, incident provocat:** monitorul „Incident drill” (organizația de test „Uptime test”, endpoint care răspunde HTTP 500) a fost detectat și alertat pe Telegram la 30.11.2026, 16:59 UTC (`[DOWN] Incident drill: Server errors (5xx)`), apoi închis automat pe 30.11.2026: în baza de pe live incidentul are `resolved_at` completat și alerta `resolved` trimisă, iar mesajul de rezolvare (`[RESOLVED] Incident drill is up again`) a venit pe Telegram. Alertele pe email nu sunt active pe live: SMTP (`SMTP_URL`, `MAIL_FROM`) nu e configurat |
 | 3 | Calculul de uptime cu mentenanță și incidente peste granița lunii are minim 5 teste | **OK** | `test/shared/uptime.test.ts`: 12 teste `uptime`, între care `:30` „counts for November only the part of a crossing incident outside maintenance: (719 - 1) / 719”, `:37` (aceeași întâmplare pe octombrie), `:44`, `:55`, `:67` (mentenanță suprapusă), `:81` (fereastră recurentă peste miezul nopții), `:159` (30 de zile peste granița lunii). Cod: `src/shared/uptime.ts`, commit `40da385` |
 | 4 | Scheduler-ul nu driftează și nu suprapune (test cu timp simulat) | **OK** | `test/worker/scheduler.test.ts:41` „runs a 1-minute monitor exactly 60 times in an hour”, `:51` „keeps every start on the grid when checks take 40 seconds”, `:61` „skips a slot while the previous check of the monitor still runs”, `:86` „runs 300 1-minute monitors 60 times each in an hour…”. `FakeClock` în `src/shared/clock.ts` (PATTERN-001), commit `476f3a3` |
@@ -107,7 +110,6 @@ Detaliile sunt în `INTERVIEW.md`, `MONITORS.md` și `docs/survey-results.md`.
 
 - **14 zile live.** Live-ul a pornit pe 30.11.2026, ~17:55 (UTC+2); cele 14 zile se împlinesc pe
   14.12.2026.
-- **10 proiecte ale colegilor.** 9 din 10 au acord și sunt în migrări; ultimul lipsește (`MONITORS.md`).
 - **Alerte pe email (PARTIAL).** SMTP (`SMTP_URL`, `MAIL_FROM`) nu e configurat pe live, deci
   alertele pe email nu sunt active acolo; contactele de email își primesc alertele abia după ce
   SMTP e setat (D-044). Tot fără SMTP, rapoartele lunare nu pleacă pe email; se descarcă din

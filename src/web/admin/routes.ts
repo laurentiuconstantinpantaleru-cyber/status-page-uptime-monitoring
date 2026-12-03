@@ -180,7 +180,7 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminDeps, clock
   app.post('/admin/monitors/:id/maintenance', { preHandler: guard('maintenance') }, async (request, reply) => {
     const id = idOf(request);
     const monitor = id === null ? null : await store.monitor(id, scopeOf(user(request)));
-    if (!monitor) return notFound(reply);
+    if (!monitor || monitor.retired) return notFound(reply); // no maintenance for a retired monitor (D-056)
     const minutes = fieldsOf(request).minutes;
     if (!QUICK_MINUTES.includes(minutes)) return plain(reply, 400, E.quickMinutes);
     await store.startQuickMaintenance(monitor.id, Number(minutes), user(request).id);
@@ -216,7 +216,11 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminDeps, clock
     const now = clock.now();
     const view = { org: await orgLine(u), everyOrg: scope === null, admin: can(u, 'manage_maintenance'), now, ...forms };
     try {
-      const [items, monitors] = await Promise.all([store.maintenanceList(scope, now), store.monitors(scope, now)]);
+      const [items, groups] = await Promise.all([store.maintenanceList(scope, now), store.monitors(scope, now)]);
+      // The forms offer no retired monitor (D-056).
+      const monitors = groups
+        .map((g) => ({ ...g, monitors: g.monitors.filter((m) => !m.retired) }))
+        .filter((g) => g.monitors.length > 0);
       return html(reply, code, renderMaintenance({ ...view, items, monitors, notice: notice(items) }));
     } catch (error) {
       request.log.error(error, 'maintenance could not load');
@@ -229,7 +233,8 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminDeps, clock
   const formMonitor = async (fields: Fields, u: SignedInUser) => {
     const raw = typeof fields.monitor_id === 'string' ? fields.monitor_id.trim() : '';
     if (!ID.test(raw)) return null;
-    return (await store.monitor(Number(raw), scopeOf(u))) ?? 'not-found';
+    const monitor = await store.monitor(Number(raw), scopeOf(u));
+    return monitor && !monitor.retired ? monitor : 'not-found';
   };
 
   app.get<{ Querystring: { scheduled?: string; added?: string; deleted?: string; ended?: string } }>(

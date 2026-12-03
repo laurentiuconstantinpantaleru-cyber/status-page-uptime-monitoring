@@ -31,12 +31,14 @@
 <% if (it.admin) { %>
           <button class="pill" type="button" disabled><%= it.t.admin.monitors.edit %><span class="visually-hidden"> <%= m.name %> <%= it.t.admin.monitors.comingSoon %></span></button>
 <% } %>
+<% if (!m.retired) { %>
           <details class="maint"><summary class="pill"><%= it.t.admin.monitors.maintenance %><span class="visually-hidden"> <%= it.t.admin.monitors.forName %> <%= m.name %></span></summary>
             <div class="maint-panel card"><p><%= it.t.admin.monitors.pauseFor %></p>
 <% [15, 30, 60].forEach(function (n) { %>
               <form method="post" action="/admin/monitors/<%= m.id %>/maintenance"><button type="submit" name="minutes" value="<%= n %>"><%= it.t.admin.monitors.minutes(n) %></button></form>
 <% }) %>
             </div></details>
+<% } %>
 <% if (it.admin) { %>
           <a class="pill" href="/admin/monitors/<%= m.id %>/delete"><%= it.t.admin.monitors.delete %><span class="visually-hidden"> <%= m.name %></span></a>
 <% } %>

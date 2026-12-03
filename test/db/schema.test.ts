@@ -115,6 +115,8 @@ describe.skipIf(!url)('MySQL schema', () => {
       '0017_seed_student_projects_fidelizare_voluntrack.sql',
       '0018_student_projects_own_organizations.sql',
       '0019_seed_student_project_p21_facturare.sql',
+      '0020_monitor_retired_at.sql',
+      '0021_retire_arhivar.sql',
     ]);
 
     const applied = await rows<{ version: string; applied_at: Date }>(
@@ -326,7 +328,10 @@ describe.skipIf(!url)('MySQL schema', () => {
       );
       expect(remaining).toBe(0);
       for (const p of PROJECTS) {
-        expect(await orgOf(p.slug)).toMatchObject({ is_public: 1, escalation_timeout_minutes: student.escalation_timeout_minutes });
+        // Arhivar is retired by 0021, which also takes its page down (D-056).
+        expect(await orgOf(p.slug)).toMatchObject({
+          is_public: p.slug === 'arhivar' ? 0 : 1, escalation_timeout_minutes: student.escalation_timeout_minutes,
+        });
       }
     });
 
@@ -1026,8 +1031,8 @@ describe.skipIf(!url)('MySQL schema', () => {
       const all = await store.monitors(null, NOW);
       expect(all.map((g) => g.organization)).toEqual(expect.arrayContaining(['Auth A', 'Auth B']));
       expect(await store.monitor(down, orgB)).toBeNull();
-      expect(await store.monitor(down, orgA)).toEqual({ id: down, name: 'Admin down' });
-      expect(await store.monitor(down, null)).toEqual({ id: down, name: 'Admin down' });
+      expect(await store.monitor(down, orgA)).toEqual({ id: down, name: 'Admin down', retired: false });
+      expect(await store.monitor(down, null)).toEqual({ id: down, name: 'Admin down', retired: false });
     });
 
     it('deletes a monitor with its incidents and bumps the status version', async () => {
@@ -1706,6 +1711,164 @@ describe.skipIf(!url)('MySQL schema', () => {
       expect((await stored('check_rollups_daily')).filter((r) => r.monitor === a && r.at === '2026-12-25T00:00:00.000Z')).toEqual([
         { monitor: a, at: '2026-12-25T00:00:00.000Z', checks: 2, failed: 0, latencyCount: 2, latencySum: 160, latencyMax: 90, first: '2026-12-25T08:00:00.000Z' },
       ]);
+    });
+  });
+
+  describe('retired monitors (D-056)', () => {
+    const NOW = new Date('2026-12-03T12:00:00.000Z');
+    const RETIRED = new Date('2026-11-15T00:00:00.000Z');
+    const ARHIVAR = 'http://arhivar.swedencentral.cloudapp.azure.com/';
+    const RETIRE = '0021_retire_arhivar.sql';
+    const runRetire = async () => conn.query(await readFile(join(MIGRATIONS_DIR, RETIRE), 'utf8'));
+    let pool: ReturnType<typeof createPool>;
+    let org: number;
+    let live: number;
+    let old: number;
+    let oldIncident: number;
+    let resolvedIncident: number;
+
+    beforeAll(async () => {
+      pool = createPool(url!);
+      org = await insertId(conn, 'INSERT INTO organizations (slug, name, created_at, updated_at) VALUES (?, ?, ?, ?)', ['retired-org', 'Retired Org', T0, T0]);
+      const monitor = (name: string, siteUrl: string, retiredAt: Date | null) =>
+        insertId(
+          conn,
+          `INSERT INTO monitors (organization_id, name, url, timeout_ms, check_tls, retired_at, created_at, updated_at)
+           VALUES (?, ?, ?, 10000, 1, ?, ?, ?)`,
+          [org, name, siteUrl, retiredAt, T0, T0],
+        );
+      live = await monitor('Live site', 'https://live.retired.example/', null);
+      old = await monitor('Old site', 'https://old.retired.example/', RETIRED);
+      for (const id of [live, old]) {
+        await conn.query(
+          "INSERT INTO checks (monitor_id, worker_id, checked_at, kind, outcome, latency_ms, tls_expires_at) VALUES (?, ?, ?, 'scheduled', 'up', 100, ?)",
+          [id, workerId, new Date('2026-11-10T00:00:00.000Z'), new Date('2027-01-01T00:00:00.000Z')],
+        );
+      }
+      const contact = await insertId(
+        conn,
+        "INSERT INTO alert_contacts (organization_id, name, channel, address, priority, created_at) VALUES (?, 'Owner', 'telegram', '300', 'primary', ?)",
+        [org, T0],
+      );
+      oldIncident = await insertId(conn, "INSERT INTO incidents (monitor_id, started_at, cause) VALUES (?, ?, 'timeout')", [old, RETIRED]);
+      resolvedIncident = await insertId(conn, "INSERT INTO incidents (monitor_id, started_at, resolved_at, cause) VALUES (?, ?, ?, 'timeout')", [
+        old, new Date('2026-11-14T00:00:00.000Z'), RETIRED,
+      ]);
+      await conn.query("INSERT INTO incident_alerts (incident_id, kind, contact_id, created_at, sent_at) VALUES (?, 'opened', ?, ?, ?)", [
+        resolvedIncident, contact, T0, T0,
+      ]);
+    });
+
+    afterAll(async () => {
+      await pool?.end();
+    });
+
+    it('the worker schedules only the monitors that are not retired', async () => {
+      const ids = (await new MySqlStore(pool).listMonitors()).map((m) => m.id);
+      expect(ids).toContain(live);
+      expect(ids).not.toContain(old);
+    });
+
+    it('the status pages leave a retired monitor out', async () => {
+      const page = await loadStatusData(pool, NOW, 'retired-org');
+      expect(page?.groups.flatMap((g) => g.monitors.map((m) => m.name))).toEqual(['Live site']);
+      const all = await loadStatusData(pool, NOW);
+      expect(all?.groups.flatMap((g) => g.monitors.map((m) => m.name))).not.toContain('Old site');
+    });
+
+    it('the API lists only the monitors that are not retired, and the badge finds no retired one', async () => {
+      const api = mysqlApiStore(pool, new FakeClock(NOW));
+      expect((await api.monitors(org, NOW)).map((m) => m.name)).toEqual(['Live site']);
+      expect(await api.monitorStatus(old, NOW)).toBeNull();
+      expect(await api.monitorStatus(live, NOW)).not.toBeNull();
+    });
+
+    it('the admin still lists a retired monitor, marked retired', async () => {
+      const admin = mysqlAdminStore(pool, new FakeClock(NOW));
+      const [group] = await admin.monitors(org, NOW);
+      expect(group.monitors.map((m) => [m.name, m.retired])).toEqual([['Live site', false], ['Old site', true]]);
+      expect(await admin.monitor(old, org)).toEqual({ id: old, name: 'Old site', retired: true });
+      expect(await admin.monitor(live, org)).toEqual({ id: live, name: 'Live site', retired: false });
+    });
+
+    it('sends no incident alert and no TLS warning for a retired monitor', async () => {
+      const alerts = mysqlAlertStore(pool);
+      expect((await alerts.openIncidents()).map((i) => i.id)).not.toContain(oldIncident);
+      expect((await alerts.resolvedIncidents()).map((i) => i.id)).not.toContain(resolvedIncident);
+      const certificates = (await mysqlTlsWarningStore(pool).certificates()).map((c) => c.monitorId);
+      expect(certificates).toContain(live);
+      expect(certificates).not.toContain(old);
+    });
+
+    it('a monthly report lists a retired monitor only for a month that starts before it was retired', async () => {
+      const reports = mysqlReportStore(pool);
+      expect((await reports.loadMonth(org, 2026, 11, NOW))?.monitors.map((m) => m.name)).toEqual(['Live site', 'Old site']);
+      expect((await reports.loadMonth(org, 2026, 12, NOW))?.monitors.map((m) => m.name)).toEqual(['Live site']);
+    });
+
+    describe('Arhivar (0021)', () => {
+      it('is retired, its organization is not public, and its history stays', async () => {
+        const [arhivar] = await rows<{ id: number; retired_at: Date | null; is_public: number }>(
+          conn,
+          'SELECT m.id, m.retired_at, o.is_public FROM monitors m JOIN organizations o ON o.id = m.organization_id WHERE m.url = ?',
+          [ARHIVAR],
+        );
+        expect(arhivar.retired_at).toBeInstanceOf(Date);
+        expect(arhivar.is_public).toBe(0);
+        expect(await loadStatusData(pool, NOW, 'arhivar')).toBeNull();
+      });
+
+      it('closes the open incident at the retirement with no resolved alert, keeps the history, and a second run changes nothing', async () => {
+        const [[{ id }]] = await conn.query<RowDataPacket[]>('SELECT id FROM monitors WHERE url = ?', [ARHIVAR]);
+        const arhivar = Number(id);
+        const [[{ org_id: arhivarOrg }]] = await conn.query<RowDataPacket[]>('SELECT organization_id AS org_id FROM monitors WHERE id = ?', [arhivar]);
+        await conn.query('UPDATE monitors SET retired_at = NULL WHERE id = ?', [arhivar]);
+        await conn.query('UPDATE organizations SET is_public = TRUE WHERE id = ?', [arhivarOrg]);
+        const contact = await insertId(
+          conn,
+          "INSERT INTO alert_contacts (organization_id, name, channel, address, priority, created_at) VALUES (?, 'Owner', 'telegram', '400', 'primary', ?)",
+          [arhivarOrg, T0],
+        );
+        const check = await insertId(
+          conn,
+          "INSERT INTO checks (monitor_id, worker_id, checked_at, kind, outcome) VALUES (?, ?, ?, 'scheduled', 'down')",
+          [arhivar, workerId, new Date('2026-11-30T10:00:00.000Z')],
+        );
+        const incident = await insertId(conn, "INSERT INTO incidents (monitor_id, started_at, cause) VALUES (?, ?, 'timeout')", [
+          arhivar, new Date('2026-11-30T10:00:00.000Z'),
+        ]);
+        await conn.query("INSERT INTO incident_alerts (incident_id, kind, contact_id, created_at, sent_at) VALUES (?, 'opened', ?, ?, ?)", [
+          incident, contact, T0, T0,
+        ]);
+        await conn.query(
+          `INSERT INTO check_rollups_daily (monitor_id, day, checks, failed, latency_count, latency_sum_ms, latency_max_ms, first_checked_at)
+           VALUES (?, '2026-12-02', 288, 0, 288, 28800, 200, '2026-12-02 00:00:00')`,
+          [arhivar],
+        );
+
+        await runRetire();
+        const [first] = await rows<{ retired_at: Date }>(conn, 'SELECT retired_at FROM monitors WHERE id = ?', [arhivar]);
+        await runRetire();
+
+        const [after] = await rows<{ retired_at: Date; is_public: number }>(
+          conn,
+          'SELECT m.retired_at, o.is_public FROM monitors m JOIN organizations o ON o.id = m.organization_id WHERE m.id = ?',
+          [arhivar],
+        );
+        expect(first.retired_at).toBeInstanceOf(Date);
+        expect(after).toEqual({ retired_at: first.retired_at, is_public: 0 });
+        const [closed] = await rows<{ resolved_at: Date }>(conn, 'SELECT resolved_at FROM incidents WHERE id = ?', [incident]);
+        expect(closed.resolved_at).toEqual(first.retired_at);
+        const [[kept]] = await conn.query<RowDataPacket[]>(
+          `SELECT (SELECT COUNT(*) FROM checks WHERE id = ?) AS checks,
+                  (SELECT COUNT(*) FROM check_rollups_daily WHERE monitor_id = ?) AS rollups,
+                  (SELECT COUNT(*) FROM incident_alerts WHERE incident_id = ? AND kind = 'opened') AS opened,
+                  (SELECT COUNT(*) FROM incident_alerts WHERE incident_id = ? AND kind = 'resolved') AS resolved`,
+          [check, arhivar, incident, incident],
+        );
+        expect(kept).toEqual({ checks: 1, rollups: 1, opened: 1, resolved: 0 });
+        expect((await mysqlAlertStore(pool).resolvedIncidents()).map((i) => i.id)).not.toContain(incident);
+      });
     });
   });
 });

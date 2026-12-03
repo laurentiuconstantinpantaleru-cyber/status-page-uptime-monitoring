@@ -8,6 +8,7 @@
 ## Terms
 
 - **Monitor**: An automated check configuration targeting a single URL or service with specified interval, expected status code, timeout, and optional keyword. _Avoid: probe target, ping item._
+- **Retired monitor**: A monitor taken out of monitoring (D-056): no longer checked, alerted or shown publicly, its history kept. _Avoid: disabled, paused, deleted monitor._
 - **Incident**: A confirmed downtime or degradation event with a start time, end time, recorded root cause, and optional operator updates. _Avoid: outage ticket, bug._
 - **Check / Probe**: A single execution of an HTTP/TLS check by a worker against a monitor target. _Avoid: ping, query._
 - **Worker**: An independent check process responsible for executing probes and reporting raw outcomes. _Avoid: agent, bot._

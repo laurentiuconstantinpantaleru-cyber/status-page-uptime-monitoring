@@ -79,3 +79,13 @@
 - **Evidence:** db/migrations/0018_student_projects_own_organizations.sql, test/db/schema.test.ts
 - **Source:** user · confidence high
 - **Confirmed:** 2026-12-03
+
+## D-056 · Retired monitors
+- **Status:** approved
+- **Date:** 2026-12-03
+- **Rule:** `monitors.retired_at DATETIME(3) NULL` marks a monitor taken out of monitoring. A retired monitor is not scheduled by the worker, is left out of `/status`, `/status/<slug>`, the API's monitor list and the badge (404), gets no incident alerts and no TLS warnings, and cannot get maintenance. Its checks, incidents, alerts and roll-ups stay. A monthly report lists it only for a month that starts before `retired_at`. `/admin/monitors` still lists it, labelled "Retras", without the maintenance menu. A monitor is retired only by a migration, which sets `retired_at = COALESCE(retired_at, UTC_TIMESTAMP(3))` (a second run changes nothing) and closes its open incident at `retired_at`, with no resolved alert. Migration 0020 adds the column; 0021 retires Arhivar by url and sets the organization `arhivar` to `is_public = FALSE`.
+- **Why:** The user asked on 2026-12-03 to take Arhivar out of monitoring without losing its checks, incidents and roll-ups; the only way to stop a monitor was `DELETE`, which removes its history. Approved with the recommendation to close an open incident without a resolved alert.
+- **Rejected:** Deleting the monitor (loses its history); only making its organization not public (the worker would keep checking it); a "Retrage" button in the admin (not asked, kept as a suggestion).
+- **Evidence:** db/migrations/0020_monitor_retired_at.sql, db/migrations/0021_retire_arhivar.sql, test/db/schema.test.ts
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-03

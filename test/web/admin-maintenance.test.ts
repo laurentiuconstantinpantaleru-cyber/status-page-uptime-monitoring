@@ -3,7 +3,7 @@ import { parseSchedule, parseWindow } from '../../src/web/admin/maintenance.js';
 import { occurrences } from '../../src/shared/maintenance.js';
 import { uptime } from '../../src/shared/uptime.js';
 import {
-  HOST, MONITOR_A, NOW, SCHEDULE_A, WINDOW_IN_PROGRESS, WINDOW_OTHER_ORG, WINDOW_UPCOMING, fakeAdmin, form, get, harness, post, signIn,
+  HOST, MONITOR_A, MONITOR_RETIRED, NOW, SCHEDULE_A, WINDOW_IN_PROGRESS, WINDOW_OTHER_ORG, WINDOW_UPCOMING, fakeAdmin, form, get, harness, post, signIn, withRetired,
   type Harness,
 } from './admin-fake.js';
 
@@ -159,6 +159,14 @@ describe('GET /admin/maintenance (DS-p26-admin-maintenance)', () => {
     expect(response.body).toContain('value="2026-11-26"');
   });
 
+  it('offers no retired monitor in the forms (D-056)', async () => {
+    h = harness({ admin: withRetired() });
+    const response = await get(h.app, '/admin/maintenance', await signIn(h.app, 'orgAdmin'));
+
+    expect(response.body).toContain(`<option value="${MONITOR_A}">Bookings API</option>`);
+    expect(response.body).not.toContain('Old archive');
+  });
+
   it('shows a global admin every organization, the monitors grouped by organization', async () => {
     h = harness();
     const response = await get(h.app, '/admin/maintenance', await signIn(h.app, 'global'));
@@ -217,6 +225,14 @@ describe('POST /admin/maintenance/windows', () => {
   it("answers 404 for another organization's monitor", async () => {
     h = harness();
     const response = await post(h.app, '/admin/maintenance/windows', { ...ONE_OFF, monitor_id: '11' }, await signIn(h.app, 'orgAdmin'));
+
+    expect(response.statusCode).toBe(404);
+    expect(h.admin.windows).toHaveLength(3);
+  });
+
+  it('answers 404 for a retired monitor and saves nothing (D-056)', async () => {
+    h = harness({ admin: withRetired() });
+    const response = await post(h.app, '/admin/maintenance/windows', { ...ONE_OFF, monitor_id: String(MONITOR_RETIRED) }, await signIn(h.app, 'orgAdmin'));
 
     expect(response.statusCode).toBe(404);
     expect(h.admin.windows).toHaveLength(3);

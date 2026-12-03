@@ -15,7 +15,8 @@ const INCIDENT_COLUMNS = `
   i.started_at, i.resolved_at, i.acknowledged_at, o.escalation_timeout_minutes,
   (SELECT MAX(c.checked_at) FROM checks c WHERE c.monitor_id = i.monitor_id AND c.outcome = 'up') AS last_success_at,
   (SELECT MIN(a.sent_at) FROM incident_alerts a WHERE a.incident_id = i.id AND a.kind = 'opened') AS opened_sent_at`;
-const INCIDENT_FROM = 'FROM incidents i JOIN monitors m ON m.id = i.monitor_id JOIN organizations o ON o.id = m.organization_id';
+// A retired monitor gets no alerts (D-056).
+const INCIDENT_FROM = 'FROM incidents i JOIN monitors m ON m.id = i.monitor_id AND m.retired_at IS NULL JOIN organizations o ON o.id = m.organization_id';
 
 const toIncident = (r: RowDataPacket): AlertIncident => ({
   id: Number(r.id),
@@ -123,7 +124,7 @@ export function mysqlTlsWarningStore(pool: Pool): TlsWarningStore {
                   (SELECT c.tls_expires_at FROM checks c WHERE c.monitor_id = m.id AND c.tls_expires_at IS NOT NULL
                    ORDER BY c.checked_at DESC LIMIT 1) AS tls_expires_at
            FROM monitors m JOIN organizations o ON o.id = m.organization_id
-           WHERE m.check_tls = TRUE) AS t
+           WHERE m.check_tls = TRUE AND m.retired_at IS NULL) AS t
          WHERE t.tls_expires_at IS NOT NULL ORDER BY t.id`,
       );
       return rows.map((r) => ({

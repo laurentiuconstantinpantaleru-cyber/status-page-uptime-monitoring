@@ -40,7 +40,8 @@ export function mysqlApiStore(pool: Pool, clock: Clock): ApiStore {
   const admin = mysqlAdminStore(pool, clock);
   const flat = async (orgId: number | null, now: Date): Promise<ApiMonitor[]> =>
     (await admin.monitors(orgId, now)).flatMap((g) =>
-      g.monitors.map(({ id, name, url, intervalMinutes, status }) => ({ id, name, url, intervalMinutes, status })));
+      // A retired monitor is not in the API or the badge (D-056).
+      g.monitors.filter((m) => !m.retired).map(({ id, name, url, intervalMinutes, status }) => ({ id, name, url, intervalMinutes, status })));
 
   return {
     async keyByPublicId(publicId) {

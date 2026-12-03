@@ -31,7 +31,7 @@ export async function loadStatusData(db: Queryable, now: Date, slug?: string): P
   const [monitors] = await db.query<RowDataPacket[]>(
     `SELECT m.id, m.name, m.created_at, m.latency_threshold_ms, o.id AS org_id, o.name AS org_name
      FROM monitors m JOIN organizations o ON o.id = m.organization_id
-     WHERE o.is_public${slug === undefined ? '' : ' AND o.slug = ?'}
+     WHERE o.is_public AND m.retired_at IS NULL${slug === undefined ? '' : ' AND o.slug = ?'}
      ORDER BY o.id, m.id`,
     slug === undefined ? [] : [slug],
   );

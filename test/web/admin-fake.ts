@@ -21,6 +21,8 @@ const HASH = await hashPassword(PASSWORD);
 export const ORG_A = 1;
 export const ORG_B = 2;
 export const MONITOR_A = 10;
+/** A retired monitor of ORG_A (D-056), only in `withRetired()`. */
+export const MONITOR_RETIRED = 12;
 export const INCIDENT_A = 20;
 /** Maintenance of MONITOR_A: a one-off window that has not started, a quick one in progress, a daily rule. */
 export const WINDOW_UPCOMING = 30;
@@ -98,7 +100,7 @@ export function fakeAdmin(opts: {
       organization: 'Campus projects',
       monitors: [{
         id: MONITOR_A, name: 'Bookings API', url: 'https://api.bookings.example/health', intervalMinutes: 1, status: 'outage',
-        lastCheck: { checkedAt: new Date('2026-11-26T14:54:00.000Z'), latencyMs: null },
+        lastCheck: { checkedAt: new Date('2026-11-26T14:54:00.000Z'), latencyMs: null }, retired: false,
       }],
     },
     {
@@ -106,7 +108,7 @@ export function fakeAdmin(opts: {
       organization: 'Local businesses',
       monitors: [{
         id: 11, name: 'Hug The Mug', url: 'https://hugthemug.ro/', intervalMinutes: 5, status: 'ok',
-        lastCheck: { checkedAt: new Date('2026-11-26T14:50:00.000Z'), latencyMs: 182 },
+        lastCheck: { checkedAt: new Date('2026-11-26T14:50:00.000Z'), latencyMs: 182 }, retired: false,
       }],
     },
   ];
@@ -152,7 +154,7 @@ export function fakeAdmin(opts: {
     async monitor(id, orgId) {
       for (const g of groups) {
         const m = g.monitors.find((x) => x.id === id);
-        if (m && (orgId === null || g.organizationId === orgId)) return { id: m.id, name: m.name };
+        if (m && (orgId === null || g.organizationId === orgId)) return { id: m.id, name: m.name, retired: m.retired };
       }
       return null;
     },
@@ -310,6 +312,26 @@ export interface Harness {
   admin: FakeAdmin;
   reports: FakeReports;
   ack: FakeAck;
+}
+
+/** The default admin store with a retired monitor in ORG_A (D-056). */
+export function withRetired(): FakeAdmin {
+  return fakeAdmin({
+    groups: [{
+      organizationId: ORG_A,
+      organization: 'Campus projects',
+      monitors: [
+        {
+          id: MONITOR_A, name: 'Bookings API', url: 'https://api.bookings.example/health', intervalMinutes: 1, status: 'outage',
+          lastCheck: { checkedAt: new Date('2026-11-26T14:54:00.000Z'), latencyMs: null }, retired: false,
+        },
+        {
+          id: MONITOR_RETIRED, name: 'Old archive', url: 'http://archive.example/', intervalMinutes: 5, status: 'nodata',
+          lastCheck: { checkedAt: new Date('2026-11-20T10:00:00.000Z'), latencyMs: 90 }, retired: true,
+        },
+      ],
+    } as AdminGroup],
+  });
 }
 
 export function harness(opts: { admin?: FakeAdmin; secureCookies?: boolean; status?: StatusData } = {}): Harness {
