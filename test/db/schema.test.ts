@@ -24,7 +24,7 @@ import type { NewMonitor } from '../../src/web/api/monitor-input.js';
 import { createApiKey, mysqlApiStore } from '../../src/web/api/store.js';
 import { mysqlReportStore } from '../../src/web/reports/store.js';
 import { loadMaintenance } from '../../src/db/maintenance.js';
-import { createContact, mysqlAlertStore } from '../../src/web/alerts/store.js';
+import { createContact, mysqlAlertStore, mysqlTlsWarningStore } from '../../src/web/alerts/store.js';
 import { mysqlAckStore } from '../../src/web/alerts/ack.js';
 import { runRollups } from '../../src/web/rollups/job.js';
 import { mysqlRollupStore } from '../../src/web/rollups/store.js';
@@ -109,6 +109,7 @@ describe.skipIf(!url)('MySQL schema', () => {
       '0013_seed_more_student_projects.sql',
       '0014_public_organizations.sql',
       '0015_seed_student_projects_unispace_camin_arhivar.sql',
+      '0016_tls_warnings.sql',
     ]);
 
     const applied = await rows<{ version: string; applied_at: Date }>(
@@ -1354,6 +1355,84 @@ describe.skipIf(!url)('MySQL schema', () => {
       await store.markSent(incident, 'resolved', ana, NOW);
       expect((await store.resolvedIncidents()).map((i) => i.id)).not.toContain(incident);
       expect((await store.openIncidents()).map((i) => i.id)).not.toContain(incident);
+    });
+  });
+
+  describe('TLS warnings (D-010, D-050)', () => {
+    const NOW = new Date('2026-12-16T12:00:00.000Z');
+    const OLD = new Date('2026-12-20T12:00:00.000Z');
+    const CURRENT = new Date('2027-01-15T12:00:00.000Z');
+    let pool: ReturnType<typeof createPool>;
+    let orgId: number;
+    let tlsMonitor: number;
+    let ana: number;
+
+    beforeAll(async () => {
+      pool = createPool(url!);
+      orgId = await insertId(conn, 'INSERT INTO organizations (slug, name, created_at, updated_at) VALUES (?, ?, ?, ?)', ['tls-a', 'TLS A', T0, T0]);
+      const monitor = (name: string, checkTls: number) => insertId(
+        conn,
+        `INSERT INTO monitors (organization_id, name, url, timeout_ms, check_tls, created_at, updated_at)
+         VALUES (?, ?, ?, 10000, ?, ?, ?)`,
+        [orgId, name, `https://${name.toLowerCase().replace(/ /g, '-')}.example/`, checkTls, T0, T0],
+      );
+      tlsMonitor = await monitor('Cert API', 1);
+      const noTls = await monitor('No TLS API', 0);
+      const check = (m: number, iso: string, outcome: string, tls: Date | null) =>
+        conn.query('INSERT INTO checks (monitor_id, worker_id, checked_at, kind, outcome, latency_ms, tls_expires_at) VALUES (?, ?, ?, \'scheduled\', ?, 100, ?)',
+          [m, workerId, new Date(iso), outcome, tls]);
+      await check(tlsMonitor, '2026-12-16T11:50:00.000Z', 'up', OLD);
+      await check(tlsMonitor, '2026-12-16T11:55:00.000Z', 'up', CURRENT);
+      // The latest check got no answer: the last known certificate still counts.
+      await check(tlsMonitor, '2026-12-16T12:00:00.000Z', 'down', null);
+      await check(noTls, '2026-12-16T12:00:00.000Z', 'up', OLD);
+      const clock = new FakeClock(T0);
+      ana = await createContact(pool, clock, { organizationSlug: 'tls-a', name: 'Ana', channel: 'email', address: 'ana@tls-a.test', priority: 'primary' });
+      await createContact(pool, clock, { organizationSlug: 'tls-a', name: 'Bogdan', channel: 'email', address: 'bogdan@tls-a.test', priority: 'secondary' });
+    });
+
+    afterAll(async () => {
+      await pool?.end();
+    });
+
+    it('lists monitors with check_tls by the certificate of their latest check that had one; none without check_tls', async () => {
+      const listed = (await mysqlTlsWarningStore(pool).certificates()).filter((c) => c.organizationId === orgId);
+
+      expect(listed).toEqual([{
+        monitorId: tlsMonitor, organizationId: orgId, organization: 'TLS A', monitor: 'Cert API',
+        url: 'https://cert-api.example/', expiresAt: CURRENT,
+      }]);
+    });
+
+    it('warns the primary contacts only', async () => {
+      expect(await mysqlTlsWarningStore(pool).contacts(orgId)).toEqual([{ id: ana, name: 'Ana', channel: 'email', address: 'ana@tls-a.test' }]);
+    });
+
+    it('one claim per warning wins; a release sets the next try; a sent warning is never claimed again; a new expiry date is a new warning', async () => {
+      const store = mysqlTlsWarningStore(pool);
+      const key = { monitorId: tlsMonitor, expiresAt: CURRENT, threshold: 30 as const };
+
+      const claims = await Promise.all([store.claim(key, ana, NOW), store.claim(key, ana, NOW)]);
+      expect(claims.filter(Boolean)).toHaveLength(1);
+
+      const retryAt = new Date(NOW.getTime() + 90_000);
+      await store.release(key, ana, 'EENVELOPE 550 RCPT TO', retryAt);
+      expect(await store.claim(key, ana, new Date(retryAt.getTime() - 1))).toBe(false);
+      expect(await store.claim(key, ana, retryAt)).toBe(true);
+      await store.markSent(key, ana, retryAt);
+      expect(await store.claim(key, ana, new Date(retryAt.getTime() + 60 * 60_000))).toBe(false);
+
+      expect(await store.claim({ ...key, threshold: 7 }, ana, NOW)).toBe(true);
+      expect(await store.claim({ ...key, expiresAt: new Date('2027-04-15T12:00:00.000Z') }, ana, NOW)).toBe(true);
+    });
+
+    it('the database refuses a second row for the same warning and a threshold other than 30 or 7', async () => {
+      const insert = (threshold: number) => conn.query(
+        'INSERT INTO tls_warnings (monitor_id, tls_expires_at, threshold_days, contact_id, created_at) VALUES (?, ?, ?, ?, ?)',
+        [tlsMonitor, CURRENT, threshold, ana, NOW]);
+
+      await expect(insert(30)).rejects.toMatchObject({ code: 'ER_DUP_ENTRY' });
+      await expect(insert(14)).rejects.toMatchObject({ code: 'ER_CHECK_CONSTRAINT_VIOLATED' });
     });
   });
 
