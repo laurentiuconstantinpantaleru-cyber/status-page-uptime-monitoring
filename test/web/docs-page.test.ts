@@ -22,7 +22,7 @@ describe('GET /docs', () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.headers['content-type']).toMatch(/^text\/html/);
-    expect(response.body).toContain('<h1>How monitoring works</h1>');
+    expect(response.body).toContain('<h1>Cum funcționează monitorizarea</h1>');
     expect(sectionsIn(response.body)).toEqual(SECTIONS);
     for (const id of SECTIONS) expect(response.body).toContain(`<a href="#${id}">`);
   });
@@ -30,10 +30,10 @@ describe('GET /docs', () => {
   it('marks Docs as the current page, links Status to /status and has the theme toggle', async () => {
     const body = (await get('/docs')).body;
 
-    expect(body).toContain('<a class="nav-link" href="/docs" aria-current="page">Docs</a>');
+    expect(body).toContain('<a class="nav-link" href="/docs" aria-current="page">Documentație</a>');
     expect(body).toContain('<a class="nav-link" href="/status">Status</a>');
     expect(body).toContain('id="theme-btn"');
-    expect(body).toContain('<a href="/status">Back to the status page</a>');
+    expect(body).toContain('<a href="/status">Înapoi la pagina de status</a>');
   });
 
   it('has a search form that sends the term to the server', async () => {
@@ -44,12 +44,12 @@ describe('GET /docs', () => {
   });
 
   it('shows only the matching section, highlighted, with a count', async () => {
-    const body = (await get('/docs?q=escalation')).body;
+    const body = (await get('/docs?q=escaladare')).body;
 
     expect(sectionsIn(body)).toEqual(['alerts']);
-    expect(body).toContain('<mark>escalation</mark>');
-    expect(body).toContain('1 section matches');
-    expect(body).toContain('value="escalation"');
+    expect(body).toContain('<mark>escaladare</mark>');
+    expect(body).toContain('1 secțiune se potrivește');
+    expect(body).toContain('value="escaladare"');
     expect(body).not.toContain('<a href="#checks">');
   });
 
@@ -57,8 +57,8 @@ describe('GET /docs', () => {
     const body = (await get('/docs?q=kubernetes')).body;
 
     expect(sectionsIn(body)).toEqual([]);
-    expect(body).toContain('No section matches');
-    expect(body).toContain('<a href="/docs">clear the search</a>');
+    expect(body).toContain('Nicio secțiune nu conține');
+    expect(body).toContain('<a href="/docs">șterge căutarea</a>');
   });
 
   it('escapes the search term', async () => {

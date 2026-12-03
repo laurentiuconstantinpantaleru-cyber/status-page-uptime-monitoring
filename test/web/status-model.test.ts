@@ -94,14 +94,14 @@ describe('days', () => {
     const result = days(monitor({ firstCheckAt: null, lastCheck: null }), NOW);
 
     expect(new Set(result.map((d) => d.status))).toEqual(new Set(['nodata']));
-    expect(result[89].detail).toBe('No checks yet');
+    expect(result[89].detail).toBe('Nicio verificare încă');
   });
 
   it('shows no data before the first check and operational from its day on', () => {
     const result = days(monitor(), NOW);
 
-    expect(result[87]).toMatchObject({ status: 'nodata', detail: 'No checks this day' });
-    expect(result[88]).toMatchObject({ status: 'ok', detail: 'No incidents' });
+    expect(result[87]).toMatchObject({ status: 'nodata', detail: 'Nicio verificare în această zi' });
+    expect(result[88]).toMatchObject({ status: 'ok', detail: 'Niciun incident' });
     expect(result[89].status).toBe('ok');
   });
 
@@ -121,7 +121,7 @@ describe('days', () => {
     });
     const result = days(m, NOW);
 
-    expect(result[81]).toMatchObject({ status: 'outage', detail: 'Down for 38 min' });
+    expect(result[81]).toMatchObject({ status: 'outage', detail: 'Căzut timp de 38 min' });
   });
 
   it('splits an incident across midnight between the two days', () => {
@@ -132,14 +132,14 @@ describe('days', () => {
     });
     const result = days(m, NOW);
 
-    expect(result[83].detail).toBe('Down for 1 h');
-    expect(result[84].detail).toBe('Down for 2 h');
+    expect(result[83].detail).toBe('Căzut timp de 1 h');
+    expect(result[84].detail).toBe('Căzut timp de 2 h');
   });
 
   it('says since when an incident still open today began', () => {
     const m = monitor({ incidents: [{ startedAt: new Date('2026-11-26T14:02:00.000Z'), resolvedAt: null }] });
 
-    expect(days(m, NOW)[89]).toMatchObject({ status: 'outage', detail: 'Down since 16:02 EET' });
+    expect(days(m, NOW)[89]).toMatchObject({ status: 'outage', detail: 'Căzut de la 16:02 EET' });
   });
 
   it('marks a maintenance day, and a down day wins over it', () => {
@@ -150,8 +150,8 @@ describe('days', () => {
     });
     const result = days(m, NOW);
 
-    expect(result[88]).toMatchObject({ status: 'maint', detail: 'Maintenance for 1 h' });
-    expect(result[89]).toMatchObject({ status: 'outage', detail: 'Down for 10 min' });
+    expect(result[88]).toMatchObject({ status: 'maint', detail: 'Mentenanță timp de 1 h' });
+    expect(result[89]).toMatchObject({ status: 'outage', detail: 'Căzut timp de 10 min' });
   });
 });
 
@@ -192,19 +192,19 @@ describe('monitorUptime (D-030)', () => {
   });
 
   it('is 100.00% without incidents', () => {
-    expect(monitorUptime(long(), NOW, 90)).toBe('100.00%');
-    expect(monitorUptime(long(), NOW, 30)).toBe('100.00%');
+    expect(monitorUptime(long(), NOW, 90)).toBe('100,00%');
+    expect(monitorUptime(long(), NOW, 30)).toBe('100,00%');
   });
 
   it('counts an incident in the 90 days, and leaves it out of the 30 days when it is older', () => {
     const m = long({ incidents: [incident('2026-10-10T11:08:00.000Z', 38)] });
 
-    expect(monitorUptime(m, NOW, 90)).toBe('99.97%');
-    expect(monitorUptime(m, NOW, 30)).toBe('100.00%');
+    expect(monitorUptime(m, NOW, 90)).toBe('99,97%');
+    expect(monitorUptime(m, NOW, 30)).toBe('100,00%');
   });
 
   it('truncates, so one minute down never shows as 100.00%', () => {
-    expect(monitorUptime(long({ incidents: [incident('2026-11-20T10:00:00.000Z', 1)] }), NOW, 90)).toBe('99.99%');
+    expect(monitorUptime(long({ incidents: [incident('2026-11-20T10:00:00.000Z', 1)] }), NOW, 90)).toBe('99,99%');
   });
 
   it('does not count downtime inside maintenance', () => {
@@ -213,7 +213,7 @@ describe('monitorUptime (D-030)', () => {
       maintenance: [{ startsAt: new Date('2026-11-20T10:00:00.000Z'), endsAt: new Date('2026-11-20T11:00:00.000Z') }],
     });
 
-    expect(monitorUptime(m, NOW, 90)).toBe('100.00%');
+    expect(monitorUptime(m, NOW, 90)).toBe('100,00%');
   });
 
   it("measures from the monitor's history start", () => {
@@ -224,8 +224,8 @@ describe('monitorUptime (D-030)', () => {
     });
 
     // 1 h down in 240 h.
-    expect(monitorUptime(m, NOW, 90)).toBe('99.58%');
-    expect(monitorUptime(m, NOW, 30)).toBe('99.58%');
+    expect(monitorUptime(m, NOW, 90)).toBe('99,58%');
+    expect(monitorUptime(m, NOW, 30)).toBe('99,58%');
   });
 });
 

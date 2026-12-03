@@ -46,20 +46,20 @@ describe('GET /status', () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.headers['content-type']).toMatch(/^text\/html/);
-    expect(h1(response.body)).toBe('No components yet');
-    expect(response.body).toContain('Components will appear here after their first check');
+    expect(h1(response.body)).toBe('Nicio componentă încă');
+    expect(response.body).toContain('Componentele apar aici după prima verificare');
     expect(count(response.body, 'class="component"')).toBe(0);
   });
 
   it('renders one monitor with its status badge and 90 daily bars', async () => {
     const response = await get({ groups: [{ name: 'Hug The Mug', monitors: [monitor('Hug The Mug')] }] });
 
-    expect(h1(response.body)).toBe('All components operational');
+    expect(h1(response.body)).toBe('Toate componentele funcționează');
     expect(count(response.body, 'class="component"')).toBe(1);
-    expect(response.body).toContain('<span>Operational</span>');
+    expect(response.body).toContain('<span>Funcțional</span>');
     expect(count(response.body, '<li class="d-')).toBe(90);
-    expect(response.body).toContain('1 component<');
-    expect(response.body).toContain('Updated <time datetime="2026-11-26T14:55:00.000Z">16:55 EET</time>');
+    expect(response.body).toContain('1 componentă<');
+    expect(response.body).toContain('Actualizat la <time datetime="2026-11-26T14:55:00.000Z">16:55 EET</time>');
   });
 
   it('renders several monitors in one card per organization, in order', async () => {
@@ -74,22 +74,22 @@ describe('GET /status', () => {
     expect(count(body, 'class="component"')).toBe(3);
     expect(count(body, '<li class="d-')).toBe(270);
     expect(body.indexOf('Hug The Mug')).toBeLessThan(body.indexOf('Cafe Wien Sibiu'));
-    expect(body).toContain('2 components<');
+    expect(body).toContain('2 componente<');
   });
 
   it('shows "No data yet" and grey bars for a monitor without checks', async () => {
     const response = await get({ groups: [{ name: 'Campus', monitors: [monitor('Library seat map', NO_CHECKS)] }] });
 
-    expect(response.body).toContain('<span>No data yet</span>');
+    expect(response.body).toContain('<span>Fără date încă</span>');
     expect(count(response.body, '<li class="d-nodata')).toBe(90);
-    expect(h1(response.body)).toBe('No data yet');
+    expect(h1(response.body)).toBe('Fără date încă');
   });
 
   it.each([
-    ['operational', {}, 'Operational', 'All components operational'],
-    ['degraded', SLOW, 'Degraded', '1 component slow'],
-    ['down', OPEN_INCIDENT, 'Down', '1 component down'],
-    ['maintenance', IN_MAINTENANCE, 'Maintenance', 'Maintenance in progress'],
+    ['operational', {}, 'Funcțional', 'Toate componentele funcționează'],
+    ['degraded', SLOW, 'Lent', '1 componentă lentă'],
+    ['down', OPEN_INCIDENT, 'Căzut', '1 componentă căzută'],
+    ['maintenance', IN_MAINTENANCE, 'Mentenanță', 'Mentenanță în desfășurare'],
   ] as const)('shows the %s state on the badge and in the banner', async (_name, overrides, badge, headline) => {
     const response = await get({ groups: [{ name: 'Campus', monitors: [monitor('Bookings API', overrides)] }] });
 
@@ -107,8 +107,8 @@ describe('GET /status', () => {
       ] }],
     });
 
-    expect(h1(response.body)).toBe('1 component down');
-    expect(response.body).toContain('Bookings API is down. Everything else is working.');
+    expect(h1(response.body)).toBe('1 componentă căzută');
+    expect(response.body).toContain('Componentă căzută: Bookings API. Restul funcționează.');
   });
 
   it('shows the 90- and 30-day uptime of each component, and "—" without checks', async () => {
@@ -120,10 +120,10 @@ describe('GET /status', () => {
       }),
       monitor('Library seat map', NO_CHECKS),
     ] }] });
-    const uptimes = [...response.body.matchAll(/<span class="num">([^<]*)<\/span><span class="label">uptime, (\d+) days<\/span>/g)]
+    const uptimes = [...response.body.matchAll(/<span class="num">([^<]*)<\/span><span class="label">disponibilitate, (\d+) de zile<\/span>/g)]
       .map((m) => `${m[2]}:${m[1]}`);
 
-    expect(uptimes).toEqual(['90:99.97%', '30:100.00%', '90:—', '30:—']);
+    expect(uptimes).toEqual(['90:99,97%', '30:100,00%', '90:—', '30:—']);
     expect(response.body).not.toContain('uptime over 90 days');
   });
 
@@ -139,11 +139,11 @@ describe('GET /status', () => {
       ])] }] });
       const body = response.body;
 
-      expect(body).toContain('<h2 id="notices-title">Announcements</h2>');
-      expect(body).toContain('<span class="n-stage">Identified</span>');
-      expect(body).toContain('<h2 id="active-title-0">Bookings API timed out</h2>');
-      expect(body).toContain('Affects Bookings API · since <time datetime="2026-11-26T14:02:00.000Z">16:02 EET</time> · down for <span class="num">53 min</span>');
-      expect(body).toContain('Updates (2)');
+      expect(body).toContain('<h2 id="notices-title">Anunțuri</h2>');
+      expect(body).toContain('<span class="n-stage">Cauză identificată</span>');
+      expect(body).toContain('<h2 id="active-title-0">Bookings API nu a răspuns la timp</h2>');
+      expect(body).toContain('Afectează Bookings API · din <time datetime="2026-11-26T14:02:00.000Z">16:02 EET</time> · căzut de <span class="num">53 min</span>');
+      expect(body).toContain('Actualizări (2)');
       expect(body.indexOf('failed storage volume')).toBeLessThan(body.indexOf('Requests to the Bookings API time out'));
       expect(body).toContain('<time datetime="2026-11-26T14:31:00.000Z">16:31 EET</time>');
     });
@@ -151,9 +151,9 @@ describe('GET /status', () => {
     it('shows an active incident without updates as such, with no written text', async () => {
       const body = (await get({ groups: [{ name: 'Campus', monitors: [active([])] }] })).body;
 
-      expect(body).toContain('<h2 id="notices-title">Announcements</h2>');
+      expect(body).toContain('<h2 id="notices-title">Anunțuri</h2>');
       expect(body).not.toContain('class="n-stage"');
-      expect(body).toContain('No updates yet.');
+      expect(body).toContain('Nicio actualizare încă.');
       expect(body).not.toContain('class="timeline"');
     });
 
@@ -167,20 +167,20 @@ describe('GET /status', () => {
       ] })] }] });
       const body = response.body;
 
-      expect(body).toContain('<h2 id="past-title">Earlier announcements</h2>');
-      expect(body).toContain('Last 90 days, newest first');
+      expect(body).toContain('<h2 id="past-title">Anunțuri anterioare</h2>');
+      expect(body).toContain('Ultimele 90 de zile, cele mai noi primele');
       const past = body.slice(body.indexOf('id="past-title"'));
-      expect(past.indexOf('Tue 24 Nov 2026')).toBeLessThan(past.indexOf('Wed 18 Nov 2026'));
-      expect(body).toContain('Resolved · lasted <span class="num">38 min</span> · affects Corner bakery website');
+      expect(past.indexOf('mar., 24 nov. 2026')).toBeLessThan(past.indexOf('mie., 18 nov. 2026'));
+      expect(body).toContain('Rezolvat · a durat <span class="num">38 min</span> · afectează Corner bakery website');
       expect(body).toContain('<p>The site is back.</p>');
-      expect(body).toContain('Show all 2 updates');
+      expect(body).toContain('Arată toate cele 2 actualizări');
       expect(count(body, 'class="past"')).toBe(2);
     });
 
     it('says so when there were no incidents in the last 90 days', async () => {
       const body = (await get({ groups: [{ name: 'Campus', monitors: [monitor('Corner bakery website')] }] })).body;
 
-      expect(body).toContain('No incidents in the last 90 days.');
+      expect(body).toContain('Niciun incident în ultimele 90 de zile.');
       expect(body).not.toContain('Active incident');
     });
 
@@ -204,7 +204,7 @@ describe('GET /status', () => {
     app = buildApp({}, { clock, status: { load, readVersion: async () => version } });
     const page = async () => (await app!.inject({ method: 'GET', url: '/status' })).body;
 
-    expect(await page()).toContain('No updates yet.');
+    expect(await page()).toContain('Nicio actualizare încă.');
     updates.push({ stage: 'investigating', body: 'We are looking at the API.', createdAt: NOW });
     clock.advance(30_000);
     expect(await page()).not.toContain('We are looking at the API.');
@@ -239,7 +239,7 @@ describe('GET /status', () => {
     const response = await get(async () => { throw new Error('connect ECONNREFUSED'); });
 
     expect(response.statusCode).toBe(503);
-    expect(h1(response.body)).toBe('Status could not load');
+    expect(h1(response.body)).toBe('Statusul nu s-a putut încărca');
     expect(response.body).not.toContain('ECONNREFUSED');
   });
 
@@ -247,7 +247,7 @@ describe('GET /status', () => {
     const response = await get({ groups: [] });
     const body = response.body;
 
-    expect(body).toMatch(/<div class="brand-group">\s*<a class="brand" href="#top"[^>]*>[\s\S]*?<\/a>\s*<button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="Switch to dark theme">/);
+    expect(body).toMatch(/<div class="brand-group">\s*<a class="brand" href="#top"[^>]*>[\s\S]*?<\/a>\s*<button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="Treci la tema întunecată"[^>]*>/);
     expect(body).toContain("localStorage.getItem('theme')");
     expect(body).toContain("localStorage.setItem('theme'");
     expect(body).toContain("matchMedia('(prefers-color-scheme: dark)')");
@@ -259,7 +259,7 @@ describe('GET /status', () => {
     expect(body).toContain('<a class="nav-link" href="/status" aria-current="page">Status</a>');
     expect(body).toContain('<a class="nav-link" href="/api">API</a>');
     expect(body.split('</header>')[0]).not.toContain('API docs');
-    expect(body).toMatch(/<footer class="site-footer"[^>]*>[\s\S]*?<a href="\/api">Status badge and API docs<\/a>/);
+    expect(body).toMatch(/<footer class="site-footer"[^>]*>[\s\S]*?<a href="\/api">Badge de status și documentația API<\/a>/);
   });
 
   it('keeps the header and theme toggle on the error page', async () => {
@@ -305,7 +305,7 @@ describe('GET /status/:slug (D-046)', () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.body).toContain('<p class="org">Student projects</p>');
-    expect(h1(response.body)).toBe('No components yet');
+    expect(h1(response.body)).toBe('Nicio componentă încă');
   });
 
   it('the combined /status page has no organization in the header', async () => {
@@ -375,10 +375,10 @@ describe('signal board (DS-p26-public-status, D-047)', () => {
     const body = (await get({ groups: [{ name: 'Campus', monitors: [
       monitor('A', OPEN_INCIDENT), monitor('B', OPEN_INCIDENT), monitor('C', SLOW), monitor('D'),
     ] }] })).body;
-    const tally = [...body.matchAll(/<b class="num">(\d+)<\/b> (Down|Slow|Maintenance|Operational)</g)].map((m) => `${m[2]}:${m[1]}`);
+    const tally = [...body.matchAll(/<b class="num">(\d+)<\/b> (Căzute|Lente|În mentenanță|Funcționale)</g)].map((m) => `${m[2]}:${m[1]}`);
 
-    expect(h1(body)).toBe('2 components down');
-    expect(tally).toEqual(['Down:2', 'Slow:1', 'Maintenance:0', 'Operational:1']);
+    expect(h1(body)).toBe('2 componente căzute');
+    expect(tally).toEqual(['Căzute:2', 'Lente:1', 'În mentenanță:0', 'Funcționale:1']);
   });
 
   it('announces active maintenance with its window, and a slow component with its last check, never a "since"', async () => {
@@ -387,13 +387,13 @@ describe('signal board (DS-p26-public-status, D-047)', () => {
       monitor('Campus events app', { latencyThresholdMs: 300, lastCheck: { checkedAt: at('2026-11-26T14:50:00'), latencyMs: 1240 } }),
     ] }] })).body;
 
-    expect(body).toContain('Planned maintenance on Bistro table bookings');
-    expect(body).toContain('Affects Bistro table bookings · from <time datetime="2026-11-26T14:00:00.000Z">16:00 EET</time> to <time datetime="2026-11-26T15:30:00.000Z">17:30 EET</time>');
-    expect(body).toContain('Planned work. Checks keep running; it does not count as downtime.');
-    expect(body).toContain('Campus events app is slow');
-    expect(body).toContain('Affects Campus events app · last check <time datetime="2026-11-26T14:50:00.000Z">16:50 EET</time>, <span class="num">1240 ms</span>');
-    const slow = body.slice(body.indexOf('Campus events app is slow'));
-    expect(slow.slice(0, slow.indexOf('</li>'))).not.toContain('since');
+    expect(body).toContain('Mentenanță planificată pentru Bistro table bookings');
+    expect(body).toContain('Afectează Bistro table bookings · de la <time datetime="2026-11-26T14:00:00.000Z">16:00 EET</time> până la <time datetime="2026-11-26T15:30:00.000Z">17:30 EET</time>');
+    expect(body).toContain('Lucrări planificate. Verificările continuă; nu se socotește indisponibilitate.');
+    expect(body).toContain('Campus events app răspunde lent');
+    expect(body).toContain('Afectează Campus events app · ultima verificare <time datetime="2026-11-26T14:50:00.000Z">16:50 EET</time>, <span class="num">1240 ms</span>');
+    const slow = body.slice(body.indexOf('Campus events app răspunde lent'));
+    expect(slow.slice(0, slow.indexOf('</li>'))).not.toContain(' din ');
   });
 
   it('draws each day of the band with its status, and the legend has no degraded day (D-023)', async () => {
@@ -401,9 +401,9 @@ describe('signal board (DS-p26-public-status, D-047)', () => {
     const legend = body.slice(body.indexOf('<ul class="legend"'), body.indexOf('</ul>', body.indexOf('<ul class="legend"')));
 
     expect(count(body, '<li class="d-outage')).toBeGreaterThan(0);
-    expect(legend).toContain('Operational');
-    expect(legend).toContain('No data');
-    expect(legend).not.toContain('Degraded');
+    expect(legend).toContain('Funcțional');
+    expect(legend).toContain('Fără date');
+    expect(legend).not.toContain('Lent');
   });
 
   it('labels the chart with Romania hours and UTC days from the server, and says what the times are in (D-049)', async () => {
@@ -412,9 +412,9 @@ describe('signal board (DS-p26-public-status, D-047)', () => {
 
     expect(json.hourLabels).toHaveLength(24);
     expect(json.hourLabels.slice(-2)).toEqual(['15:00', '16:00']);
-    expect(json.dayLabels.slice(-1)).toEqual(['26 Nov']);
-    expect(body).toContain('<p>Times are Romania time (EET, EEST in summer).</p>');
-    expect(body).toContain('Each day runs from 02:00 (03:00 in summer) Romania time.');
+    expect(json.dayLabels.slice(-1)).toEqual(['26 nov.']);
+    expect(body).toContain('<p>Orele sunt în ora României (EET, EEST vara).</p>');
+    expect(body).toContain('O zi începe la 02:00 (03:00 vara) ora României.');
     expect(body).not.toContain('All times are in UTC.');
   });
 
@@ -431,25 +431,25 @@ describe('signal board (DS-p26-public-status, D-047)', () => {
     expect(json.monitors[0].hours).toHaveLength(24);
     expect(json.monitors[0].days).toHaveLength(30);
     expect(json.monitors[0].hours.slice(-2)).toEqual([[120, 180, 12], [null, null, 11]]);
-    expect(body).toContain('<th scope="col">Hour (Romania time)</th>');
+    expect(body).toContain('<th scope="col">Ora (ora României)</th>');
     expect(body).toContain('<td>15:00</td><td>120 ms</td>');
-    expect(body).toContain('<td>16:00</td><td>no answers</td>');
+    expect(body).toContain('<td>16:00</td><td>fără răspuns</td>');
   });
 
   it('has no chart when no monitor has response times', async () => {
     const body = (await get({ groups: [{ name: 'Campus', monitors: [monitor('Bookings API')] }] })).body;
 
     expect(body).not.toContain('id="chart-data"');
-    expect(body).not.toContain('Response times');
+    expect(body).not.toContain('Timpi de răspuns');
   });
 
   it('opens in the dark theme unless the visitor chose one, like every other page', async () => {
     const body = (await get({ groups: [] })).body;
     const docs = (await app!.inject({ method: 'GET', url: '/docs' })).body;
 
-    expect(body).toContain('<html lang="en" class="board-page">');
+    expect(body).toContain('<html lang="ro" class="board-page">');
     expect(body).toContain("var fallback = 'dark';");
-    expect(docs).toContain('<html lang="en">');
+    expect(docs).toContain('<html lang="ro">');
     expect(docs).toContain("var fallback = 'dark';");
   });
 });

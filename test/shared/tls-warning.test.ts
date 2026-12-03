@@ -37,25 +37,25 @@ describe('tlsWarningMessage', () => {
   it('starts with a plain sentence, then the expiry date in Romania time (winter: EET)', () => {
     const m = tlsWarningMessage(certificate(), 30);
 
-    expect(m.subject).toBe('[TLS] The certificate for Bookings API expires in 30 days');
+    expect(m.subject).toBe('[TLS] Certificatul pentru Bookings API expiră în 30 de zile');
     expect(m.text.split('\n')).toEqual([
-      'The certificate for Bookings API expires in 30 days.',
-      'Expires: 2027-01-15 14:00 EET',
+      'Certificatul pentru Bookings API expiră în 30 de zile.',
+      'Expiră: 2027-01-15 14:00 EET',
       'URL: https://api.bookings.example/health',
-      'Organization: Campus projects',
+      'Organizație: Campus projects',
     ]);
   });
 
   it('a summer expiry date is shown in EEST', () => {
     const m = tlsWarningMessage(certificate({ expiresAt: at('2027-07-15T12:00:00') }), 7);
 
-    expect(m.text.split('\n')[1]).toBe('Expires: 2027-07-15 15:00 EEST');
+    expect(m.text.split('\n')[1]).toBe('Expiră: 2027-07-15 15:00 EEST');
   });
 
   it('one day is "1 day"', () => {
     const m = tlsWarningMessage(certificate(), 1);
 
-    expect(m.subject).toBe('[TLS] The certificate for Bookings API expires in 1 day');
-    expect(m.text.split('\n')[0]).toBe('The certificate for Bookings API expires in 1 day.');
+    expect(m.subject).toBe('[TLS] Certificatul pentru Bookings API expiră în 1 zi');
+    expect(m.text.split('\n')[0]).toBe('Certificatul pentru Bookings API expiră în 1 zi.');
   });
 });

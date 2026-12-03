@@ -16,7 +16,7 @@ describe('a winter date (EET, UTC+2)', () => {
     expect(clockText(d)).toBe('14:34');
     expect(timeText(d)).toBe('14:34 EET');
     expect(dateTimeText(d)).toBe('2026-01-15 14:34 EET');
-    expect(shortDateText(d)).toBe('15 Jan 2026');
+    expect(shortDateText(d)).toBe('15 ian. 2026');
   });
 });
 
@@ -57,14 +57,14 @@ describe('days', () => {
   it('a time just before midnight UTC is already the next day in Romania', () => {
     const d = at('2026-11-25T22:30:00.000Z');
 
-    expect(localDayText(d)).toBe('Thu 26 Nov 2026');
-    expect(utcDayText(d)).toBe('Wed 25 Nov 2026');
+    expect(localDayText(d)).toBe('joi, 26 nov. 2026');
+    expect(utcDayText(d)).toBe('mie., 25 nov. 2026');
     expect(sameLocalDay(d, at('2026-11-26T12:00:00.000Z'))).toBe(true);
     expect(sameLocalDay(d, at('2026-11-25T12:00:00.000Z'))).toBe(false);
   });
 
   it('says what the times are in', () => {
-    expect(ZONE_NOTE).toBe('Times are Romania time (EET, EEST in summer).');
+    expect(ZONE_NOTE).toBe('Orele sunt în ora României (EET, EEST vara).');
   });
 });
 

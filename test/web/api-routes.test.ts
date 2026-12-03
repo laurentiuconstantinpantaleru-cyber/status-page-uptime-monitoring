@@ -218,17 +218,17 @@ describe('GET /badge/:monitor_id.svg (D-025, D-039)', () => {
     expect(response.headers['content-type']).toBe('image/svg+xml; charset=utf-8');
     expect(response.headers['cache-control']).toBe('no-cache');
     expect(response.body).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
-    expect(response.body).toContain('aria-label="Status: operational"');
-    expect(response.body).toContain('<title>Status: operational</title>');
-    expect(response.body).toContain('>operational</text>');
+    expect(response.body).toContain('aria-label="Stare: funcțional"');
+    expect(response.body).toContain('<title>Stare: funcțional</title>');
+    expect(response.body).toContain('>funcțional</text>');
   });
 
   it.each([
-    ['ok', 'operational', '#059669'],
-    ['degraded', 'degraded', '#d97706'],
-    ['outage', 'outage', '#dc2626'],
-    ['maint', 'maintenance', '#7c3aed'],
-    ['nodata', 'no data', '#64748b'],
+    ['ok', 'funcțional', '#059669'],
+    ['degraded', 'lent', '#d97706'],
+    ['outage', 'căzut', '#dc2626'],
+    ['maint', 'mentenanță', '#7c3aed'],
+    ['nodata', 'fără date', '#64748b'],
   ] as const)('status %s shows "%s" with its icon color', async (status, label, color) => {
     h = apiHarness();
     await setStatus(h.api, MONITOR_A, status);

@@ -30,13 +30,13 @@ describe('parseUpdate (D-038)', () => {
   });
 
   it.each([
-    [{ body: 'x' }, { stage: 'Choose a stage.' }],
-    [{ stage: 'fixed', body: 'x' }, { stage: 'Choose a stage.' }],
-    [{ stage: "identified' OR '1'='1", body: 'x' }, { stage: 'Choose a stage.' }],
-    [{ stage: 'identified', body: '   ' }, { body: 'Write the update before posting.' }],
-    [{ stage: 'identified' }, { body: 'Write the update before posting.' }],
-    [{ stage: 'identified', body: 'x'.repeat(2001) }, { body: 'Shorten the update to 2000 characters or fewer.' }],
-    [{}, { stage: 'Choose a stage.', body: 'Write the update before posting.' }],
+    [{ body: 'x' }, { stage: 'Alege o etapă.' }],
+    [{ stage: 'fixed', body: 'x' }, { stage: 'Alege o etapă.' }],
+    [{ stage: "identified' OR '1'='1", body: 'x' }, { stage: 'Alege o etapă.' }],
+    [{ stage: 'identified', body: '   ' }, { body: 'Scrie actualizarea înainte să o publici.' }],
+    [{ stage: 'identified' }, { body: 'Scrie actualizarea înainte să o publici.' }],
+    [{ stage: 'identified', body: 'x'.repeat(2001) }, { body: 'Scurtează actualizarea la cel mult 2000 de caractere.' }],
+    [{}, { stage: 'Alege o etapă.', body: 'Scrie actualizarea înainte să o publici.' }],
   ])('refuses %j', (fields, errors) => {
     expect(parseUpdate(fields)).toEqual({ ok: false, errors });
   });
@@ -48,23 +48,23 @@ describe('GET /admin/incidents (DS-p26-admin-incidents, D-038)', () => {
     const response = await get(h.app, '/admin/incidents', await signIn(h.app, 'member'));
 
     expect(response.statusCode).toBe(200);
-    expect(response.body).toContain('<h1>Incidents</h1>');
-    expect(response.body).toContain('<a class="nav-link" href="/admin/incidents" aria-current="page">Incidents</a>');
+    expect(response.body).toContain('<h1>Incidente</h1>');
+    expect(response.body).toContain('<a class="nav-link" href="/admin/incidents" aria-current="page">Incidente</a>');
     const open = response.body.slice(response.body.indexOf('id="open-title"'), response.body.indexOf('id="past-title"'));
     expect(count(open, 'class="notice card"')).toBe(2);
-    expect(open).toContain('<h3 id="t-20">Bookings API timed out</h3>');
-    expect(open).toContain('<p class="eyebrow">Open · Investigating</p>');
+    expect(open).toContain('<h3 id="t-20">Bookings API nu a răspuns la timp</h3>');
+    expect(open).toContain('<p class="eyebrow">Deschis · Investigăm</p>');
     expect(open).toContain('The bookings API does not answer.');
-    expect(open).toContain('<h3 id="t-42">Campus events app returned server errors</h3>');
-    expect(open).toContain('No updates yet.');
-    expect(open).toContain('Started <span class="num">16:02 EET</span> · down for <span class="num">53 min</span>');
+    expect(open).toContain('<h3 id="t-42">Campus events app răspunde cu erori de server</h3>');
+    expect(open).toContain('Nicio actualizare încă.');
+    expect(open).toContain('Început la <span class="num">16:02 EET</span> · căzut de <span class="num">53 min</span>');
     expect(count(open, '<form class="form" method="post" action="/admin/incidents/')).toBe(2);
-    expect(open).toContain('<input type="radio" name="stage" value="monitoring">Monitoring</label>');
+    expect(open).toContain('<input type="radio" name="stage" value="monitoring">Monitorizăm</label>');
     expect(open).not.toContain('checked');
     expect(open).toContain('maxlength="2000"');
     const past = response.body.slice(response.body.indexOf('id="past-title"'));
-    expect(past).toContain('<p class="eyebrow">Resolved · Tue 24 Nov 2026</p>');
-    expect(past).toContain('Lasted <span class="num">12 min</span>');
+    expect(past).toContain('<p class="eyebrow">Rezolvat · mar., 24 nov. 2026</p>');
+    expect(past).toContain('A durat <span class="num">12 min</span>');
     expect(past).toContain('action="/admin/incidents/37/updates"');
   });
 
@@ -72,9 +72,9 @@ describe('GET /admin/incidents (DS-p26-admin-incidents, D-038)', () => {
     h = harness({ admin: fakeAdmin({ incidents: [] }) });
     const response = await get(h.app, '/admin/incidents', await signIn(h.app, 'member'));
 
-    expect(response.body).toContain('No open incidents.');
-    expect(response.body).toContain('No incidents resolved in the last 90 days.');
-    expect(response.body).toContain('<a class="pill" href="/admin/monitors">Go to monitors</a>');
+    expect(response.body).toContain('Niciun incident deschis.');
+    expect(response.body).toContain('Niciun incident rezolvat în ultimele 90 de zile.');
+    expect(response.body).toContain('<a class="pill" href="/admin/monitors">Mergi la monitoare</a>');
   });
 
   it('error: 503 with a way to try again', async () => {
@@ -83,14 +83,14 @@ describe('GET /admin/incidents (DS-p26-admin-incidents, D-038)', () => {
     const response = await get(h.app, '/admin/incidents', await signIn(h.app, 'member'));
 
     expect(response.statusCode).toBe(503);
-    expect(response.body).toContain('Incidents could not load because the server did not answer. Try again in a moment.');
+    expect(response.body).toContain('Incidentele nu s-au putut încărca pentru că serverul nu a răspuns. Încearcă din nou peste câteva momente.');
   });
 
   it('after posting: says so on that incident', async () => {
     h = harness();
     const response = await get(h.app, `/admin/incidents?posted=${INCIDENT_A}`, await signIn(h.app, 'member'));
 
-    expect(response.body).toContain('Update posted. It shows on the status page within 30 seconds.');
+    expect(response.body).toContain('Actualizare publicată. Apare pe pagina de status în cel mult 30 de secunde.');
   });
 });
 
@@ -110,7 +110,7 @@ describe('POST /admin/incidents/:id/updates (D-033, D-038)', () => {
     expect(response.statusCode).toBe(400);
     expect(h.admin.updates).toEqual([]);
     expect(response.body).toContain(`id="stage-error-${INCIDENT_A}"`);
-    expect(response.body).toContain('Choose a stage.');
+    expect(response.body).toContain('Alege o etapă.');
     expect(response.body).toContain('Typed &lt;text&gt;</textarea>');
   });
 
@@ -119,7 +119,7 @@ describe('POST /admin/incidents/:id/updates (D-033, D-038)', () => {
     const response = await post(h.app, `/admin/incidents/${INCIDENT_A}/updates`, { stage: 'identified', body: 'x'.repeat(2001) }, await signIn(h.app, 'member'));
 
     expect(response.statusCode).toBe(400);
-    expect(response.body).toContain('Shorten the update to 2000 characters or fewer.');
+    expect(response.body).toContain('Scurtează actualizarea la cel mult 2000 de caractere.');
     expect(response.body).toContain('aria-invalid="true"');
   });
 
@@ -129,7 +129,7 @@ describe('POST /admin/incidents/:id/updates (D-033, D-038)', () => {
     const response = await post(h.app, `/admin/incidents/${INCIDENT_A}/updates`, { stage: 'monitoring', body: 'Watching it.' }, await signIn(h.app, 'member'));
 
     expect(response.statusCode).toBe(503);
-    expect(response.body).toContain('The update was not saved.');
+    expect(response.body).toContain('Actualizarea nu a fost salvată.');
     expect(response.body).toContain('Watching it.</textarea>');
     expect(response.body).toContain('value="monitoring" checked');
   });

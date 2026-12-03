@@ -119,11 +119,11 @@ describe('dispatchAlerts (D-007, D-044)', () => {
     await dispatchAlerts(deps(store, clock, mailer, telegram));
 
     expect(mailer.sent.map((m) => m.to)).toEqual([['ana@a.test']]);
-    expect(mailer.sent[0].subject).toBe('[DOWN] Bookings API: Timeout');
+    expect(mailer.sent[0].subject).toBe('[CĂZUT] Bookings API: Timp de răspuns depășit');
     expect(mailer.sent[0].attachments).toEqual([]);
     expect(telegram.sent.map((m) => m.chatId)).toEqual(['-1001234']);
     // One token per message; only its hash is stored.
-    const links = [mailer.sent[0].text, telegram.sent[0].text].map((t) => /Acknowledge: https:\/\/status\.example\/ack\/([A-Za-z0-9_-]{43})/.exec(t)![1]);
+    const links = [mailer.sent[0].text, telegram.sent[0].text].map((t) => /Preluare: https:\/\/status\.example\/ack\/([A-Za-z0-9_-]{43})/.exec(t)![1]);
     expect(store.tokens).toEqual(links.map((token) => ({ incidentId: 20, hash: hashToken(token) })));
     expect(JSON.stringify(store.tokens)).not.toContain(links[0]);
   });
@@ -160,7 +160,7 @@ describe('dispatchAlerts (D-007, D-044)', () => {
     clock.advance(30_000);
     await dispatchAlerts(deps(store, clock, mailer, telegram));
     expect(mailer.sent.map((m) => m.to[0])).toEqual(['ana@a.test', 'bogdan@a.test']);
-    expect(mailer.sent[1].subject).toBe('[ESCALATED] Bookings API: Timeout');
+    expect(mailer.sent[1].subject).toBe('[ESCALADAT] Bookings API: Timp de răspuns depășit');
 
     const acked = fakeStore([open()]);
     const m2 = fakeMailer();
@@ -199,10 +199,10 @@ describe('dispatchAlerts (D-007, D-044)', () => {
     clock.advance(30_000);
     await dispatchAlerts(deps(store, clock, mailer, telegram));
 
-    const resolved = mailer.sent.filter((m) => m.subject.startsWith('[RESOLVED]'));
+    const resolved = mailer.sent.filter((m) => m.subject.startsWith('[REZOLVAT]'));
     expect(resolved.map((m) => m.to[0]).sort()).toEqual(['ana@a.test', 'bogdan@a.test']);
-    expect(telegram.sent.filter((m) => m.text.includes('is up again'))).toHaveLength(1);
-    expect(resolved[0].text).not.toContain('Acknowledge');
+    expect(telegram.sent.filter((m) => m.text.includes('funcționează din nou'))).toHaveLength(1);
+    expect(resolved[0].text).not.toContain('Preluare');
   });
 
   it('an incident that opened and resolved between two runs sends nothing', async () => {

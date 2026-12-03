@@ -38,7 +38,7 @@ describe('buildReport (D-019, D-041)', () => {
 
     expect(r.organization).toBe('Campus projects');
     expect(r.month).toBe('2026-11');
-    expect(r.title).toBe('November 2026');
+    expect(r.title).toBe('noiembrie 2026');
     expect(r.from).toEqual(at('2026-11-01T00:00:00.000Z'));
     expect(r.to).toEqual(at('2026-12-01T00:00:00.000Z'));
     expect(r.generatedAt).toEqual(NOW);
@@ -53,7 +53,7 @@ describe('buildReport (D-019, D-041)', () => {
     expect(r.monitors).toEqual([{
       name: 'Bookings API',
       url: 'https://api.bookings.example/health',
-      uptime: '99.58%', // (720 − 3) / 720 = 99.583…, truncated
+      uptime: '99,58%', // (720 − 3) / 720 = 99.583…, truncated
       incidents: 1,
       downtime: '3 h',
       meanLatency: '200 ms',
@@ -67,8 +67,8 @@ describe('buildReport (D-019, D-041)', () => {
     })]);
 
     // 1 h down outside maintenance, out of 720 − 2 h.
-    expect(r.monitors[0]).toMatchObject({ uptime: '99.86%', downtime: '1 h' });
-    expect(r.topCauses).toEqual([{ cause: 'Server errors (5xx)', downtime: '1 h', incidents: 1 }]);
+    expect(r.monitors[0]).toMatchObject({ uptime: '99,86%', downtime: '1 h' });
+    expect(r.topCauses).toEqual([{ cause: 'Erori de server (5xx)', downtime: '1 h', incidents: 1 }]);
   });
 
   it('a monitor created in the middle of the month is measured from its history start', () => {
@@ -78,7 +78,7 @@ describe('buildReport (D-019, D-041)', () => {
     })]);
 
     // 3.6 h of 15 days = 1 %.
-    expect(r.monitors[0].uptime).toBe('99.00%');
+    expect(r.monitors[0].uptime).toBe('99,00%');
   });
 
   it('a monitor without history in the month shows "—"', () => {
@@ -100,9 +100,9 @@ describe('buildReport (D-019, D-041)', () => {
     ]);
 
     expect(r.topCauses).toEqual([
-      { cause: 'DNS failure', downtime: '5 h', incidents: 1 },
-      { cause: 'Timeout', downtime: '3 h', incidents: 3 },
-      { cause: 'TLS certificate problem', downtime: '2 h', incidents: 1 },
+      { cause: 'Eroare DNS', downtime: '5 h', incidents: 1 },
+      { cause: 'Timp de răspuns depășit', downtime: '3 h', incidents: 3 },
+      { cause: 'Problemă cu certificatul TLS', downtime: '2 h', incidents: 1 },
     ]);
   });
 
@@ -117,7 +117,7 @@ describe('buildReport (D-019, D-041)', () => {
       ],
     })]);
 
-    expect(r.topCauses.map((c) => c.cause)).toEqual(['Timeout', 'TLS certificate problem', 'Unknown']);
+    expect(r.topCauses.map((c) => c.cause)).toEqual(['Timp de răspuns depășit', 'Necunoscut', 'Problemă cu certificatul TLS']);
   });
 
   it('an incident still open at the end of the month counts until the month ends', () => {
@@ -125,7 +125,7 @@ describe('buildReport (D-019, D-041)', () => {
       incidents: [{ startedAt: at('2026-11-30T22:00:00.000Z'), resolvedAt: null, cause: 'keyword_missing' }],
     })]);
 
-    expect(r.topCauses).toEqual([{ cause: 'Expected text missing', downtime: '2 h', incidents: 1 }]);
+    expect(r.topCauses).toEqual([{ cause: 'Lipsește textul așteptat', downtime: '2 h', incidents: 1 }]);
   });
 
   it('a month without incidents has no top causes', () => {

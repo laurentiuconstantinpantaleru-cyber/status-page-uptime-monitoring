@@ -9,7 +9,7 @@ afterEach(async () => {
   h = undefined;
 });
 
-const PAGES = { Status: '/status', API: '/api', Docs: '/docs', Login: '/login' } as const;
+const PAGES = { Status: '/status', API: '/api', Documentație: '/docs', Autentificare: '/login' } as const;
 
 /** The header's links, in the nav, the drawer and the account pill, as label → href (+ aria-current). */
 function headerLinks(html: string) {
@@ -27,9 +27,9 @@ describe('the public header (D-048)', () => {
 
       const links = headerLinks(response.body);
       const nav = links.filter((l) => l.kind === 'nav-link');
-      expect(nav.map((l) => [l.label, l.href])).toEqual([['Status', '/status'], ['API', '/api'], ['Docs', '/docs']]);
+      expect(nav.map((l) => [l.label, l.href])).toEqual([['Status', '/status'], ['API', '/api'], ['Documentație', '/docs']]);
       expect(links.filter((l) => l.kind === 'drawer-link').map((l) => [l.label, l.href])).toEqual(nav.map((l) => [l.label, l.href]));
-      expect(links.filter((l) => l.kind === 'pill').map((l) => [l.label, l.href])).toEqual([['Login', '/login'], ['Login', '/login']]);
+      expect(links.filter((l) => l.kind === 'pill').map((l) => [l.label, l.href])).toEqual([['Autentificare', '/login'], ['Autentificare', '/login']]);
 
       const routes = new Set(links.map((l) => l.href));
       expect([...routes].sort()).toEqual(Object.values(PAGES).slice().sort());
@@ -50,7 +50,7 @@ describe('the public header (D-048)', () => {
       const header = (await get(h.app, url)).body.split('</header>')[0];
 
       expect(header).not.toContain('API docs');
-      expect(header).not.toContain('Dashboard');
+      expect(header).not.toContain('Panou');
     });
   }
 });
@@ -63,12 +63,12 @@ describe('GET /api (DS-p26-api-docs, C-004)', () => {
     expect(response.statusCode).toBe(200);
     expect(response.headers['content-type']).toMatch(/^text\/html/);
     const body = response.body;
-    expect(body).toContain('<h1 id="doc-title">API and status badge</h1>');
+    expect(body).toContain('<h1 id="doc-title">API și badge de status</h1>');
     for (const id of ['auth', 'monitors', 'create', 'errors', 'limits', 'badge']) expect(body).toContain(`<section class="doc-section" id="${id}"`);
     expect(body).toContain('Authorization: Bearer &lt;public_id&gt;.&lt;secret&gt;');
     expect(body).toContain('<code>/api/v1/monitors</code>');
     expect(body).toContain('<code>/badge/:monitor_id.svg</code>');
-    expect(body).toContain('60 requests in any 60 seconds');
+    expect(body).toContain('60 de cereri în orice 60 de secunde');
     expect(body).toContain('npm run apikey:create');
   });
 

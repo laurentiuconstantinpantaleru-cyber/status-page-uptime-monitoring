@@ -64,54 +64,54 @@ describe('alertMessage (D-013)', () => {
   it('opened: the monitor, its URL, the error, the cause, the time since the last success and the acknowledge link', () => {
     const m = alertMessage('opened', incident(), NOW, 'https://status.example/ack/abc');
 
-    expect(m.subject).toBe('[DOWN] Bookings API: Timeout');
+    expect(m.subject).toBe('[CĂZUT] Bookings API: Timp de răspuns depășit');
     expect(m.text).toBe([
-      'Bookings API is down: Timeout.',
+      'Bookings API nu funcționează: Timp de răspuns depășit.',
       'URL: https://api.bookings.example/health',
-      'Error: no HTTP response',
-      'Down since: 2026-12-01 12:02 EET',
-      'Last successful check: 15 min ago (2026-12-01 11:57 EET)',
-      'Acknowledge: https://status.example/ack/abc',
-      'Organization: Campus projects',
+      'Eroare: fără răspuns HTTP',
+      'Nefuncțional din: 2026-12-01 12:02 EET',
+      'Ultima verificare reușită: acum 15 min (2026-12-01 11:57 EET)',
+      'Preluare: https://status.example/ack/abc',
+      'Organizație: Campus projects',
     ].join('\n'));
   });
 
   it('the HTTP code when there was one', () => {
     const m = alertMessage('opened', incident({ cause: 'http_5xx', httpStatus: 503 }), NOW, null);
 
-    expect(m.subject).toBe('[DOWN] Bookings API: Server errors (5xx)');
-    expect(m.text).toContain('Error: HTTP 503');
+    expect(m.subject).toBe('[CĂZUT] Bookings API: Erori de server (5xx)');
+    expect(m.text).toContain('Eroare: HTTP 503');
   });
 
   it('no successful check yet; no link without a public URL', () => {
     const m = alertMessage('opened', incident({ lastSuccessAt: null }), NOW, null);
 
-    expect(m.text).toContain('Last successful check: none yet');
-    expect(m.text).toContain('Acknowledge: in the admin panel, Incidents');
+    expect(m.text).toContain('Ultima verificare reușită: niciuna încă');
+    expect(m.text).toContain('Preluare: din panoul de administrare, Incidente');
     expect(m.text).not.toContain('http://');
   });
 
   it('escalated: says how long and that nobody acknowledged it', () => {
     const m = alertMessage('escalated', incident(), at('2026-12-01T10:30:00'), 'https://status.example/ack/def');
 
-    expect(m.subject).toBe('[ESCALATED] Bookings API: Timeout');
-    expect(m.text.split('\n')[0]).toBe('Bookings API has been down for 28 min and nobody has acknowledged it: Timeout.');
-    expect(m.text).toContain('Acknowledge: https://status.example/ack/def');
+    expect(m.subject).toBe('[ESCALADAT] Bookings API: Timp de răspuns depășit');
+    expect(m.text.split('\n')[0]).toBe('Bookings API nu funcționează de 28 min și nimeni nu a preluat incidentul: Timp de răspuns depășit.');
+    expect(m.text).toContain('Preluare: https://status.example/ack/def');
   });
 
   it('resolved: how long it was down, no acknowledge link', () => {
     const m = alertMessage('resolved', incident({ resolvedAt: at('2026-12-01T11:07:00') }), at('2026-12-01T11:07:30'), null);
 
-    expect(m.subject).toBe('[RESOLVED] Bookings API is up again');
+    expect(m.subject).toBe('[REZOLVAT] Bookings API funcționează din nou');
     expect(m.text).toBe([
-      'Bookings API is up again after 1 h 5 min.',
+      'Bookings API funcționează din nou după 1 h 5 min.',
       'URL: https://api.bookings.example/health',
-      'Down from 2026-12-01 12:02 EET to 2026-12-01 13:07 EET (Timeout).',
-      'Organization: Campus projects',
+      'Nefuncțional de la 2026-12-01 12:02 EET până la 2026-12-01 13:07 EET (Timp de răspuns depășit).',
+      'Organizație: Campus projects',
     ].join('\n'));
   });
 
   it('an unknown cause reads as Unknown', () => {
-    expect(alertMessage('opened', incident({ cause: 'mystery' }), NOW, null).subject).toBe('[DOWN] Bookings API: Unknown');
+    expect(alertMessage('opened', incident({ cause: 'mystery' }), NOW, null).subject).toBe('[CĂZUT] Bookings API: Necunoscut');
   });
 });

@@ -13,7 +13,7 @@ const org = (over: Partial<ReportOrg> = {}): ReportOrg => ({
 describe('reportMonths', () => {
   it('lists every closed month since the organization was added, newest first', () => {
     expect(reportMonths(org(), NOW).map((m) => m.key)).toEqual(['2026-10', '2026-09', '2026-08']);
-    expect(reportMonths(org(), NOW)[0]).toMatchObject({ year: 2026, month: 10, title: 'October 2026', href: `/admin/reports/${ORG_A}/2026-10.pdf` });
+    expect(reportMonths(org(), NOW)[0]).toMatchObject({ year: 2026, month: 10, title: 'octombrie 2026', href: `/admin/reports/${ORG_A}/2026-10.pdf` });
   });
 
   it('crosses the new year', () => {
@@ -57,16 +57,16 @@ describe('GET /admin/reports (DS-p26-admin-reports)', () => {
     const response = await get(h.app, '/admin/reports', await signIn(h.app, 'orgAdmin'));
 
     expect(response.statusCode).toBe(200);
-    expect(response.body).toContain('<h1>Monthly reports</h1>');
+    expect(response.body).toContain('<h1>Rapoarte lunare</h1>');
     expect(response.body).toContain('<p class="org">Campus projects</p>');
     expect(response.body).not.toContain('Local businesses');
     expect(count(response.body, 'class="month"')).toBe(3);
-    expect(response.body).toContain('<h3>October 2026</h3>');
-    expect(response.body).toContain('Not emailed yet: the mail server did not take it. It is tried again every hour.');
-    expect(response.body).toContain('Emailed to 2 org admins on 1 Oct 2026, 03:00 EEST.');
-    expect(response.body).toContain('Made when you download it. Months before reports existed were not emailed.');
+    expect(response.body).toContain('<h3>octombrie 2026</h3>');
+    expect(response.body).toContain('Netrimis încă: serverul de email nu l-a acceptat. Se reîncearcă în fiecare oră.');
+    expect(response.body).toContain('Trimis pe email către 2 admini ai organizației, pe 1 oct. 2026, 03:00 EEST.');
+    expect(response.body).toContain('Se generează când îl descarci. Lunile dinainte de rapoarte nu au fost trimise pe email.');
     expect(response.body).toContain(
-      `<a class="pill download" href="/admin/reports/${ORG_A}/2026-10.pdf" download>Download PDF<span class="visually-hidden"> for Campus projects, October 2026</span></a>`,
+      `<a class="pill download" href="/admin/reports/${ORG_A}/2026-10.pdf" download>Descarcă PDF<span class="visually-hidden"> pentru Campus projects, octombrie 2026</span></a>`,
     );
   });
 
@@ -75,7 +75,7 @@ describe('GET /admin/reports (DS-p26-admin-reports)', () => {
     h.reports.orgs[0].reports = [{ month: '2026-10', emailedAt: null, emailedTo: null, lastError: null }];
     const response = await get(h.app, '/admin/reports', await signIn(h.app, 'orgAdmin'));
 
-    expect(response.body).toContain('Not emailed yet. It is tried again every hour.');
+    expect(response.body).toContain('Netrimis încă. Se reîncearcă în fiecare oră.');
   });
 
   it('one org admin is "1 org admin"', async () => {
@@ -83,14 +83,14 @@ describe('GET /admin/reports (DS-p26-admin-reports)', () => {
     h.reports.orgs[0].reports = [{ month: '2026-10', emailedAt: new Date('2026-11-01T00:00:00.000Z'), emailedTo: 1, lastError: null }];
     const response = await get(h.app, '/admin/reports', await signIn(h.app, 'orgAdmin'));
 
-    expect(response.body).toContain('Emailed to 1 org admin on 1 Nov 2026, 02:00 EET.');
+    expect(response.body).toContain('Trimis pe email către 1 admin al organizației, pe 1 nov. 2026, 02:00 EET.');
   });
 
   it('shows a global admin every organization under its name', async () => {
     h = harness();
     const response = await get(h.app, '/admin/reports', await signIn(h.app, 'global'));
 
-    expect(response.body).toContain('<p class="org">All organizations</p>');
+    expect(response.body).toContain('<p class="org">Toate organizațiile</p>');
     expect(response.body).toContain('<h2>Campus projects</h2>');
     expect(response.body).toContain('<h2>Local businesses</h2>');
     expect(response.body).toContain(`href="/admin/reports/${ORG_B}/2026-10.pdf"`);
@@ -102,7 +102,7 @@ describe('GET /admin/reports (DS-p26-admin-reports)', () => {
     const response = await get(h.app, '/admin/reports', await signIn(h.app, 'orgAdmin'));
 
     expect(count(response.body, 'class="month"')).toBe(15);
-    expect(response.body).toContain('<details class="older"><summary>Older months (3)</summary>');
+    expect(response.body).toContain('<details class="older"><summary>Luni mai vechi (3)</summary>');
   });
 
   it('an organization added this month: no month yet, and when the first report comes', async () => {
@@ -110,7 +110,7 @@ describe('GET /admin/reports (DS-p26-admin-reports)', () => {
     h.reports.orgs[0].createdAt = new Date('2026-11-10T00:00:00.000Z');
     const response = await get(h.app, '/admin/reports', await signIn(h.app, 'orgAdmin'));
 
-    expect(response.body).toContain('No month has ended since this organization was added. The first report comes by email on 1 December 2026.');
+    expect(response.body).toContain('Nicio lună nu s-a încheiat de când a fost adăugată organizația. Primul raport vine pe email pe 1 decembrie 2026.');
     expect(count(response.body, 'class="month"')).toBe(0);
   });
 
@@ -129,22 +129,22 @@ describe('GET /admin/reports (DS-p26-admin-reports)', () => {
     const response = await get(h.app, '/admin/reports', await signIn(h.app, 'orgAdmin'));
 
     expect(response.statusCode).toBe(503);
-    expect(response.body).toContain('The reports could not load.');
+    expect(response.body).toContain('Rapoartele nu s-au putut încărca.');
   });
 
   it('one organization: the months have their own h2, so the outline goes h1, h2, h3', async () => {
     h = harness();
     const response = await get(h.app, '/admin/reports', await signIn(h.app, 'orgAdmin'));
 
-    expect(response.body).toContain('<section class="section" aria-labelledby="months-title"><h2 id="months-title" class="visually-hidden">Months</h2>');
-    expect(response.body).not.toContain('aria-label="Months"');
+    expect(response.body).toContain('<section class="section" aria-labelledby="months-title"><h2 id="months-title" class="visually-hidden">Luni</h2>');
+    expect(response.body).not.toContain('aria-label="Luni"');
   });
 
   it('header: Reports is current', async () => {
     h = harness();
     const response = await get(h.app, '/admin/reports', await signIn(h.app, 'orgAdmin'));
 
-    expect(response.body).toContain('<a class="nav-link" href="/admin/reports" aria-current="page">Reports</a>');
+    expect(response.body).toContain('<a class="nav-link" href="/admin/reports" aria-current="page">Rapoarte</a>');
   });
 });
 
@@ -154,7 +154,7 @@ describe('the Reports link in the admin header (D-042)', () => {
     const cookie = await signIn(h.app, who);
 
     for (const url of ['/admin/monitors', '/admin/incidents']) {
-      expect((await get(h.app, url, cookie)).body).toContain('<a class="nav-link" href="/admin/reports">Reports</a>');
+      expect((await get(h.app, url, cookie)).body).toContain('<a class="nav-link" href="/admin/reports">Rapoarte</a>');
     }
   });
 

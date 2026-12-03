@@ -94,11 +94,11 @@ describe('runMonthlyReports (D-019, D-041)', () => {
     expect(store.rows.get('1/2026-11')!.generatedAt).toEqual(clock.now());
     expect(mailer.sent.map((m) => m.to)).toEqual([['admin@a.test', 'second@a.test'], ['admin@b.test']]);
     expect(mailer.sent[0]).toMatchObject({
-      subject: 'Uptime report for Campus projects, November 2026',
+      subject: 'Raport de disponibilitate pentru Campus projects, noiembrie 2026',
       attachments: [{ filename: 'uptime-report-2026-11.pdf' }],
     });
     expect(mailer.sent[0].attachments[0].content.equals(store.rows.get('1/2026-11')!.pdf)).toBe(true);
-    expect(mailer.sent[0].text).toContain('November 2026');
+    expect(mailer.sent[0].text).toContain('noiembrie 2026');
     expect(store.rows.get('1/2026-11')!.emailedAt).toEqual(clock.now());
   });
 

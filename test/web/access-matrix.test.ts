@@ -119,10 +119,10 @@ describe('access matrix', () => {
     const cookie = await signIn(h.app, 'member');
 
     const forbidden = await get(h.app, `/admin/monitors/${MONITOR_A}/delete`, cookie);
-    expect(forbidden.body).toContain('Only an org admin can do this.');
+    expect(forbidden.body).toContain('Doar un admin de organizație poate face asta.');
     const missing = await get(h.app, '/admin/monitors/999/delete', await signIn(h.app, 'orgAdmin'));
     expect(missing.statusCode).toBe(404);
-    expect(missing.body).toContain('This page does not exist');
+    expect(missing.body).toContain('Pagina nu există');
   });
 
   it.each(['abc', '1e3', '-1', '10.5', '10%20OR%201=1'])('an id that is not a number (%s) is 404', async (id) => {

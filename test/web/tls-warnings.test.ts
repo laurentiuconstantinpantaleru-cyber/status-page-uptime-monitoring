@@ -106,14 +106,14 @@ describe('dispatchTlsWarnings (D-010, D-050)', () => {
     await dispatchTlsWarnings(deps(store, clock, mailer, telegram));
 
     expect(mailer.sent.map((m) => m.to)).toEqual([['ana@a.test']]);
-    expect(mailer.sent[0].subject).toBe('[TLS] The certificate for Bookings API expires in 30 days');
+    expect(mailer.sent[0].subject).toBe('[TLS] Certificatul pentru Bookings API expiră în 30 de zile');
     expect(mailer.sent[0].text.split('\n').slice(0, 2)).toEqual([
-      'The certificate for Bookings API expires in 30 days.',
-      'Expires: 2027-01-15 14:00 EET',
+      'Certificatul pentru Bookings API expiră în 30 de zile.',
+      'Expiră: 2027-01-15 14:00 EET',
     ]);
     expect(mailer.sent[0].attachments).toEqual([]);
     expect(telegram.sent.map((m) => m.chatId)).toEqual(['-1001234']);
-    expect(telegram.sent[0].text.startsWith('[TLS] The certificate for Bookings API expires in 30 days\n\nThe certificate for')).toBe(true);
+    expect(telegram.sent[0].text.startsWith('[TLS] Certificatul pentru Bookings API expiră în 30 de zile\n\nCertificatul pentru')).toBe(true);
   });
 
   it('at 7 days the second warning goes out', async () => {
@@ -130,8 +130,8 @@ describe('dispatchTlsWarnings (D-010, D-050)', () => {
     await dispatchTlsWarnings(deps(store, clock, mailer, null));
 
     expect(mailer.sent.map((m) => m.subject)).toEqual([
-      '[TLS] The certificate for Bookings API expires in 30 days',
-      '[TLS] The certificate for Bookings API expires in 7 days',
+      '[TLS] Certificatul pentru Bookings API expiră în 30 de zile',
+      '[TLS] Certificatul pentru Bookings API expiră în 7 zile',
     ]);
   });
 
@@ -163,7 +163,7 @@ describe('dispatchTlsWarnings (D-010, D-050)', () => {
     const store = fakeStore([cert()]);
     const mailer = fakeMailer();
     await dispatchTlsWarnings(deps(store, clock, mailer, null));
-    expect(mailer.sent.map((m) => m.subject)).toEqual(['[TLS] The certificate for Bookings API expires in 7 days']);
+    expect(mailer.sent.map((m) => m.subject)).toEqual(['[TLS] Certificatul pentru Bookings API expiră în 7 zile']);
 
     const renewed = new Date(clock.now().getTime() + 90 * DAY);
     store.certificates_ = [cert({ expiresAt: renewed })];
@@ -180,9 +180,9 @@ describe('dispatchTlsWarnings (D-010, D-050)', () => {
     await dispatchTlsWarnings(deps(store, clock, mailer, null));
 
     expect(mailer.sent.map((m) => m.subject)).toEqual([
-      '[TLS] The certificate for Bookings API expires in 7 days',
-      '[TLS] The certificate for Bookings API expires in 30 days',
-      '[TLS] The certificate for Bookings API expires in 7 days',
+      '[TLS] Certificatul pentru Bookings API expiră în 7 zile',
+      '[TLS] Certificatul pentru Bookings API expiră în 30 de zile',
+      '[TLS] Certificatul pentru Bookings API expiră în 7 zile',
     ]);
   });
 
@@ -195,7 +195,7 @@ describe('dispatchTlsWarnings (D-010, D-050)', () => {
     clock.advance(DAY);
     await dispatchTlsWarnings(deps(store, clock, mailer, null));
 
-    expect(mailer.sent.map((m) => m.subject)).toEqual(['[TLS] The certificate for Bookings API expires in 5 days']);
+    expect(mailer.sent.map((m) => m.subject)).toEqual(['[TLS] Certificatul pentru Bookings API expiră în 5 zile']);
   });
 
   it('a failed send is retried at the next run; no email address reaches the log or last_error', async () => {

@@ -31,14 +31,14 @@ describe('uptime', () => {
     const result = uptime(input(CROSSING));
 
     expect(result).toEqual({ measuredMs: 720 * HOUR, maintenanceMs: HOUR, downMs: HOUR, ratio: 718 / 719 });
-    expect(formatUptime(result)).toBe('99.86%');
+    expect(formatUptime(result)).toBe('99,86%');
   });
 
   it('counts for October only the hour of the same incident inside October: 743 / 744', () => {
     const result = uptime(input({ ...CROSSING, ...utcMonth(2026, 10) }));
 
     expect(result).toEqual({ measuredMs: 744 * HOUR, maintenanceMs: 0, downMs: HOUR, ratio: 743 / 744 });
-    expect(formatUptime(result)).toBe('99.86%');
+    expect(formatUptime(result)).toBe('99,86%');
   });
 
   it('subtracts only the part of an incident outside a maintenance window that covers its end', () => {
@@ -61,7 +61,7 @@ describe('uptime', () => {
     );
 
     expect(result).toMatchObject({ downMs: 0, ratio: 1 });
-    expect(formatUptime(result)).toBe('100.00%');
+    expect(formatUptime(result)).toBe('100,00%');
   });
 
   it('subtracts overlapping maintenance windows once', () => {
@@ -140,7 +140,7 @@ describe('uptime', () => {
     );
 
     expect(result).toMatchObject({ downMs: 0, ratio: 1 });
-    expect(formatUptime(result)).toBe('100.00%');
+    expect(formatUptime(result)).toBe('100,00%');
   });
 
   it('truncates to 2 decimals and never shows 100.00 % with downtime', () => {
@@ -152,8 +152,8 @@ describe('uptime', () => {
     );
 
     expect(result?.ratio).toBeCloseTo(0.99996, 8);
-    expect(formatUptime(result)).toBe('99.99%');
-    expect(formatUptime({ measuredMs: 719, maintenanceMs: 0, downMs: 1, ratio: 718 / 719 })).toBe('99.86%');
+    expect(formatUptime(result)).toBe('99,99%');
+    expect(formatUptime({ measuredMs: 719, maintenanceMs: 0, downMs: 1, ratio: 718 / 719 })).toBe('99,86%');
   });
 
   it('counts over the last 30 days only the part of an incident across the month boundary inside them', () => {

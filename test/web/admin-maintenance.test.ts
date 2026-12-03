@@ -33,18 +33,18 @@ describe('parseWindow (D-051)', () => {
   });
 
   it.each([
-    [{ ...ONE_OFF, end_time: '01:30' }, { end: 'The end must come after the start. Pick a later end time.' }],
-    [{ ...ONE_OFF, end_time: '02:00' }, { end: 'The end must come after the start. Pick a later end time.' }],
-    [{ ...ONE_OFF, end_time: '02:59' }, { end: 'A window lasts at least 1 hour and less than 24 hours. Change the end time.' }],
-    [{ ...ONE_OFF, end_date: '2026-12-07', end_time: '02:00' }, { end: 'A window lasts at least 1 hour and less than 24 hours. Change the end time.' }],
-    [{ ...ONE_OFF, monitor_id: '' }, { monitor: 'Choose the monitor this maintenance is for.' }],
-    [{ ...ONE_OFF, monitor_id: '10 OR 1=1' }, { monitor: 'Choose the monitor this maintenance is for.' }],
-    [{ ...ONE_OFF, start_date: '' }, { start: 'Enter the start date and time.' }],
-    [{ ...ONE_OFF, start_date: '2026-02-30' }, { start: 'Enter the start date and time.' }],
-    [{ ...ONE_OFF, start_time: '25:00' }, { start: 'Enter the start date and time.' }],
-    [{ ...ONE_OFF, end_time: '' }, { end: 'Enter the end date and time.' }],
+    [{ ...ONE_OFF, end_time: '01:30' }, { end: 'Sfârșitul trebuie să fie după început. Alege o oră de sfârșit mai târzie.' }],
+    [{ ...ONE_OFF, end_time: '02:00' }, { end: 'Sfârșitul trebuie să fie după început. Alege o oră de sfârșit mai târzie.' }],
+    [{ ...ONE_OFF, end_time: '02:59' }, { end: 'O fereastră durează cel puțin 1 oră și mai puțin de 24 de ore. Schimbă ora de sfârșit.' }],
+    [{ ...ONE_OFF, end_date: '2026-12-07', end_time: '02:00' }, { end: 'O fereastră durează cel puțin 1 oră și mai puțin de 24 de ore. Schimbă ora de sfârșit.' }],
+    [{ ...ONE_OFF, monitor_id: '' }, { monitor: 'Alege monitorul pentru care e mentenanța.' }],
+    [{ ...ONE_OFF, monitor_id: '10 OR 1=1' }, { monitor: 'Alege monitorul pentru care e mentenanța.' }],
+    [{ ...ONE_OFF, start_date: '' }, { start: 'Scrie data și ora de început.' }],
+    [{ ...ONE_OFF, start_date: '2026-02-30' }, { start: 'Scrie data și ora de început.' }],
+    [{ ...ONE_OFF, start_time: '25:00' }, { start: 'Scrie data și ora de început.' }],
+    [{ ...ONE_OFF, end_time: '' }, { end: 'Scrie data și ora de sfârșit.' }],
     [{ ...ONE_OFF, start_date: '2026-03-29', start_time: '03:30', end_date: '2026-03-29', end_time: '05:00' },
-      { start: 'This time does not exist in Romania: the clocks go from 03:00 to 04:00 that night. Pick another time.' }],
+      { start: 'Ora aceasta nu există în România: în acea noapte ceasul trece de la 03:00 la 04:00. Alege altă oră.' }],
   ])('refuses %j', (fields, errors) => {
     expect(parseWindow(fields)).toEqual({ ok: false, errors });
   });
@@ -82,7 +82,7 @@ describe('parseSchedule (D-031, D-053)', () => {
     expect(parseSchedule({ ...DAILY, duration_hours: '23', duration_minutes: '59' })).toMatchObject({ ok: true, schedule: { durationMinutes: 1439 } });
   });
 
-  const DURATION = 'A window lasts at least 1 hour and less than 24 hours.';
+  const DURATION = 'O fereastră durează cel puțin 1 oră și mai puțin de 24 de ore.';
   it.each([
     [{ ...DAILY, duration_hours: '0', duration_minutes: '59' }, { duration: DURATION }],
     [{ ...DAILY, duration_hours: '24', duration_minutes: '0' }, { duration: DURATION }],
@@ -91,14 +91,14 @@ describe('parseSchedule (D-031, D-053)', () => {
     [{ ...DAILY, duration_hours: 'two' }, { duration: DURATION }],
     [{ ...DAILY, duration_hours: '2', duration_minutes: '60' }, { duration: DURATION }],
     [{ ...DAILY, duration_hours: '1.5' }, { duration: DURATION }],
-    [{ ...DAILY, frequency: '' }, { frequency: 'Choose how often it repeats.' }],
-    [{ ...DAILY, frequency: 'monthly' }, { frequency: 'Choose how often it repeats.' }],
-    [{ ...DAILY, frequency: 'weekly' }, { weekdays: 'Choose at least one weekday.' }],
-    [{ ...DAILY, start_time: '' }, { start: 'Enter the start time.' }],
-    [{ ...DAILY, starts_on: '' }, { startsOn: 'Enter the first day.' }],
-    [{ ...DAILY, monitor_id: '' }, { monitor: 'Choose the monitor this maintenance is for.' }],
+    [{ ...DAILY, frequency: '' }, { frequency: 'Alege cât de des se repetă.' }],
+    [{ ...DAILY, frequency: 'monthly' }, { frequency: 'Alege cât de des se repetă.' }],
+    [{ ...DAILY, frequency: 'weekly' }, { weekdays: 'Alege cel puțin o zi a săptămânii.' }],
+    [{ ...DAILY, start_time: '' }, { start: 'Scrie ora de început.' }],
+    [{ ...DAILY, starts_on: '' }, { startsOn: 'Scrie prima zi.' }],
+    [{ ...DAILY, monitor_id: '' }, { monitor: 'Alege monitorul pentru care e mentenanța.' }],
     [{ ...DAILY, starts_on: '2026-03-29', start_time: '03:15' },
-      { start: 'This time does not exist in Romania on the first day: the clocks go from 03:00 to 04:00 that night. Pick another time or day.' }],
+      { start: 'Ora aceasta nu există în România în prima zi: în acea noapte ceasul trece de la 03:00 la 04:00. Alege altă oră sau altă zi.' }],
   ])('refuses %j', (fields, errors) => {
     expect(parseSchedule(fields)).toEqual({ ok: false, errors });
   });
@@ -129,13 +129,13 @@ describe('GET /admin/maintenance (DS-p26-admin-maintenance)', () => {
     const response = await get(h.app, '/admin/maintenance', await signIn(h.app, 'member'));
 
     expect(response.statusCode).toBe(200);
-    expect(response.body).toContain('<h1>Maintenance</h1>');
-    expect(response.body).toContain('<a class="nav-link" href="/admin/maintenance" aria-current="page">Maintenance</a>');
-    expect(response.body).toContain('Every day, 03:00–05:00 EET');
-    expect(response.body).toContain('Daily · 2 h · since 20 Nov 2026');
-    expect(response.body).toContain('Sat 28 Nov 2026, 02:00 – 04:00 EET');
-    expect(response.body).toContain('Now until 17:10 EET');
-    expect(response.body).toContain('Only an org admin can schedule or remove maintenance.');
+    expect(response.body).toContain('<h1>Mentenanță</h1>');
+    expect(response.body).toContain('<a class="nav-link" href="/admin/maintenance" aria-current="page">Mentenanță</a>');
+    expect(response.body).toContain('Zilnic, 03:00–05:00 EET');
+    expect(response.body).toContain('Zilnic · 2 h · din 20 nov. 2026');
+    expect(response.body).toContain('sâm., 28 nov. 2026, 02:00 – 04:00 EET');
+    expect(response.body).toContain('Acum, până la 17:10 EET');
+    expect(response.body).toContain('Doar un admin de organizație poate programa sau elimina mentenanța.');
     expect(response.body).not.toContain('Hug The Mug');
     expect(response.body).not.toContain('action="/admin/maintenance/windows"');
     expect(response.body).not.toContain('action="/admin/maintenance/schedules"');
@@ -172,7 +172,7 @@ describe('GET /admin/maintenance (DS-p26-admin-maintenance)', () => {
     h = harness({ admin: fakeAdmin({ windows: [], schedules: [] }) });
     const response = await get(h.app, '/admin/maintenance', await signIn(h.app, 'member'));
 
-    expect(response.body).toContain('No maintenance scheduled.');
+    expect(response.body).toContain('Nicio mentenanță programată.');
   });
 
   it('answers 503 with a plain message when the maintenance cannot load', async () => {
@@ -182,7 +182,7 @@ describe('GET /admin/maintenance (DS-p26-admin-maintenance)', () => {
     const response = await get(h.app, '/admin/maintenance', await signIn(h.app, 'member'));
 
     expect(response.statusCode).toBe(503);
-    expect(response.body).toContain('Maintenance could not load.');
+    expect(response.body).toContain('Mentenanța nu s-a putut încărca.');
   });
 });
 
@@ -199,7 +199,7 @@ describe('POST /admin/maintenance/windows', () => {
       startsAt: new Date('2026-12-06T00:00:00.000Z'), endsAt: new Date('2026-12-06T02:00:00.000Z'),
     });
     const page = await get(h.app, response.headers.location as string, cookie);
-    expect(page.body).toContain('Maintenance scheduled for Bookings API: Sun 6 Dec 2026, 02:00 – 04:00 EET.');
+    expect(page.body).toContain('Mentenanță programată pentru Bookings API: dum., 6 dec. 2026, 02:00 – 04:00 EET.');
   });
 
   it('answers 400 with the message next to the field and the typed values, and saves nothing', async () => {
@@ -207,7 +207,7 @@ describe('POST /admin/maintenance/windows', () => {
     const response = await post(h.app, '/admin/maintenance/windows', { ...ONE_OFF, end_time: '01:30' }, await signIn(h.app, 'orgAdmin'));
 
     expect(response.statusCode).toBe(400);
-    expect(response.body).toContain('The end must come after the start. Pick a later end time.');
+    expect(response.body).toContain('Sfârșitul trebuie să fie după început. Alege o oră de sfârșit mai târzie.');
     expect(response.body).toContain('aria-invalid="true"');
     expect(response.body).toContain('value="01:30"');
     expect(response.body).toContain(`<option value="${MONITOR_A}" selected>Bookings API</option>`);
@@ -229,7 +229,7 @@ describe('POST /admin/maintenance/windows', () => {
     const response = await post(h.app, '/admin/maintenance/windows', ONE_OFF, await signIn(h.app, 'orgAdmin'));
 
     expect(response.statusCode).toBe(503);
-    expect(response.body).toContain('The maintenance was not saved because the server did not answer. Try again in a moment.');
+    expect(response.body).toContain('Mentenanța nu a fost salvată pentru că serverul nu a răspuns. Încearcă din nou peste câteva momente.');
     expect(response.body).toContain('value="2026-12-06"');
   });
 
@@ -260,7 +260,7 @@ describe('POST /admin/maintenance/schedules', () => {
       startsOn: new Date('2026-12-06T00:00:00.000Z'), endedAt: null,
     });
     const page = await get(h.app, response.headers.location as string, cookie);
-    expect(page.body).toContain('Recurring maintenance added for Bookings API: every Mon and Thu, 01:00–03:00 EET.');
+    expect(page.body).toContain('Mentenanță recurentă adăugată pentru Bookings API: săptămânal, Lun și Joi, 01:00–03:00 EET.');
   });
 
   it('answers 400 for a duration of 24 hours and keeps the typed values', async () => {
@@ -268,7 +268,7 @@ describe('POST /admin/maintenance/schedules', () => {
     const response = await post(h.app, '/admin/maintenance/schedules', { ...DAILY, duration_hours: '24' }, await signIn(h.app, 'orgAdmin'));
 
     expect(response.statusCode).toBe(400);
-    expect(response.body).toContain('A window lasts at least 1 hour and less than 24 hours.');
+    expect(response.body).toContain('O fereastră durează cel puțin 1 oră și mai puțin de 24 de ore.');
     expect(response.body).toContain('value="24"');
     expect(h.admin.schedules).toHaveLength(1);
   });
@@ -278,7 +278,7 @@ describe('POST /admin/maintenance/schedules', () => {
     const response = await post(h.app, '/admin/maintenance/schedules', { ...DAILY, frequency: 'weekly' }, await signIn(h.app, 'orgAdmin'));
 
     expect(response.statusCode).toBe(400);
-    expect(response.body).toContain('Choose at least one weekday.');
+    expect(response.body).toContain('Alege cel puțin o zi a săptămânii.');
     expect(h.admin.schedules).toHaveLength(1);
   });
 });
@@ -291,7 +291,7 @@ describe('deleting a window and ending a rule (D-031, D-051)', () => {
 
     expect(response.statusCode).toBe(303);
     expect(h.admin.deletedWindows).toEqual([WINDOW_UPCOMING]);
-    expect((await get(h.app, '/admin/maintenance?deleted=1', cookie)).body).toContain('The maintenance window was deleted.');
+    expect((await get(h.app, '/admin/maintenance?deleted=1', cookie)).body).toContain('Fereastra de mentenanță a fost ștearsă.');
   });
 
   it('keeps a window that has started: it is part of the uptime history', async () => {
@@ -302,7 +302,7 @@ describe('deleting a window and ending a rule (D-031, D-051)', () => {
     const quick = await post(h.app, `/admin/maintenance/windows/${WINDOW_IN_PROGRESS}/delete`, {}, cookie);
 
     expect(started.statusCode).toBe(409);
-    expect(started.body).toContain('This window has already started, so it stays in the uptime history.');
+    expect(started.body).toContain('Fereastra a început deja, așa că rămâne în istoricul disponibilității.');
     expect(quick.statusCode).toBe(409);
     expect(h.admin.deletedWindows).toEqual([]);
   });
@@ -324,8 +324,8 @@ describe('deleting a window and ending a rule (D-031, D-051)', () => {
     expect(h.admin.endedSchedules).toEqual([SCHEDULE_A]);
     expect(h.admin.schedules[0].endedAt).toEqual(NOW);
     const page = await get(h.app, '/admin/maintenance?ended=1', cookie);
-    expect(page.body).toContain('The recurring maintenance was ended. Its past windows stay in the uptime history.');
-    expect(page.body).not.toContain('Every day, 03:00–05:00 EET');
+    expect(page.body).toContain('Mentenanța recurentă a fost oprită. Ferestrele trecute rămân în istoricul disponibilității.');
+    expect(page.body).not.toContain('Zilnic, 03:00–05:00 EET');
     expect((await post(h.app, `/admin/maintenance/schedules/${SCHEDULE_A}/end`, {}, cookie)).statusCode).toBe(404);
   });
 });

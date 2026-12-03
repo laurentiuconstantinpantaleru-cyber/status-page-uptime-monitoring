@@ -8,7 +8,7 @@ afterEach(async () => {
   h = undefined;
 });
 
-const WRONG = 'Wrong email or password.';
+const WRONG = 'Email sau parolă greșite.';
 
 describe('GET /login (DS-p26-login)', () => {
   it('renders the form with email and password', async () => {
@@ -17,7 +17,7 @@ describe('GET /login (DS-p26-login)', () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.headers['content-type']).toMatch(/^text\/html/);
-    expect(response.body).toContain('<h1 id="login-title">Log in</h1>');
+    expect(response.body).toContain('<h1 id="login-title">Autentificare</h1>');
     expect(response.body).toContain('<form class="form card" method="post" action="/login"');
     expect(response.body).toContain('name="email" type="email" autocomplete="username"');
     expect(response.body).toContain('name="password" type="password" autocomplete="current-password"');
@@ -82,10 +82,10 @@ describe('POST /login (D-034, D-035)', () => {
   });
 
   it.each([
-    [{ email: '', password: PASSWORD }, 'Enter your email address.'],
-    [{ email: 'not-an-email', password: PASSWORD }, 'Enter an email address like name@example.test.'],
-    [{ email: USERS.member.email, password: '' }, 'Enter your password.'],
-    [{ email: `${'a'.repeat(250)}@a.test`, password: PASSWORD }, 'Enter an email address like name@example.test.'],
+    [{ email: '', password: PASSWORD }, 'Scrie adresa de email.'],
+    [{ email: 'not-an-email', password: PASSWORD }, 'Scrie o adresă de email ca nume@example.test.'],
+    [{ email: USERS.member.email, password: '' }, 'Scrie parola.'],
+    [{ email: `${'a'.repeat(250)}@a.test`, password: PASSWORD }, 'Scrie o adresă de email ca nume@example.test.'],
   ])('refuses invalid fields with 400 and says which one: %j', async (fields, message) => {
     h = harness();
     const response = await post(h.app, '/login', fields);
