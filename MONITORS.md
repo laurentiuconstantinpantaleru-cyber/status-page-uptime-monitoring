@@ -1,6 +1,6 @@
 # MONITORS — Monitor targets
 
-Live monitoring targets for the project: 13 monitors (11 student projects + 2 local companies). Minimum 12 monitors required (10 student projects + 2 local companies), monitored for at least 14 days before delivery.
+Live monitoring targets for the project: 14 monitors (12 student projects + 2 local companies). Minimum 12 monitors required (10 student projects + 2 local companies), monitored for at least 14 days before delivery.
 
 ## Local Companies (2/2 Confirmed)
 
@@ -12,9 +12,9 @@ Live monitoring targets for the project: 13 monitors (11 student projects + 2 lo
 | 2 | Cafe Wien Sibiu | http://cafewien.ro/ | 25.11.2026, telefon | HTTP 200, timp de răspuns | 5 min |
 
 
-## Student Projects (11/10 Confirmed)
+## Student Projects (12/10 Confirmed)
 
-Each project is its own organization with its page at `/status/<slug>` (D-054): peer-review, p23-sneaker-price-monitor, studride, portal-practica-inginerie, web2-lab-demo, evaluare-digitala, unispace, app-camin, arhivar, fidelizare-poiana-avrigului, voluntrack.
+Each project is its own organization with its page at `/status/<slug>` (D-054): peer-review, p23-sneaker-price-monitor, studride, portal-practica-inginerie, web2-lab-demo, evaluare-digitala, unispace, app-camin, arhivar, fidelizare-poiana-avrigului, voluntrack, p21-facturare.
 
 | # | Project Name / Colleague | URL | Interval | Check Types | Agreement Date |
 |---|---|---|---|---|---|
@@ -29,3 +29,4 @@ Each project is its own organization with its page at `/status/<slug>` (D-054): 
 | 9 | Arhivar | http://arhivar.swedencentral.cloudapp.azure.com/ | 5 min | HTTP 200 (the site redirects to https), no TLS check, keyword "Arhivă digitală", timeout 30 s | Agreed (reported 2026-12-02) |
 | 10 | Fidelizare Poiana Avrigului | https://fidelizare-poianaavrigului.duckdns.org/ | 5 min | HTTP 200, TLS, keyword "Poiana Avrigului", timeout 30 s | Agreed (reported 2026-12-03) |
 | 11 | VolunTrack | https://voluntrack.dev/ | 5 min | HTTP 200, TLS, keyword "VolunTrack", timeout 30 s | Agreed (reported 2026-12-03) |
+| 12 | P21 Facturare | https://p21-facturare.spaincentral.cloudapp.azure.com/ | 5 min | HTTP 200 (http:// redirects here), TLS, keyword "Facturare", timeout 30 s | Agreed (reported 2026-12-03) |

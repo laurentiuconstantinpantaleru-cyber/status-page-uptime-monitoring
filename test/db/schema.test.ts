@@ -114,6 +114,7 @@ describe.skipIf(!url)('MySQL schema', () => {
       '0016_tls_warnings.sql',
       '0017_seed_student_projects_fidelizare_voluntrack.sql',
       '0018_student_projects_own_organizations.sql',
+      '0019_seed_student_project_p21_facturare.sql',
     ]);
 
     const applied = await rows<{ version: string; applied_at: Date }>(
@@ -390,6 +391,43 @@ describe.skipIf(!url)('MySQL schema', () => {
         [PROJECTS.map((p) => p.slug)],
       );
       expect(orgs).toBe(11);
+    });
+  });
+
+  describe('P21 Facturare in its own organization (0019, D-054)', () => {
+    const SEED = '0019_seed_student_project_p21_facturare.sql';
+    const runSeed = async () => conn.query(await readFile(join(MIGRATIONS_DIR, SEED), 'utf8'));
+    const P21 = projectMonitor('p21-facturare', 'P21 Facturare', 'https://p21-facturare.spaincentral.cloudapp.azure.com/', 'Facturare');
+
+    it('seeds P21 Facturare at its https url with TLS, in a public organization with the escalation timeout of student-projects', async () => {
+      expect(await projectMonitors([P21.url])).toEqual([P21]);
+      const [[org]] = await conn.query<RowDataPacket[]>(
+        `SELECT o.is_public, o.escalation_timeout_minutes AS timeout, s.escalation_timeout_minutes AS student_timeout
+         FROM organizations o JOIN organizations s ON s.slug = 'student-projects' WHERE o.slug = 'p21-facturare'`,
+      );
+      expect(org.is_public).toBe(1);
+      expect(org.timeout).toBe(org.student_timeout);
+    });
+
+    it('copies the contacts of student-projects once and adds nothing on a second run', async () => {
+      const [[student]] = await conn.query<RowDataPacket[]>("SELECT id FROM organizations WHERE slug = 'student-projects'");
+      await conn.query(
+        "INSERT INTO alert_contacts (organization_id, name, channel, address, priority, created_at) VALUES (?, 'Owner', 'telegram', '200', 'primary', ?)",
+        [student.id, T0],
+      );
+
+      await runSeed();
+      await runSeed();
+
+      expect(await projectMonitors([P21.url])).toEqual([P21]);
+      const contacts = await rows(
+        conn,
+        `SELECT c.name, c.channel, c.address, c.priority FROM alert_contacts c JOIN organizations o ON o.id = c.organization_id
+         WHERE o.slug = 'p21-facturare' AND c.address = '200'`,
+      );
+      expect(contacts).toEqual([{ name: 'Owner', channel: 'telegram', address: '200', priority: 'primary' }]);
+      const [[{ orgs }]] = await conn.query<RowDataPacket[]>("SELECT COUNT(*) AS orgs FROM organizations WHERE slug = 'p21-facturare'");
+      expect(orgs).toBe(1);
     });
   });
 
