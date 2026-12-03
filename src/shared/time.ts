@@ -5,14 +5,16 @@
  * The JSON API keeps UTC ISO 8601 and never uses this.
  */
 
+import { text } from './text.js';
+
 export const TIME_ZONE = 'Europe/Bucharest';
 export type Zone = 'EET' | 'EEST';
 
 /** Said once per page, report or message where times appear. */
-export const ZONE_NOTE = 'Times are Romania time (EET, EEST in summer).';
+export const ZONE_NOTE = text.time.zoneNote;
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = text.time.months;
+const WEEKDAYS = text.time.weekdays;
 const MINUTE_MS = 60_000;
 const HOUR_MS = 60 * MINUTE_MS;
 
@@ -51,13 +53,13 @@ export function dateTimeText(at: Date): string {
   return `${l.year}-${two(l.month)}-${two(l.day)} ${two(l.hour)}:${two(l.minute)} ${zoneOf(at)}`;
 }
 
-/** `26 Nov 2026`, the Romania date. */
+/** `26 nov. 2026`, the Romania date. */
 export function shortDateText(at: Date): string {
   const l = local(at);
   return `${l.day} ${MONTHS[l.month - 1]} ${l.year}`;
 }
 
-/** `26 Nov`, the Romania date without the year. */
+/** `26 nov.`, the Romania date without the year. */
 export function dayMonthText(at: Date): string {
   const l = local(at);
   return `${l.day} ${MONTHS[l.month - 1]}`;
@@ -72,25 +74,25 @@ export function localDayStart(at: Date): Date {
   return new Date(midnightAsUtc - local(new Date(midnightAsUtc - 2 * HOUR_MS)).offsetMinutes * MINUTE_MS);
 }
 
-/** `Thu 26 Nov 2026`, the Romania day. */
+/** `joi, 26 nov. 2026`, the Romania day. */
 export function localDayText(at: Date): string {
   const l = local(at);
   const weekday = new Date(Date.UTC(l.year, l.month - 1, l.day)).getUTCDay();
-  return `${WEEKDAYS[weekday]} ${shortDateText(at)}`;
+  return `${WEEKDAYS[weekday]}, ${shortDateText(at)}`;
 }
 
 export const sameLocalDay = (a: Date, b: Date) => localDayStart(a).getTime() === localDayStart(b).getTime();
 
 /**
- * `Wed 25 Nov 2026`, the UTC date: for a day that is a UTC day (a band day, a chart day, D-049),
+ * `mie., 25 nov. 2026`, the UTC date: for a day that is a UTC day (a band day, a chart day, D-049),
  * labelled as such next to the legend's note on when it runs in Romania time.
  */
-export const utcDayText = (at: Date) => `${WEEKDAYS[at.getUTCDay()]} ${at.getUTCDate()} ${MONTHS[at.getUTCMonth()]} ${at.getUTCFullYear()}`;
+export const utcDayText = (at: Date) => `${WEEKDAYS[at.getUTCDay()]}, ${at.getUTCDate()} ${MONTHS[at.getUTCMonth()]} ${at.getUTCFullYear()}`;
 
-/** `1 Nov 2026`, the UTC date: the bounds of a report's UTC month (D-041). */
+/** `1 nov. 2026`, the UTC date: the bounds of a report's UTC month (D-041). */
 export const utcDateText = (at: Date) => `${at.getUTCDate()} ${MONTHS[at.getUTCMonth()]} ${at.getUTCFullYear()}`;
 
-/** `25 Nov`, the UTC date without the year (a chart day). */
+/** `25 nov.`, the UTC date without the year (a chart day). */
 export const utcDayMonthText = (at: Date) => `${at.getUTCDate()} ${MONTHS[at.getUTCMonth()]}`;
 
 /** Weekday of the Romania day at `at`, 0 = Sunday. */

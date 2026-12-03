@@ -63,9 +63,12 @@ board or Figma.
 - Motion respects `prefers-reduced-motion` / Reduce Motion; durations from the tokens.
 
 **Copy**
-- Plain, short, active voice. Buttons name the action ("Save", not "OK").
+- Romanian, with diacritics (ă, â, î, ș, ț), from `src/shared/text.ts` (D-055); mocks too,
+  with `<html lang="ro">`. The shown terms are in `CONTEXT.md` → Shown terms.
+- Plain, short, active voice. Buttons name the action ("Salvează", not "OK").
 - Error text says what happened and what to do next. No raw error codes alone.
 - Terms from `CONTEXT.md` only.
+- Numbers with a decimal comma (`99,99%`); dates as `joi, 26 nov. 2026`.
 
 **States**
 - Empty states explain what will appear and offer the next action.

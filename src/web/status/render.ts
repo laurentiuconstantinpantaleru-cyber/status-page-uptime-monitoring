@@ -7,24 +7,17 @@ import { STATUSES, css, publicFile, render, type HeaderView } from '../page.js';
 import {
   clockText, dayMonthText, sameLocalDay, timeText, utcDayMonthText, utcDayText, zoneOf,
 } from '../../shared/time.js';
+import { text } from '../../shared/text.js';
 
 const CSS = css('status.css');
 const CHART_JS = publicFile('status-chart.js');
-export const LABEL: Record<Status, string> = { ok: 'Operational', degraded: 'Degraded', outage: 'Down', maint: 'Maintenance', nodata: 'No data yet' };
-const DAY_LABEL: Record<Status, string> = { ...LABEL, nodata: 'No data' };
+export const LABEL: Record<Status, string> = text.status;
+const DAY_LABEL: Record<Status, string> = text.dayStatus;
+const T = text.statusPage;
 
 /** An incident has no written title, so it is named after its monitor and the cause it opened with. */
-const CAUSE_PHRASE: Record<string, string> = {
-  timeout: 'timed out',
-  http_5xx: 'returned server errors',
-  unexpected_status: 'returned an unexpected status',
-  keyword_missing: 'is missing its expected text',
-  dns: 'could not be found in DNS',
-  tls: 'has a TLS certificate problem',
-  connection: 'could not be reached',
-};
-export const incidentTitle = (monitor: string, incident: Period) => `${monitor} ${CAUSE_PHRASE[incident.cause ?? ''] ?? 'is down'}`;
-export const stageLabel = (stage: IncidentUpdate['stage']) => stage[0].toUpperCase() + stage.slice(1);
+export const incidentTitle = (monitor: string, incident: Period) => `${monitor} ${text.causePhrase[incident.cause ?? ''] ?? text.causeFallback}`;
+export const stageLabel = (stage: IncidentUpdate['stage']) => text.stage[stage];
 
 /** A time in Romania time (D-049), with the day when it is not on the Romania day of `today`. */
 export function shownTime(at: Date, today: Date): { iso: string; text: string } {
@@ -39,42 +32,30 @@ export function timeline(updates: IncidentUpdate[], today: Date) {
 const HEADER: HeaderView = {
   brandHref: '#top',
   links: [
-    { label: 'Status', href: '/status', current: true },
-    { label: 'API', href: '/api', current: false },
-    { label: 'Docs', href: '/docs', current: false },
+    { label: text.header.status, href: '/status', current: true },
+    { label: text.header.api, href: '/api', current: false },
+    { label: text.header.docs, href: '/docs', current: false },
   ],
 };
-
-function listNames(names: string[]): string {
-  return names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-}
 
 /** The main board (DS-p26-public-status): the worst status as a count, by name below it; the rest in the tally. */
 function banner(monitors: { name: string; status: Status }[]): { worst: Status; headline: string; summary: string } {
   const worst = worstOf(monitors.map((m) => m.status));
   const named = (s: Status) => monitors.filter((m) => m.status === s).map((m) => m.name);
   if (monitors.length === 0) {
-    return { worst, headline: 'No components yet', summary: 'Each component appears here after its first check.' };
+    return { worst, ...T.noComponents };
   }
   if (worst === 'nodata') {
-    return { worst, headline: 'No data yet', summary: 'Each component shows its status after its first check.' };
+    return { worst, ...T.noData };
   }
   if (worst === 'ok') {
-    return { worst, headline: 'All components operational', summary: 'Every component passed its last check.' };
+    return { worst, ...T.allOk };
   }
   const names = named(worst);
-  const components = (n: number) => `${n} ${n === 1 ? 'component' : 'components'}`;
-  const headline = {
-    outage: `${components(names.length)} down`,
-    degraded: `${components(names.length)} slow`,
-    maint: 'Maintenance in progress',
-  }[worst];
-  const verb = { outage: 'down', degraded: 'slow', maint: 'in maintenance' }[worst];
-  const summary = `${listNames(names)} ${names.length > 1 ? 'are' : 'is'} ${verb}. Everything else is working.`;
-  return { worst, headline, summary };
+  return { worst, headline: T.worstHeadline[worst](names.length), summary: T.worstSummary[worst](names) };
 }
 
-const TALLY: [Status, string][] = [['outage', 'Down'], ['degraded', 'Slow'], ['maint', 'Maintenance'], ['ok', 'Operational']];
+const TALLY: [Status, string][] = (['outage', 'degraded', 'maint', 'ok'] as Status[]).map((s) => [s, T.tally[s]]);
 
 /** Active incidents, then slow components, then maintenance in progress, each with its time (D-047). */
 function announcements(data: StatusData, now: Date) {
@@ -91,13 +72,13 @@ function announcements(data: StatusData, now: Date) {
   }));
   const slow = monitors.filter((m) => monitorStatus(m, now) === 'degraded').map((m) => ({
     kind: 'slow', status: 'degraded' as Status, at: shownTime(m.lastCheck!.checkedAt, now), clock: clockText(m.lastCheck!.checkedAt), zone: zoneOf(m.lastCheck!.checkedAt),
-    title: `${m.name} is slow`, affects: m.name, latencyMs: m.lastCheck!.latencyMs,
+    title: T.slowTitle(m.name), affects: m.name, latencyMs: m.lastCheck!.latencyMs,
   }));
   const maintenance = monitors.filter((m) => monitorStatus(m, now) === 'maint').map((m) => {
     const w = m.maintenance.find((x) => x.startsAt <= now && now < x.endsAt)!;
     return {
       kind: 'maint', status: 'maint' as Status, at: shownTime(w.startsAt, now), clock: clockText(w.startsAt), zone: zoneOf(w.startsAt), until: shownTime(w.endsAt, now),
-      title: `Planned maintenance on ${m.name}`, affects: m.name,
+      title: T.maintTitle(m.name), affects: m.name,
     };
   });
   return [...incidents, ...slow, ...maintenance];
@@ -109,7 +90,7 @@ const scriptJson = (value: unknown) => JSON.stringify(value)
   .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 
 const point = (p: SeriesPoint) => [p.meanMs, p.maxMs, p.checks];
-const cell = (p: SeriesPoint) => (p.meanMs !== null ? `${p.meanMs} ms` : p.checks > 0 ? 'no answers' : 'no checks');
+const cell = (p: SeriesPoint) => (p.meanMs !== null ? `${p.meanMs} ms` : p.checks > 0 ? T.chart.noAnswers : T.chart.noChecks);
 
 /** The response time chart (D-047): every monitor with data; the first one's 24 hours also as a table. */
 function chart(monitors: MonitorData[], now: Date) {
@@ -125,6 +106,8 @@ function chart(monitors: MonitorData[], now: Date) {
       hourLabels: first.hours.map((p) => clockText(p.start)),
       dayLabels: first.days.map((p) => utcDayMonthText(p.start)),
       monitors: series.map((m) => ({ name: m.name, hours: m.series!.hours.map(point), days: m.series!.days.map(point) })),
+      // The script's own words (D-055).
+      text: T.chart,
     }),
     names: series.map((m) => m.name),
     mean: answered.length ? `${Math.round(answered.reduce((a, p) => a + p.meanMs!, 0) / answered.length)} ms` : '—',
@@ -140,7 +123,7 @@ function page(view: Record<string, unknown>): string {
 export function renderStatusPage(data: StatusData, now: Date): RenderedPage {
   const groups = data.groups.map((group) => ({
     name: group.name,
-    count: `${group.monitors.length} ${group.monitors.length === 1 ? 'component' : 'components'}`,
+    count: T.groupCount(group.monitors.length),
     monitors: group.monitors.map((monitor) => {
       const status = monitorStatus(monitor, now);
       return {
@@ -153,7 +136,7 @@ export function renderStatusPage(data: StatusData, now: Date): RenderedPage {
           status: day.status,
           label: DAY_LABEL[day.status],
           detail: day.detail,
-          date: `${utcDayText(day.date)}${i === all.length - 1 ? ' (today)' : ''}`,
+          date: `${utcDayText(day.date)}${i === all.length - 1 ? T.todaySuffix : ''}`,
           /* DESIGN.md mobile breakpoint: only the last 30 days show */
           older: i < all.length - 30,
           tabindex: i === all.length - 1 ? 0 : -1,
@@ -205,7 +188,6 @@ export function renderErrorPage(): string {
     past: [],
     legend: [],
     worst: 'nodata',
-    headline: 'Status could not load',
-    summary: 'This page could not reach the status service, so it cannot show current status, uptime or incidents. Try again in a moment.',
+    ...T.error,
   });
 }

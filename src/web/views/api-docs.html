@@ -2,151 +2,19 @@
 <%~ include('partials/page-head.html', it) %>
 <main class="page col" id="main">
 <article class="doc" aria-labelledby="doc-title">
-  <div class="doc-head">
-    <h1 id="doc-title">API and status badge</h1>
-    <p>List and create your organization's monitors from scripts and CI, and show live status in a README.</p>
-  </div>
-
-  <nav class="toc" aria-label="On this page">
-    <a href="#auth">Authentication</a><a href="#monitors">List monitors</a><a href="#create">Create a monitor</a><a href="#errors">Errors</a><a href="#limits">Rate limit</a><a href="#badge">Status badge</a>
-  </nav>
-
-  <section class="doc-section" id="auth" aria-labelledby="auth-title">
-    <h2 id="auth-title">Authentication</h2>
-    <p>Every <code>/api/v1</code> request needs a key in the <code>Authorization</code> header. A key belongs to one organization and sees only that organization's monitors.</p>
-    <p class="code-label">Request header</p>
-    <pre class="code" tabindex="0"><code>Authorization: Bearer &lt;public_id&gt;.&lt;secret&gt;</code></pre>
-    <div class="card">
-      <table class="levels">
-        <caption class="visually-hidden">What each key level can do</caption>
-        <thead><tr><th scope="col">Level</th><th scope="col">Can</th></tr></thead>
-        <tbody>
-          <tr><td><code>read</code></td><td>List monitors and read their current status.</td></tr>
-          <tr><td><code>write</code></td><td>Everything <code>read</code> can, plus create monitors.</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p>Someone with access to the server creates a key. The command prints it once; store it somewhere safe, such as your CI's secret store. A lost key cannot be shown again: create a new one.</p>
-    <p class="code-label">Create a key (on the server)</p>
-    <pre class="code" tabindex="0"><code>DATABASE_URL=… npm run apikey:create -- --org &lt;organization-slug&gt; --name "&lt;what it is for&gt;" --level &lt;read|write&gt;</code></pre>
-    <ul class="plain">
-      <li>Keys go in the header, never in a URL, so they stay out of server logs.</li>
-      <li>The API reads no cookies: signing in to the admin pages does not give a script access.</li>
-    </ul>
-  </section>
-
-  <section class="doc-section" id="monitors" aria-labelledby="monitors-title">
-    <h2 id="monitors-title">List monitors</h2>
-    <p class="endpoint"><span class="method">GET</span><code>/api/v1/monitors</code></p>
-    <p>Every monitor of the key's organization, by id, with its current status.</p>
-    <p class="code-label">Request</p>
-    <pre class="code" tabindex="0"><code>curl https://&lt;your-status-host&gt;/api/v1/monitors \
-  -H "Authorization: Bearer &lt;public_id&gt;.&lt;secret&gt;"</code></pre>
-    <p class="code-label">Response · 200 OK</p>
-    <pre class="code" tabindex="0"><code>{
-  "monitors": [
-    {
-      "id": 12,
-      "name": "Hug The Mug",
-      "url": "https://hugthemug.ro/",
-      "interval_minutes": 5,
-      "status": "operational"
-    }
-  ]
-}</code></pre>
-    <div class="card">
-      <table class="levels">
-        <caption class="visually-hidden">What each status value means</caption>
-        <thead><tr><th scope="col">status</th><th scope="col">Means</th></tr></thead>
-        <tbody>
-          <tr><td><code>operational</code></td><td>The last check passed.</td></tr>
-          <tr><td><code>degraded</code></td><td>The last check was slower than the monitor's latency threshold.</td></tr>
-          <tr><td><code>outage</code></td><td>An incident is open: two workers confirmed the failure.</td></tr>
-          <tr><td><code>maintenance</code></td><td>A maintenance window is running; no incident opens.</td></tr>
-          <tr><td><code>no_data</code></td><td>The monitor has not been checked yet.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="doc-section" id="create" aria-labelledby="create-title">
-    <h2 id="create-title">Create a monitor</h2>
-    <p class="endpoint"><span class="method">POST</span><code>/api/v1/monitors</code></p>
-    <p>Needs a <code>write</code> key and <code>Content-Type: application/json</code>. <code>name</code> and <code>url</code> are required; <code>interval_minutes</code> (1–60, default 5), <code>expected_status</code> (100–599, default 200), <code>timeout_ms</code> (1000–60000, default 30000), <code>keyword</code> and <code>latency_threshold_ms</code> are optional. <code>null</code> means the same as leaving a field out; other fields are ignored.</p>
-    <p class="code-label">Request</p>
-    <pre class="code" tabindex="0"><code>curl https://&lt;your-status-host&gt;/api/v1/monitors \
-  -H "Authorization: Bearer &lt;public_id&gt;.&lt;secret&gt;" \
-  -H "Content-Type: application/json" \
-  -d '{"name": "Library catalogue", "url": "https://library.example/", "interval_minutes": 10}'</code></pre>
-    <p class="code-label">Response · 201 Created</p>
-    <pre class="code" tabindex="0"><code>{
-  "id": 42,
-  "name": "Library catalogue",
-  "url": "https://library.example/",
-  "interval_minutes": 10,
-  "status": "no_data"
-}</code></pre>
-    <p>The workers pick the new monitor up within a minute, and the public status page shows it within 30 seconds.</p>
-  </section>
-
-  <section class="doc-section" id="errors" aria-labelledby="errors-title">
-    <h2 id="errors-title">Errors</h2>
-    <p>Every error is JSON with an <code>error</code> code and a <code>message</code> for people.</p>
-    <div class="card">
-      <table class="levels">
-        <caption class="visually-hidden">Error responses</caption>
-        <thead><tr><th scope="col">Status</th><th scope="col">When</th></tr></thead>
-        <tbody>
-          <tr><td><code>400 invalid_request</code></td><td>The body is not a JSON object, or fields are wrong; they are listed in <code>fields</code>.</td></tr>
-          <tr><td><code>401 unauthorized</code></td><td>The key is missing, malformed, unknown, wrong or revoked.</td></tr>
-          <tr><td><code>403 forbidden</code></td><td>A <code>read</code> key tried to create a monitor.</td></tr>
-          <tr><td><code>429 rate_limited</code></td><td>The key made more than 60 requests in the last minute.</td></tr>
-          <tr><td><code>500 internal</code></td><td>Something failed on the server. Try again later.</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section class="doc-section" id="limits" aria-labelledby="limits-title">
-    <h2 id="limits-title">Rate limit</h2>
-    <p>Each key can make 60 requests in any 60 seconds. The next one gets <code>429 Too Many Requests</code>; wait the seconds in <code>Retry-After</code> and try again. Refused requests do not count.</p>
-    <p class="code-label">Response · 429 Too Many Requests</p>
-    <pre class="code" tabindex="0"><code>HTTP/1.1 429 Too Many Requests
-Retry-After: 30
-Content-Type: application/json
-
-{
-  "error": "rate_limited",
-  "message": "This key made more than 60 requests in the last minute. Try again in 30 seconds."
-}</code></pre>
-  </section>
-
-  <section class="doc-section" id="badge" aria-labelledby="badge-title">
-    <h2 id="badge-title">Status badge</h2>
-    <p>A small SVG image with a monitor's current status. It is public and needs no key, so it works in a README.</p>
-    <p class="endpoint"><span class="method">GET</span><code>/badge/:monitor_id.svg</code></p>
-    <div class="badge-demo card">
-      <span class="shield" role="img" aria-label="Status: operational"><span class="k">status</span><span class="v"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.5 8.2l2.3 2.3 4.7-4.8" fill="none" stroke="var(--color-bg-surface)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>operational</span></span>
-      <p class="meta">Preview for monitor 12. The badge shows operational, degraded, outage, maintenance or no data.</p>
-    </div>
-    <p class="code-label" id="snippet-label">Markdown for your README</p>
-    <div class="snippet">
-      <pre class="code" tabindex="0" aria-labelledby="snippet-label"><code id="snippet">[![Status](https://&lt;your-status-host&gt;/badge/12.svg)](https://&lt;your-status-host&gt;/status)</code></pre>
-      <button class="pill" type="button" id="copy-btn" aria-describedby="copied">Copy</button>
-    </div>
-    <p class="copied" id="copied" role="status" aria-live="polite"></p>
-  </section>
+<%~ it.t.apiDocs.body %>
 </article>
 <script>
 /* Copy button: copies the README snippet and says so for screen readers too. */
 (function () {
   var btn = document.getElementById('copy-btn'), out = document.getElementById('copied');
+  var T = <%~ JSON.stringify({ copy: it.t.apiDocs.copy, copied: it.t.apiDocs.copied, note: it.t.apiDocs.copiedNote, failed: it.t.apiDocs.copyFailed }) %>;
   var text = document.getElementById('snippet').textContent;
   btn.addEventListener('click', function () {
     function done(ok) {
-      out.textContent = ok ? 'Copied to the clipboard.' : 'Could not copy. Select the text and copy it by hand.';
-      btn.textContent = ok ? 'Copied' : 'Copy';
-      setTimeout(function () { btn.textContent = 'Copy'; }, 2000);
+      out.textContent = ok ? T.note : T.failed;
+      btn.textContent = ok ? T.copied : T.copy;
+      setTimeout(function () { btn.textContent = T.copy; }, 2000);
     }
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
     else {

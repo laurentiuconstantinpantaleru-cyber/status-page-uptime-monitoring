@@ -1,3 +1,4 @@
+import { text } from './text.js';
 import { formatUptime, uptime, utcMonth, type IncidentSpan, type MaintenanceSpan } from './uptime.js';
 
 // The monthly report of one organization (D-019, D-041), from rows already loaded: uptime per
@@ -28,7 +29,7 @@ export interface Report {
   organization: string;
   /** `YYYY-MM`. */
   month: string;
-  /** "November 2026". */
+  /** "noiembrie 2026". */
   title: string;
   from: Date;
   to: Date;
@@ -39,19 +40,10 @@ export interface Report {
   slowest: { name: string; meanLatency: string } | null;
 }
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS = text.time.monthsLong;
 const TOP_CAUSES = 3;
 
-export const CAUSE_LABEL: Record<string, string> = {
-  timeout: 'Timeout',
-  http_5xx: 'Server errors (5xx)',
-  unexpected_status: 'Unexpected status',
-  keyword_missing: 'Expected text missing',
-  dns: 'DNS failure',
-  tls: 'TLS certificate problem',
-  connection: 'Connection failed',
-  unknown: 'Unknown',
-};
+export const CAUSE_LABEL: Record<string, string> = text.cause;
 
 /** The month before the one `now` is in (UTC): the last closed month. */
 export function previousMonth(now: Date): { year: number; month: number } {

@@ -1,3 +1,4 @@
+import { text } from '../../shared/text.js';
 import type { Clock } from '../../shared/clock.js';
 
 /** Q-007: how often the web process reads the status version. */
@@ -13,7 +14,7 @@ export interface RenderedPage {
  *  unlike a database failure, the last copy is not served. */
 export class PageGone extends Error {
   constructor() {
-    super('This status page does not exist.');
+    super(text.statusPage.gone);
     this.name = 'PageGone';
   }
 }

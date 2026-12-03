@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { Eta } from 'eta';
 import type { Status } from './status/model.js';
 import { ZONE_NOTE } from '../shared/time.js';
+import { text } from '../shared/text.js';
 
 /** What the web pages share: the template engine, the stylesheets, the icons and the header. */
 
@@ -57,11 +58,11 @@ export interface HeaderView {
   /** Where the product name goes: the top of the page, or the status page from elsewhere. */
   brandHref: string;
   links: { label: string; href: string; current: boolean }[];
-  /** "Login" (on the login page, the current page), or "Log out" once signed in. Default: Login. */
+  /** Login (on the login page, the current page), or Log out once signed in. Default: Login. */
   account?: 'login' | 'login-current' | 'signed-in';
 }
 
-/** Renders a view from `src/web/views/` with what every page needs. */
+/** Renders a view from `src/web/views/` with what every page needs, the texts (`it.t`, D-055) among them. */
 export function render(template: string, view: Record<string, unknown>): string {
-  return eta.render(template, { product: PRODUCT, icons: ICONS, smallIcons: SMALL_ICONS, images: IMAGES, zoneNote: ZONE_NOTE, defaultTheme: 'dark', ...view });
+  return eta.render(template, { t: text, product: PRODUCT, icons: ICONS, smallIcons: SMALL_ICONS, images: IMAGES, zoneNote: ZONE_NOTE, defaultTheme: 'dark', ...view });
 }

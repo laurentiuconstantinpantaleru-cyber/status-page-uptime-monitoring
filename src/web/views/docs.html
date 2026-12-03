@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="<%= it.t.lang %>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><% if (it.term) { %>“<%= it.term %>” · <% } %>How monitoring works · <%= it.product %></title>
+<title><% if (it.term) { %><%= it.t.docs.quoted(it.term) %> · <% } %><%= it.t.docs.title %> · <%= it.product %></title>
 <style>
 <%~ it.css %>
 </style>
@@ -16,20 +16,20 @@
 <main class="page col">
 <div class="docs">
   <div class="docs-head">
-    <h1>How monitoring works</h1>
-    <p>What <%= it.product %> checks, when it opens and closes an incident, and how the numbers on the status page are calculated.</p>
+    <h1><%= it.t.docs.title %></h1>
+    <p><%= it.t.docs.intro(it.product) %></p>
   </div>
 
-  <aside class="side" aria-label="Docs navigation">
+  <aside class="side" aria-label="<%= it.t.docs.nav %>">
     <form class="search" role="search" method="get" action="/docs#results">
-      <label for="q">Search the docs</label>
+      <label for="q"><%= it.t.docs.searchLabel %></label>
       <div class="search-row">
-        <input id="q" name="q" type="search" autocomplete="off" maxlength="<%= it.maxTerm %>" placeholder="For example: TLS, escalation" value="<%= it.term %>" aria-describedby="count">
-        <button class="btn" type="submit">Search</button>
+        <input id="q" name="q" type="search" autocomplete="off" maxlength="<%= it.maxTerm %>" placeholder="<%= it.t.docs.placeholder %>" value="<%= it.term %>" aria-describedby="count">
+        <button class="btn" type="submit"><%= it.t.docs.search %></button>
       </div>
-      <p class="count" id="count"><% if (it.term) { %><%= it.countText %> · <a href="/docs">Clear</a><% } %></p>
+      <p class="count" id="count"><% if (it.term) { %><%= it.countText %> · <a href="/docs"><%= it.t.docs.clear %></a><% } %></p>
     </form>
-    <nav aria-label="On this page">
+    <nav aria-label="<%= it.t.docs.onThisPage %>">
       <ul class="toc">
 <% it.sections.forEach(function (s) { %>
         <li><a href="#<%= s.id %>"><%= s.title %></a></li>
@@ -38,21 +38,21 @@
     </nav>
   </aside>
 
-  <div class="content" id="results"<% if (it.term) { %> role="region" aria-label="Search results for <%= it.term %>"<% } %>>
+  <div class="content" id="results"<% if (it.term) { %> role="region" aria-label="<%= it.t.docs.resultsFor(it.term) %>"<% } %>>
 <% it.sections.forEach(function (s) { %>
     <section class="doc" id="<%= s.id %>" aria-labelledby="<%= s.id %>-title">
 <%~ s.html %>
     </section>
 <% }) %>
 <% if (it.sections.length === 0) { %>
-    <div class="none card"><p>No section matches “<%= it.term %>”. Try another word, or <a href="/docs">clear the search</a>.</p></div>
+    <div class="none card"><p><%= it.t.docs.noneBefore %> <%= it.t.docs.quoted(it.term) %>. <%= it.t.docs.noneAfter %> <a href="/docs"><%= it.t.docs.clearLink %></a>.</p></div>
 <% } %>
   </div>
 </div>
 
   <footer class="site-footer">
     <div class="f-notes"><p><%= it.zoneNote %></p></div>
-    <a href="/status">Back to the status page</a>
+    <a href="/status"><%= it.t.common.backToStatus %></a>
   </footer>
 </main>
 

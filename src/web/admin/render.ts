@@ -10,6 +10,10 @@ import { monthTitle } from '../../shared/report.js';
 import { nextFirst, reportMonths, type ReportOrg } from '../reports/months.js';
 import type { AckIncident } from '../alerts/ack.js';
 import type { AdminGroup, AdminIncident, AdminMaintenance } from './store.js';
+import { text } from '../../shared/text.js';
+
+const H = text.header;
+const A = text.admin;
 
 // The sign-in and admin pages (DS-p26-login, DS-p26-admin-monitors, DS-p26-admin-incidents, DS-p26-admin-reports,
 // DS-p26-admin-maintenance).
@@ -24,13 +28,13 @@ function adminHeader(current: 'monitors' | 'incidents' | 'maintenance' | 'report
   return {
     brandHref: '/status',
     links: [
-      { label: 'Status', href: '/status', current: false },
-      { label: 'Dashboard', href: '/admin/monitors', current: current === 'monitors' },
-      { label: 'Incidents', href: '/admin/incidents', current: current === 'incidents' },
-      { label: 'Maintenance', href: '/admin/maintenance', current: current === 'maintenance' },
-      ...(admin ? [{ label: 'Reports', href: '/admin/reports', current: current === 'reports' }] : []),
-      { label: 'API', href: '/api', current: false },
-      { label: 'Docs', href: '/docs', current: false },
+      { label: H.status, href: '/status', current: false },
+      { label: H.dashboard, href: '/admin/monitors', current: current === 'monitors' },
+      { label: H.incidents, href: '/admin/incidents', current: current === 'incidents' },
+      { label: H.maintenance, href: '/admin/maintenance', current: current === 'maintenance' },
+      ...(admin ? [{ label: H.reports, href: '/admin/reports', current: current === 'reports' }] : []),
+      { label: H.api, href: '/api', current: false },
+      { label: H.docs, href: '/docs', current: false },
     ],
     account: 'signed-in',
   };
@@ -40,9 +44,9 @@ function adminHeader(current: 'monitors' | 'incidents' | 'maintenance' | 'report
 const LOGIN_HEADER: HeaderView = {
   brandHref: '/status',
   links: [
-    { label: 'Status', href: '/status', current: false },
-    { label: 'API', href: '/api', current: false },
-    { label: 'Docs', href: '/docs', current: false },
+    { label: H.status, href: '/status', current: false },
+    { label: H.api, href: '/api', current: false },
+    { label: H.docs, href: '/docs', current: false },
   ],
   account: 'login-current',
 };
@@ -54,12 +58,12 @@ export interface LoginView {
 }
 
 export function renderLogin(view: LoginView): string {
-  return render('login.html', { css: LOGIN_CSS, header: LOGIN_HEADER, title: 'Log in', ...view });
+  return render('login.html', { css: LOGIN_CSS, header: LOGIN_HEADER, title: text.login.title, ...view });
 }
 
 export interface MonitorsView {
   groups: AdminGroup[] | null;
-  /** The organization line above the heading: its name, or "All organizations". */
+  /** The organization line above the heading: its name, or all organizations. */
   org: string;
   everyOrg: boolean;
   admin: boolean;
@@ -82,7 +86,7 @@ export function renderMonitors(view: MonitorsView): string {
   return render('admin/monitors.html', {
     css: ADMIN_CSS,
     header: adminHeader('monitors', view.admin),
-    title: 'Monitors',
+    title: A.monitors.title,
     org: view.org,
     error: view.groups === null,
     groups,
@@ -94,7 +98,7 @@ export function renderMonitors(view: MonitorsView): string {
 
 /** Only org and global admins reach this page, so Reports is linked. */
 export function renderDeleteConfirm(monitor: { id: number; name: string }): string {
-  return render('admin/monitor-delete.html', { css: ADMIN_CSS, header: adminHeader('monitors', true), title: 'Delete monitor', monitor });
+  return render('admin/monitor-delete.html', { css: ADMIN_CSS, header: adminHeader('monitors', true), title: A.deleteMonitor.title, monitor });
 }
 
 /** What one incident's form shows: what was typed, its errors, or that it was posted. */
@@ -135,8 +139,8 @@ export function renderIncidents(view: IncidentsView): string {
   const ackLine = (i: AdminIncident) => {
     const a = i.acknowledged;
     if (!a) return null;
-    const who = a.byUserId === null ? 'through an alert link' : a.byUserId === view.userId ? 'by you' : `by ${a.by ?? 'a deleted user'}`;
-    return { text: `Acknowledged ${who} at ${shownTime(a.at, now).text}.`, status: view.ackedId === i.id };
+    const who = a.byUserId === null ? A.incidents.byLink : a.byUserId === view.userId ? A.incidents.byYou : A.incidents.by(a.by);
+    return { text: A.incidents.acked(who, shownTime(a.at, now).text), status: view.ackedId === i.id };
   };
   const open = all.filter((i) => i.resolvedAt === null).map((i) => ({
     id: i.id,
@@ -159,7 +163,7 @@ export function renderIncidents(view: IncidentsView): string {
   return render('admin/incidents.html', {
     css: ADMIN_CSS,
     header: adminHeader('incidents', view.admin),
-    title: 'Incidents',
+    title: A.incidents.title,
     org: view.org,
     error: view.incidents === null,
     open,
@@ -185,15 +189,14 @@ export function renderReports(view: ReportsView): string {
     switch (state.kind) {
       case 'emailed': {
         const d = state.at;
-        const who = `${state.to} org admin${state.to === 1 ? '' : 's'}`;
-        return { icon: 'ok', text: `Emailed to ${who} on ${shortDateText(d)}, ${timeText(d)}.` };
+        return { icon: 'ok', text: A.reports.emailed(state.to, shortDateText(d), timeText(d)) };
       }
       case 'failed':
-        return { icon: 'degraded', text: 'Not emailed yet: the mail server did not take it. It is tried again every hour.' };
+        return { icon: 'degraded', text: A.reports.failed };
       case 'waiting':
-        return { icon: 'degraded', text: 'Not emailed yet. It is tried again every hour.' };
+        return { icon: 'degraded', text: A.reports.waiting };
       default:
-        return { icon: 'nodata', text: 'Made when you download it. Months before reports existed were not emailed.' };
+        return { icon: 'nodata', text: A.reports.onDemand };
     }
   };
   const first = nextFirst(view.now);
@@ -204,7 +207,7 @@ export function renderReports(view: ReportsView): string {
   return render('admin/reports.html', {
     css: ADMIN_CSS,
     header: adminHeader('reports', true),
-    title: 'Monthly reports',
+    title: A.reports.title,
     org: view.org,
     error: view.orgs === null,
     orgs,
@@ -227,11 +230,11 @@ export interface AckView {
 /* DS-p26-ack (D-044): an alert's acknowledge link. GET shows; only the form's POST acknowledges. */
 export function renderAck(view: AckView): string {
   const { incident: i, now } = view;
-  const base = { css: ACK_CSS, header: ACK_HEADER, title: 'Acknowledge incident' };
+  const base = { css: ACK_CSS, header: ACK_HEADER, title: text.ack.title };
   if (!i) return render('ack.html', { ...base, invalid: true });
   const at = (d: Date) => shownTime(d, now).text;
   const state = i.resolvedAt !== null ? 'resolved' : i.acknowledgedAt === null ? 'open' : view.done ? 'done' : 'already';
-  const by = i.acknowledgedBy ? `by ${i.acknowledgedBy}` : 'through an alert link';
+  const by = i.acknowledgedBy ? text.ack.by(i.acknowledgedBy) : text.ack.byLink;
   return render('ack.html', {
     ...base,
     invalid: false,
@@ -253,7 +256,7 @@ export function renderAck(view: AckView): string {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** `Sun 6 Dec 2026, 02:00 – 04:00 EET`; the end's day and zone are written when they differ. */
+/** `dum., 6 dec. 2026, 02:00 – 04:00 EET`; the end's day and zone are written when they differ. */
 export function windowText(w: { startsAt: Date; endsAt: Date }): string {
   const { startsAt: s, endsAt: e } = w;
   const start = `${localDayText(s)}, ${clockText(s)}`;
@@ -261,22 +264,20 @@ export function windowText(w: { startsAt: Date; endsAt: Date }): string {
   return zoneOf(s) === zoneOf(e) ? `${start} – ${timeText(e)}` : `${start} ${zoneOf(s)} – ${timeText(e)}`;
 }
 
-const listOf = (words: string[]) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);
-
 /**
- * `Every Mon and Thu, 03:00–05:00 EET`: the rule as its next window falls on the Romania clock, so a
+ * `Săptămânal, Lun și Joi, 03:00–05:00 EET`: the rule as its next window falls on the Romania clock, so a
  * rule set in winter reads an hour later in summer (D-053).
  */
 export function ruleText(rule: MaintenanceSchedule, now: Date): string {
   const from = new Date(Math.max(now.getTime(), rule.startsOn.getTime()));
   const next = occurrences(rule, from, new Date(from.getTime() + 8 * DAY_MS))[0];
-  if (!next) return 'No more windows';
+  if (!next) return A.maintenance.noMoreWindows;
   const end = new Date(next.startsAt.getTime() + rule.durationMinutes * 60_000);
   const times = `${clockText(next.startsAt)}–${clockText(end)} ${zoneOf(next.startsAt)}`;
-  if (rule.frequency === 'daily') return `Every day, ${times}`;
+  if (rule.frequency === 'daily') return A.maintenance.everyDay(times);
   const week = occurrences(rule, next.startsAt, new Date(next.startsAt.getTime() + 7 * DAY_MS));
   const days = new Set(week.map((w) => localWeekday(w.startsAt)));
-  return `Every ${listOf(WEEKDAY_FIELDS.filter((d) => days.has(d.day)).map((d) => d.label))}, ${times}`;
+  return A.maintenance.everyWeek(WEEKDAY_FIELDS.filter((d) => days.has(d.day)).map((d) => d.label), times);
 }
 
 /** What a maintenance form shows again after a refused or failed post. */
@@ -313,17 +314,17 @@ export function renderMaintenance(view: MaintenanceView): string {
       kind: 'recurring',
       id: r.id,
       when: ruleText(r, now),
-      meta: `${r.frequency === 'daily' ? 'Daily' : 'Weekly'} · ${duration(r.durationMinutes * 60_000)} · since ${shortDateText(new Date(r.startsOn.getTime() + r.startMinute * 60_000))}`,
-      action: view.admin ? { href: `/admin/maintenance/schedules/${r.id}/end`, label: 'End rule' } : null,
+      meta: A.maintenance.ruleMeta(r.frequency === 'daily', duration(r.durationMinutes * 60_000), shortDateText(new Date(r.startsOn.getTime() + r.startMinute * 60_000))),
+      action: view.admin ? { href: `/admin/maintenance/schedules/${r.id}/end`, label: A.maintenance.endRule } : null,
     }));
     const windows = m.windows.map((w) => {
       const started = w.startsAt <= now;
       return {
         kind: started ? 'progress' : 'once',
         id: w.id,
-        when: started ? `Now until ${sameLocalDay(now, w.endsAt) ? timeText(w.endsAt) : `${localDayText(w.endsAt)}, ${timeText(w.endsAt)}`}` : windowText(w),
-        meta: w.source === 'quick' ? 'Quick maintenance' : `One-off · ${duration(w.endsAt.getTime() - w.startsAt.getTime())}`,
-        action: view.admin && !started && w.source === 'scheduled' ? { href: `/admin/maintenance/windows/${w.id}/delete`, label: 'Delete' } : null,
+        when: started ? A.maintenance.nowUntil(sameLocalDay(now, w.endsAt) ? timeText(w.endsAt) : `${localDayText(w.endsAt)}, ${timeText(w.endsAt)}`) : windowText(w),
+        meta: w.source === 'quick' ? A.maintenance.quick : A.maintenance.onceMeta(duration(w.endsAt.getTime() - w.startsAt.getTime())),
+        action: view.admin && !started && w.source === 'scheduled' ? { href: `/admin/maintenance/windows/${w.id}/delete`, label: A.maintenance.delete } : null,
       };
     });
     organizations.at(-1)!.monitors.push({ name: m.monitor, items: [...rules, ...windows] });
@@ -331,7 +332,7 @@ export function renderMaintenance(view: MaintenanceView): string {
   return render('admin/maintenance.html', {
     css: ADMIN_CSS,
     header: adminHeader('maintenance', view.admin),
-    title: 'Maintenance',
+    title: A.maintenance.title,
     org: view.org,
     admin: view.admin,
     error: view.items === null,

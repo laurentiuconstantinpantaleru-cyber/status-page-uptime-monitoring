@@ -1,5 +1,8 @@
 import type { MaintenanceSchedule } from '../../shared/maintenance.js';
 import { romaniaToUtc } from '../../shared/time.js';
+import { text as words } from '../../shared/text.js';
+
+const M = words.admin.maintenance;
 
 // Checking the scheduled maintenance forms (D-051). People type Romania time; what comes out is UTC
 // (D-053), in the shapes the maintenance store takes (D-031).
@@ -17,17 +20,17 @@ const WHOLE = /^[0-9]{1,2}$/;
 
 /** The weekday checkboxes, Monday first as people read a week; `day` is the UTC weekday number. */
 export const WEEKDAY_FIELDS = [
-  { name: 'day_mon', day: 1, label: 'Mon' },
-  { name: 'day_tue', day: 2, label: 'Tue' },
-  { name: 'day_wed', day: 3, label: 'Wed' },
-  { name: 'day_thu', day: 4, label: 'Thu' },
-  { name: 'day_fri', day: 5, label: 'Fri' },
-  { name: 'day_sat', day: 6, label: 'Sat' },
-  { name: 'day_sun', day: 0, label: 'Sun' },
-];
+  { name: 'day_mon', day: 1 },
+  { name: 'day_tue', day: 2 },
+  { name: 'day_wed', day: 3 },
+  { name: 'day_thu', day: 4 },
+  { name: 'day_fri', day: 5 },
+  { name: 'day_sat', day: 6 },
+  { name: 'day_sun', day: 0 },
+].map((d) => ({ ...d, label: M.weekdays[d.name] }));
 
-const MONITOR = 'Choose the monitor this maintenance is for.';
-const SKIPPED = 'This time does not exist in Romania: the clocks go from 03:00 to 04:00 that night. Pick another time.';
+const MONITOR = M.pickMonitor;
+const SKIPPED = M.skipped;
 
 const text = (fields: Record<string, unknown>, name: string) => (typeof fields[name] === 'string' ? (fields[name] as string).trim() : '');
 const monitorOf = (fields: Record<string, unknown>) => {
@@ -64,15 +67,15 @@ export function parseWindow(fields: Record<string, unknown>): ParsedWindow {
   const errors: WindowErrors = {};
   const monitorId = monitorOf(fields);
   if (monitorId === null) errors.monitor = MONITOR;
-  const start = instant(text(fields, 'start_date'), text(fields, 'start_time'), 'Enter the start date and time.');
-  const end = instant(text(fields, 'end_date'), text(fields, 'end_time'), 'Enter the end date and time.');
+  const start = instant(text(fields, 'start_date'), text(fields, 'start_time'), M.enterStart);
+  const end = instant(text(fields, 'end_date'), text(fields, 'end_time'), M.enterEnd);
   if (typeof start === 'string') errors.start = start;
   if (typeof end === 'string') errors.end = end;
   else if (typeof start !== 'string') {
     const minutes = (end.getTime() - start.getTime()) / MINUTE_MS;
-    if (minutes <= 0) errors.end = 'The end must come after the start. Pick a later end time.';
+    if (minutes <= 0) errors.end = M.endAfterStart;
     else if (minutes < MIN_MINUTES || minutes > MAX_MINUTES) {
-      errors.end = 'A window lasts at least 1 hour and less than 24 hours. Change the end time.';
+      errors.end = M.lengthEnd;
     }
   }
   if (Object.keys(errors).length || monitorId === null || typeof start === 'string' || typeof end === 'string') {
@@ -105,22 +108,22 @@ export function parseSchedule(fields: Record<string, unknown>): ParsedSchedule {
   if (monitorId === null) errors.monitor = MONITOR;
 
   const frequency = fields.frequency === 'daily' || fields.frequency === 'weekly' ? fields.frequency : null;
-  if (!frequency) errors.frequency = 'Choose how often it repeats.';
+  if (!frequency) errors.frequency = M.chooseFrequency;
   const localDays = frequency === 'weekly' ? WEEKDAY_FIELDS.filter((w) => fields[w.name] === 'on').map((w) => w.day) : [];
-  if (frequency === 'weekly' && localDays.length === 0) errors.weekdays = 'Choose at least one weekday.';
+  if (frequency === 'weekly' && localDays.length === 0) errors.weekdays = M.chooseWeekday;
 
   const hours = text(fields, 'duration_hours');
   const minutes = text(fields, 'duration_minutes') || '0';
   const durationMinutes = WHOLE.test(hours) && WHOLE.test(minutes) && Number(minutes) < 60 ? Number(hours) * 60 + Number(minutes) : NaN;
-  if (!(durationMinutes >= MIN_MINUTES && durationMinutes <= MAX_MINUTES)) errors.duration = 'A window lasts at least 1 hour and less than 24 hours.';
+  if (!(durationMinutes >= MIN_MINUTES && durationMinutes <= MAX_MINUTES)) errors.duration = M.length;
 
   const startTime = text(fields, 'start_time');
   const firstDay = text(fields, 'starts_on');
-  if (!TIME.test(startTime)) errors.start = 'Enter the start time.';
-  if (!isDate(firstDay)) errors.startsOn = 'Enter the first day.';
+  if (!TIME.test(startTime)) errors.start = M.enterStartTime;
+  if (!isDate(firstDay)) errors.startsOn = M.enterFirstDay;
   const first = errors.start || errors.startsOn ? null : romaniaToUtc(firstDay, startTime);
   if (!errors.start && !errors.startsOn && !first) {
-    errors.start = 'This time does not exist in Romania on the first day: the clocks go from 03:00 to 04:00 that night. Pick another time or day.';
+    errors.start = M.skippedFirstDay;
   }
 
   if (Object.keys(errors).length || monitorId === null || !frequency || !first) return { ok: false, errors };

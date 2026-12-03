@@ -30,6 +30,7 @@
 - D-027 · Scheduling and work split of check workers
 - D-029 · Production on one VPS, deployed from CI after the tests
 - D-053 · Times are shown and typed in Romania time; stored and calculated in UTC
+- D-055 · Every text people read is Romanian, from one file
 
 ### [Auth](decisions/auth.md)
 - D-034 · Passwords hashed with bcrypt; accounts created from the command line

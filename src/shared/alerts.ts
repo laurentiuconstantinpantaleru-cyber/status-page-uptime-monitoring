@@ -1,5 +1,6 @@
 import { CAUSE_LABEL } from './report.js';
 import { dateTimeText } from './time.js';
+import { text } from './text.js';
 
 // Which alerts an incident is due, and what they say (D-007, D-013, D-044). Pure, so the rules
 // are tested with plain dates (D-004). The dispatcher sends; this only decides and words.
@@ -55,37 +56,38 @@ function span(ms: number): string {
 
 const causeOf = (i: AlertIncident) => CAUSE_LABEL[i.cause] ?? CAUSE_LABEL.unknown;
 
-/** Plain text, the same for email and Telegram (no markup to escape). */
+/** Plain text, the same for email and Telegram (no markup to escape), in Romanian (D-055). */
 export function alertMessage(kind: AlertKind, i: AlertIncident, now: Date, ackUrl: string | null): { subject: string; text: string } {
+  const t = text.alerts;
   const cause = causeOf(i);
   if (kind === 'resolved') {
     const end = i.resolvedAt ?? now;
     return {
-      subject: `[RESOLVED] ${i.monitor} is up again`,
+      subject: t.resolvedSubject(i.monitor),
       text: [
-        `${i.monitor} is up again after ${span(end.getTime() - i.startedAt.getTime())}.`,
-        `URL: ${i.url}`,
-        `Down from ${shown(i.startedAt)} to ${shown(end)} (${cause}).`,
-        `Organization: ${i.organization}`,
+        t.resolvedFirst(i.monitor, span(end.getTime() - i.startedAt.getTime())),
+        `${t.url}: ${i.url}`,
+        t.downFromTo(shown(i.startedAt), shown(end), cause),
+        `${t.organization}: ${i.organization}`,
       ].join('\n'),
     };
   }
   const first = kind === 'opened'
-    ? `${i.monitor} is down: ${cause}.`
-    : `${i.monitor} has been down for ${span(now.getTime() - i.startedAt.getTime())} and nobody has acknowledged it: ${cause}.`;
+    ? t.openedFirst(i.monitor, cause)
+    : t.escalatedFirst(i.monitor, span(now.getTime() - i.startedAt.getTime()), cause);
   const lastSuccess = i.lastSuccessAt
-    ? `${span(now.getTime() - i.lastSuccessAt.getTime())} ago (${shown(i.lastSuccessAt)})`
-    : 'none yet';
+    ? t.lastSuccess(span(now.getTime() - i.lastSuccessAt.getTime()), shown(i.lastSuccessAt))
+    : t.noneYet;
   return {
-    subject: `[${kind === 'opened' ? 'DOWN' : 'ESCALATED'}] ${i.monitor}: ${cause}`,
+    subject: kind === 'opened' ? t.openedSubject(i.monitor, cause) : t.escalatedSubject(i.monitor, cause),
     text: [
       first,
-      `URL: ${i.url}`,
-      `Error: ${i.httpStatus === null ? 'no HTTP response' : `HTTP ${i.httpStatus}`}`,
-      `Down since: ${shown(i.startedAt)}`,
-      `Last successful check: ${lastSuccess}`,
-      `Acknowledge: ${ackUrl ?? 'in the admin panel, Incidents'}`,
-      `Organization: ${i.organization}`,
+      `${t.url}: ${i.url}`,
+      `${t.error}: ${i.httpStatus === null ? t.noHttp : `HTTP ${i.httpStatus}`}`,
+      `${t.downSince}: ${shown(i.startedAt)}`,
+      `${t.lastSuccessLabel}: ${lastSuccess}`,
+      `${t.acknowledge}: ${ackUrl ?? t.inPanel}`,
+      `${t.organization}: ${i.organization}`,
     ].join('\n'),
   };
 }

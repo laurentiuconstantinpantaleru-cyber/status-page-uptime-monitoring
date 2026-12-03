@@ -1,4 +1,7 @@
 import { formatUptime, lastDays, uptime } from '../../shared/uptime.js';
+import { text } from '../../shared/text.js';
+
+const DAY = text.statusPage.day;
 import { timeText } from '../../shared/time.js';
 
 /** What the public status page shows for a monitor, a day, or the whole page. */
@@ -140,11 +143,11 @@ export function days(monitor: MonitorData, now: Date): Day[] {
     const dayEnd = new Date(from.getTime() + DAY_MS);
 
     if (since === null) {
-      result.push({ date: from, status: 'nodata', detail: 'No checks yet' });
+      result.push({ date: from, status: 'nodata', detail: DAY.noChecksYet });
       continue;
     }
     if (dayEnd <= since) {
-      result.push({ date: from, status: 'nodata', detail: 'No checks this day' });
+      result.push({ date: from, status: 'nodata', detail: DAY.noChecksThisDay });
       continue;
     }
 
@@ -152,19 +155,19 @@ export function days(monitor: MonitorData, now: Date): Day[] {
     if (down.length > 0) {
       const ongoing = down.find((i) => isOpen(i) && ago === 0);
       const detail = ongoing && ongoing.startedAt >= from
-        ? `Down since ${timeText(ongoing.startedAt)}`
-        : `Down for ${duration(down.reduce((ms, i) => ms + overlap(i.startedAt, i.resolvedAt ?? now, from, to), 0))}`;
+        ? DAY.downSince(timeText(ongoing.startedAt))
+        : DAY.downFor(duration(down.reduce((ms, i) => ms + overlap(i.startedAt, i.resolvedAt ?? now, from, to), 0)));
       result.push({ date: from, status: 'outage', detail });
       continue;
     }
 
     const maintMs = monitor.maintenance.reduce((ms, w) => ms + overlap(w.startsAt, w.endsAt, from, to), 0);
     if (maintMs > 0) {
-      result.push({ date: from, status: 'maint', detail: `Maintenance for ${duration(maintMs)}` });
+      result.push({ date: from, status: 'maint', detail: DAY.maintFor(duration(maintMs)) });
       continue;
     }
 
-    result.push({ date: from, status: 'ok', detail: 'No incidents' });
+    result.push({ date: from, status: 'ok', detail: DAY.noIncidents });
   }
   return result;
 }

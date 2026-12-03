@@ -33,9 +33,9 @@
 ## D-048 · The public header's links and the API docs page
 - **Status:** approved
 - **Date:** 2026-12-02
-- **Rule:** The header of the public pages (status, API docs, docs, login) links Status → `/status`, API → `/api` (DS-p26-api-docs), Docs → `/docs` and Login → `/login`, each to its own route; there is no "API docs" pill and no Dashboard link (the admin pages keep theirs). The current page's link carries `aria-current="page"` and the current style, in the nav and in the drawer. `/api` is a server-rendered page that documents what C-004 provides: Bearer keys, the `read` and `write` levels, the rate limit, examples and the status badge; it shows nothing of C-001 until that is built. The admin pages' API link also goes to `/api`.
+- **Rule:** The header of the public pages (status, API docs, docs, login) links Status → `/status`, API → `/api` (DS-p26-api-docs), Documentație → `/docs` and Autentificare → `/login` (labels from `src/shared/text.ts`, D-055), each to its own route; there is no "API docs" pill and no Dashboard link (the admin pages keep theirs). The current page's link carries `aria-current="page"` and the current style, in the nav and in the drawer. `/api` is a server-rendered page that documents what C-004 provides: Bearer keys, the `read` and `write` levels, the rate limit, examples and the status badge; it shows nothing of C-001 until that is built. The admin pages' API link also goes to `/api`.
 - **Why:** The user answered Q-022 and approved this plan on 2026-12-02: Status, API and the "API docs" pill all went to the status page's footer, and Dashboard answers 303 to a visitor.
 - **Rejected:** `/docs/api` (the user chose `/api`); an "API docs" pill next to the API link (a duplicate); rendering `API.md` (a markdown dependency).
 - **Evidence:** src/web/views/partials/site-header.html, src/web/status/render.ts, src/web/docs/render.ts, src/web/admin/render.ts, test/web/header-links.test.ts
 - **Source:** user · confidence high
-- **Confirmed:** 2026-12-02
+- **Confirmed:** 2026-12-03

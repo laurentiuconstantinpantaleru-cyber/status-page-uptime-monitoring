@@ -15,6 +15,10 @@ import {
 import type { AckStore } from '../alerts/ack.js';
 import type { ReportDownloads } from '../reports/job.js';
 import type { AdminStore } from './store.js';
+import { text as words } from '../../shared/text.js';
+
+const E = words.errors;
+const AM = words.admin;
 
 // Sign-in and the admin pages (D-034, D-036–D-038, D-040, D-051). Every check runs on the server: the role (D-052)
 // in `guard`, the organization in the store's queries, the form fields here.
@@ -59,7 +63,7 @@ const idOf = (request: FastifyRequest) => {
 function plain(reply: FastifyReply, code: number, text: string) {
   return reply.code(code).type('text/plain; charset=utf-8').send(text);
 }
-const notFound = (reply: FastifyReply) => plain(reply, 404, 'This page does not exist, or it belongs to another organization.');
+const notFound = (reply: FastifyReply) => plain(reply, 404, E.notFound);
 const html = (reply: FastifyReply, code: number, body: string) => reply.code(code).type('text/html; charset=utf-8').send(body);
 
 export function registerAdminRoutes(app: FastifyInstance, deps: AdminDeps, clock: Clock): void {
@@ -76,7 +80,7 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminDeps, clock
   // Bearer key counts (a script sends no Origin, and no cookie is read there).
   app.addHook('onRequest', async (request, reply) => {
     if (request.method === 'POST' && !request.url.startsWith('/api/') && !sameOrigin(request.headers.origin, request.headers.host)) {
-      return plain(reply, 403, 'This form was sent from another site, so it was refused.');
+      return plain(reply, 403, E.otherSite);
     }
   });
 
@@ -101,11 +105,11 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminDeps, clock
   const guard = (permission: Permission) => async (request: FastifyRequest, reply: FastifyReply) => {
     request.user = await signedIn(request);
     if (!request.user) return reply.redirect('/login', 303);
-    if (!can(request.user, permission)) return plain(reply, 403, 'Only an org admin can do this. Ask one in your organization.');
+    if (!can(request.user, permission)) return plain(reply, 403, E.adminOnly);
   };
   const user = (request: FastifyRequest) => request.user!;
   const orgLine = async (u: SignedInUser) =>
-    u.organizationId === null ? 'All organizations' : ((await store.organizationName(u.organizationId)) ?? '');
+    u.organizationId === null ? AM.allOrganizations : ((await store.organizationName(u.organizationId)) ?? '');
 
   /* ---------- Sign-in ---------- */
 
@@ -113,15 +117,15 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminDeps, clock
 
   app.post('/login', async (request, reply) => {
     if (request.headers['content-type']?.split(';')[0].trim() !== 'application/x-www-form-urlencoded') {
-      return plain(reply, 400, 'Send the login form.');
+      return plain(reply, 400, words.login.sendForm);
     }
     const fields = fieldsOf(request);
     const email = typeof fields.email === 'string' ? fields.email.trim() : '';
     const password = typeof fields.password === 'string' ? fields.password : '';
     const errors: { email?: string; password?: string } = {};
-    if (!email) errors.email = 'Enter your email address.';
-    else if (email.length > 255 || !EMAIL.test(email)) errors.email = 'Enter an email address like name@example.test.';
-    if (!password) errors.password = 'Enter your password.';
+    if (!email) errors.email = words.login.enterEmail;
+    else if (email.length > 255 || !EMAIL.test(email)) errors.email = words.login.badEmail;
+    if (!password) errors.password = words.login.enterPassword;
     if (errors.email || errors.password) return html(reply, 400, renderLogin({ email, errors, wrong: false }));
 
     const found = await auth.userByEmail(email);
@@ -165,9 +169,9 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminDeps, clock
         ? groups.flatMap((g) => g.monitors).find((m) => m.id === Number(started))
         : undefined;
       if (startedOn && typeof minutes === 'string' && QUICK_MINUTES.includes(minutes)) {
-        notice = `Maintenance started for ${startedOn.name}: alerts paused for ${minutes} minutes.`;
+        notice = AM.monitors.started(startedOn.name, Number(minutes));
       } else if (typeof deleted === 'string' && deleted) {
-        notice = `${deleted} was deleted.`;
+        notice = AM.monitors.deleted(deleted);
       }
       return html(reply, 200, renderMonitors({ ...view, groups, notice }));
     },
@@ -178,7 +182,7 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminDeps, clock
     const monitor = id === null ? null : await store.monitor(id, scopeOf(user(request)));
     if (!monitor) return notFound(reply);
     const minutes = fieldsOf(request).minutes;
-    if (!QUICK_MINUTES.includes(minutes)) return plain(reply, 400, 'Choose 15, 30 or 60 minutes.');
+    if (!QUICK_MINUTES.includes(minutes)) return plain(reply, 400, E.quickMinutes);
     await store.startQuickMaintenance(monitor.id, Number(minutes), user(request).id);
     return reply.redirect(`/admin/monitors?started=${monitor.id}&minutes=${minutes}`, 303);
   });
@@ -238,18 +242,17 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminDeps, clock
         if (typeof scheduled === 'string' && ID.test(scheduled)) {
           const m = items.find((x) => x.windows.some((w) => w.id === Number(scheduled)));
           const w = m?.windows.find((x) => x.id === Number(scheduled));
-          if (m && w) return `Maintenance scheduled for ${m.monitor}: ${windowText(w)}.`;
+          if (m && w) return AM.maintenance.scheduled(m.monitor, windowText(w));
         }
         if (typeof added === 'string' && ID.test(added)) {
           const m = items.find((x) => x.schedules.some((r) => r.id === Number(added)));
           const r = m?.schedules.find((x) => x.id === Number(added));
           if (m && r) {
-            const text = ruleText(r, now);
-            return `Recurring maintenance added for ${m.monitor}: ${text.charAt(0).toLowerCase()}${text.slice(1)}.`;
+            return AM.maintenance.added(m.monitor, ruleText(r, now));
           }
         }
-        if (deleted === '1') return 'The maintenance window was deleted.';
-        if (ended === '1') return 'The recurring maintenance was ended. Its past windows stay in the uptime history.';
+        if (deleted === '1') return AM.maintenance.deleted;
+        if (ended === '1') return AM.maintenance.ended;
         return null;
       });
     },
@@ -297,7 +300,7 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminDeps, clock
     const w = id === null ? null : await store.maintenanceWindow(id, scopeOf(user(request)));
     if (!w) return notFound(reply);
     if (w.source !== 'scheduled' || !(await store.deleteUpcomingMaintenance(w.id, clock.now()))) {
-      return plain(reply, 409, 'This window has already started, so it stays in the uptime history.');
+      return plain(reply, 409, E.windowStarted);
     }
     return reply.redirect('/admin/maintenance?deleted=1', 303);
   });

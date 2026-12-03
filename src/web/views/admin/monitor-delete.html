@@ -2,11 +2,11 @@
 <%~ include('../partials/page-head.html', it) %>
 <main class="page col" id="main">
 <section class="confirm card">
-  <h1>Delete monitor?</h1>
-  <p>Delete <%= it.monitor.name %>? Its checks, incidents and maintenance windows are deleted too. This cannot be undone.</p>
+  <h1><%= it.t.admin.deleteMonitor.heading %></h1>
+  <p><%= it.t.admin.deleteMonitor.text(it.monitor.name) %></p>
   <div class="row">
-    <a class="pill" href="/admin/monitors">Cancel</a>
-    <form method="post" action="/admin/monitors/<%= it.monitor.id %>/delete"><button class="pill" type="submit">Delete monitor</button></form>
+    <a class="pill" href="/admin/monitors"><%= it.t.admin.deleteMonitor.cancel %></a>
+    <form method="post" action="/admin/monitors/<%= it.monitor.id %>/delete"><button class="pill" type="submit"><%= it.t.admin.deleteMonitor.confirm %></button></form>
   </div>
 </section>
 <%~ include('../partials/page-foot.html', it) %>

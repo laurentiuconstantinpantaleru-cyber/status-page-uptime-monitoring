@@ -17,3 +17,20 @@
 - **Uptime Ratio**: The availability percentage calculated as `available_time / (total_time - maintenance_time)` derived from incident durations across a calendar period. _Avoid: ping success rate._
 - **Status Page**: A public-facing organization view displaying component statuses, active/past incidents, response time charts, and uptime percentages, served with sub-100ms latency. _Avoid: dashboard, landing page._
 - **Roll-up**: The scheduled batch compaction of raw check data older than 7 days into hourly and daily summary records. _Avoid: cleanup, aggregation dump._
+
+## Shown terms (D-055)
+
+What people read for each term in code. The code, logs, the JSON API and the database keep the English word on the left; the pages, alerts, the PDF and the badge show the Romanian one, from `src/shared/text.ts`.
+
+| Code | Shown |
+|---|---|
+| `ok` / `degraded` / `outage` / `maint` / `nodata` | Funcțional / Lent / Căzut / Mentenanță / Fără date încă |
+| `investigating` / `identified` / `monitoring` / `resolved` | Investigăm / Cauză identificată / Monitorizăm / Rezolvat |
+| uptime | Disponibilitate |
+| `member` / `org_admin` / `global_admin` | Membru / Admin organizație / Admin global |
+| Status / API / Docs / Login | Status / API / Documentație / Autentificare |
+| Dashboard | Panou |
+| Log out | Ieșire |
+| acknowledge | preluare (button: Preiau incidentul) |
+| escalation | escaladare |
+| maintenance window | fereastră de mentenanță |

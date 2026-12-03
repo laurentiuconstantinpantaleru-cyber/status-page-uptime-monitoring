@@ -1,3 +1,5 @@
+import { decimal } from './text.js';
+
 /** An incident as uptime needs it; `resolvedAt` is null while it is open. */
 export interface IncidentSpan {
   startedAt: Date;
@@ -88,7 +90,7 @@ export function formatUptime(result: Uptime | null): string {
   const counted = result.measuredMs - result.maintenanceMs;
   // Whole milliseconds, so the truncation is exact.
   const hundredths = Math.floor(((counted - result.downMs) * 10_000) / counted);
-  return `${(hundredths / 100).toFixed(2)}%`;
+  return `${decimal((hundredths / 100).toFixed(2))}%`;
 }
 
 /** A UTC calendar month, `month` from 1 to 12. */

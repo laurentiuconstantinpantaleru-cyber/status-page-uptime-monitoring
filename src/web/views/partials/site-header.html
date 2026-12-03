@@ -3,9 +3,9 @@
   <div class="bar col">
     <div class="brand-group">
       <a class="brand" href="<%= it.header.brandHref %>" title="<%= it.product %>"><%~ it.icons.logo %><span><%= it.product %></span></a>
-      <button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="Switch to dark theme"><%~ it.icons.moon %><%~ it.icons.sun %></button>
+      <button class="icon-btn theme-btn" type="button" id="theme-btn" aria-label="<%= it.t.header.toDark %>" data-to-dark="<%= it.t.header.toDark %>" data-to-light="<%= it.t.header.toLight %>"><%~ it.icons.moon %><%~ it.icons.sun %></button>
     </div>
-    <nav class="nav" aria-label="Main">
+    <nav class="nav" aria-label="<%= it.t.header.mainNav %>">
 <% it.header.links.forEach(function (link) { %>
       <a class="nav-link" href="<%= link.href %>"<% if (link.current) { %> aria-current="page"<% } %>><%= link.label %></a>
 <% }) %>
@@ -13,8 +13,8 @@
     <div class="actions">
       <%~ include('./account.html', it) %>
       <details class="menu">
-        <summary aria-label="Menu"><%~ it.icons.menu %></summary>
-        <nav class="drawer" aria-label="Main">
+        <summary aria-label="<%= it.t.header.menu %>"><%~ it.icons.menu %></summary>
+        <nav class="drawer" aria-label="<%= it.t.header.mainNav %>">
           <div class="col">
             <ul class="drawer-list">
 <% it.header.links.forEach(function (link) { %>

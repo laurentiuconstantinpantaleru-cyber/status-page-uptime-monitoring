@@ -2,6 +2,9 @@ import { fileURLToPath } from 'node:url';
 import PDFDocument from 'pdfkit';
 import type { Report } from '../../shared/report.js';
 import { dateTimeText, utcDateText } from '../../shared/time.js';
+import { text as words } from '../../shared/text.js';
+
+const T = words.report;
 
 // The monthly report as a PDF, drawn with pdfkit: a library, no browser (D-019). The standard PDF
 // fonts have no ș or ț, so DejaVu Sans is embedded (assets/fonts, Bitstream Vera licence).
@@ -18,16 +21,16 @@ const BORDER = '#e2e8f0'; // --color-border
 
 const MARGIN = 50;
 const ROW_GAP = 6;
-/** Monitor, uptime, incidents, downtime, mean latency; widths sum to the A4 text width (495 pt). */
-const COLUMNS = [195, 70, 60, 85, 85];
-const HEADINGS = ['Monitor', 'Uptime', 'Incidents', 'Downtime', 'Mean latency'];
-
+/** Monitor, uptime, incidents, downtime, mean latency; widths sum to the A4 text width (495 pt).
+ * The uptime column fits its heading, "Disponibilitate" (75 pt in 9 pt bold), on one line. */
+const COLUMNS = [175, 85, 60, 85, 90];
+const HEADINGS = T.headings;
 
 export function renderReportPdf(report: Report): Promise<Buffer> {
   const doc = new PDFDocument({
     size: 'A4',
     margin: MARGIN,
-    info: { Title: `Uptime report — ${report.organization}, ${report.title}`, CreationDate: report.generatedAt },
+    info: { Title: T.docTitle(report.organization, report.title), CreationDate: report.generatedAt },
   });
   const chunks: Buffer[] = [];
   doc.on('data', (chunk: Buffer) => chunks.push(chunk));
@@ -51,16 +54,16 @@ export function renderReportPdf(report: Report): Promise<Buffer> {
   const para = (text: string) => doc.font('regular').fontSize(10).fillColor(TEXT).text(text, left, doc.y, { width });
 
   /* ---------- Title ---------- */
-  doc.font('bold').fontSize(20).fillColor(TEXT).text('Uptime report', left, MARGIN, { width });
+  doc.font('bold').fontSize(20).fillColor(TEXT).text(T.title, left, MARGIN, { width });
   doc.moveDown(0.2).font('regular').fontSize(13).text(report.organization, { width });
   const last = new Date(report.to.getTime() - 1);
   doc.moveDown(0.2).fontSize(10).fillColor(SECONDARY)
-    .text(`${report.title}: ${utcDateText(report.from)} to ${utcDateText(last)}. Generated ${dateTimeText(report.generatedAt)}.`, { width });
+    .text(T.period(report.title, utcDateText(report.from), utcDateText(last), dateTimeText(report.generatedAt)), { width });
 
   /* ---------- Uptime per monitor ---------- */
-  heading('Uptime per monitor');
+  heading(T.perMonitor);
   if (report.monitors.length === 0) {
-    para('This organization has no monitors.');
+    para(T.noMonitors);
   } else {
     const headerRow = () => {
       const y = doc.y;
@@ -101,24 +104,24 @@ export function renderReportPdf(report: Report): Promise<Buffer> {
   }
 
   /* ---------- Top incident causes ---------- */
-  heading('Top incident causes');
+  heading(T.topCauses);
   if (report.topCauses.length === 0) {
-    para('No incidents this month.');
+    para(T.noIncidents);
   } else {
     report.topCauses.forEach((c, i) => {
-      para(`${i + 1}. ${c.cause}: ${c.downtime} of downtime, ${c.incidents} ${c.incidents === 1 ? 'incident' : 'incidents'}`);
+      para(T.cause(i + 1, c.cause, c.downtime, c.incidents));
       doc.moveDown(0.2);
     });
   }
 
   /* ---------- Slowest monitor ---------- */
-  heading('Slowest monitor');
+  heading(T.slowest);
   para(report.slowest
-    ? `${report.slowest.name}: ${report.slowest.meanLatency} mean latency over the month's checks.`
-    : 'No check got a response this month.');
+    ? T.slowestLine(report.slowest.name, report.slowest.meanLatency)
+    : T.noResponse);
 
   doc.moveDown(2).font('regular').fontSize(8).fillColor(SECONDARY).text(
-    'Uptime counts confirmed incidents and leaves maintenance windows out. Downtime is outside maintenance. Mean latency is over scheduled checks that got a response. The month runs in UTC; times are Romania time (EET/EEST).',
+    T.footnote,
     left, doc.y, { width },
   );
 

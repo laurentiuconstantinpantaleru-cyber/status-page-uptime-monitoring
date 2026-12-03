@@ -1,4 +1,5 @@
 import { dateTimeText } from './time.js';
+import { text } from './text.js';
 
 // Which TLS expiry warning a certificate is due, and what it says (D-010, D-050). Pure, so the
 // rules are tested with plain dates (D-004). The dispatcher sends; this only decides and words.
@@ -29,14 +30,14 @@ export function dueThreshold(daysRemaining: number): TlsThreshold | null {
 
 /** Plain text, the same for email and Telegram; the expiry date in Romania time (D-049). */
 export function tlsWarningMessage(c: TlsCertificate, daysRemaining: number): { subject: string; text: string } {
-  const sentence = `The certificate for ${c.monitor} expires in ${daysRemaining} ${daysRemaining === 1 ? 'day' : 'days'}`;
+  const sentence = text.tls.sentence(c.monitor, daysRemaining);
   return {
     subject: `[TLS] ${sentence}`,
     text: [
       `${sentence}.`,
-      `Expires: ${dateTimeText(c.expiresAt)}`,
-      `URL: ${c.url}`,
-      `Organization: ${c.organization}`,
+      `${text.tls.expires}: ${dateTimeText(c.expiresAt)}`,
+      `${text.alerts.url}: ${c.url}`,
+      `${text.alerts.organization}: ${c.organization}`,
     ].join('\n'),
   };
 }

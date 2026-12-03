@@ -1,3 +1,4 @@
+import { text } from '../../shared/text.js';
 import type { Clock } from '../../shared/clock.js';
 import { buildReport, monthKey, monthTitle, previousMonth, type ReportInput } from '../../shared/report.js';
 import { mailErrorFields, mailErrorText, type Mailer } from '../mail.js';
@@ -81,9 +82,8 @@ export async function runMonthlyReports(deps: ReportJobDeps): Promise<void> {
       try {
         ({ accepted } = await mailer.send({
           to,
-          subject: `Uptime report for ${org.name}, ${monthTitle(year, month)}`,
-          text: `The uptime report of ${org.name} for ${monthTitle(year, month)} (UTC) is attached.\n\n`
-            + 'You get it because you are an organization admin. Org admins can also download it from the dashboard.\n',
+          subject: text.report.emailSubject(org.name, monthTitle(year, month)),
+          text: text.report.emailText(org.name, monthTitle(year, month)),
           attachments: [{ filename: `uptime-report-${key}.pdf`, content: pdf }],
         }));
       } catch (error) {

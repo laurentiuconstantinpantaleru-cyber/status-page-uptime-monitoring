@@ -1,7 +1,8 @@
 import { ICON_PATHS } from '../page.js';
 import type { Status } from '../status/model.js';
+import { text } from '../../shared/text.js';
 
-// The status badge (DS-p26-api-docs `.shield`): a dark "status" key, then the icon and label.
+// The status badge (DS-p26-api-docs `.shield`): a dark key ("stare", D-055), then the icon and label.
 // An SVG shown through <img> gets no CSS from the page that embeds it, so the light-theme token
 // values from tokens.css are written in here; the label carries the meaning, not the color alone.
 
@@ -20,13 +21,7 @@ const STATUS_COLOR: Record<Status, string> = {
   nodata: '#64748b', // --color-status-nodata
 };
 
-export const BADGE_LABEL: Record<Status, string> = {
-  ok: 'operational',
-  degraded: 'degraded',
-  outage: 'outage',
-  maint: 'maintenance',
-  nodata: 'no data',
-};
+export const BADGE_LABEL: Record<Status, string> = text.badge.label;
 
 const FONT = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif`;
 /** An SVG cannot measure its text: 12px semibold averages about 7px a character. */
@@ -38,11 +33,11 @@ const H = 20;
 
 export function renderBadge(status: Status): string {
   const label = BADGE_LABEL[status];
-  const keyW = PAD + 'status'.length * CHAR_W + PAD;
+  const keyW = PAD + text.badge.key.length * CHAR_W + PAD;
   const valueW = PAD + ICON + GAP + label.length * CHAR_W + PAD;
   const w = keyW + valueW;
   const icon = ICON_PATHS[status].replaceAll('var(--color-bg-surface)', TOKENS.bgSurface);
-  const name = `Status: ${label}`;
+  const name = text.badge.name(label);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${H}" viewBox="0 0 ${w} ${H}" role="img" aria-label="${name}">`
     + `<title>${name}</title>`
     + `<clipPath id="r"><rect width="${w}" height="${H}" rx="3"/></clipPath>`
@@ -50,7 +45,7 @@ export function renderBadge(status: Status): string {
     + `<rect x="${keyW}" width="${valueW}" height="${H}" fill="${TOKENS.bgSurface}"/></g>`
     + `<rect x="0.5" y="0.5" width="${w - 1}" height="${H - 1}" rx="2.5" fill="none" stroke="${TOKENS.borderStrong}"/>`
     + `<g font-family="${FONT}" font-size="12" font-weight="600">`
-    + `<text x="${PAD}" y="14" fill="${TOKENS.bgSurface}">status</text>`
+    + `<text x="${PAD}" y="14" fill="${TOKENS.bgSurface}">${text.badge.key}</text>`
     + `<svg x="${keyW + PAD}" y="${(H - ICON) / 2}" width="${ICON}" height="${ICON}" viewBox="0 0 16 16" color="${STATUS_COLOR[status]}">${icon}</svg>`
     + `<text x="${keyW + PAD + ICON + GAP}" y="14" fill="${TOKENS.textPrimary}">${label}</text>`
     + '</g></svg>';

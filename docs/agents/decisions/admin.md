@@ -3,12 +3,12 @@
 ## D-037 · The monitors dashboard and its actions
 - **Status:** approved
 - **Date:** 2026-11-26
-- **Rule:** `GET /admin/monitors` (DS-p26-admin-monitors) lists the monitors of the user's organization, or every organization grouped by name for a global admin, each with its status (D-023), interval and last check. Any signed-in user can start quick maintenance for 15, 30 or 60 minutes (`POST /admin/monitors/:id/maintenance`, D-012, D-031). An org admin or global admin can delete a monitor after a confirmation page (`GET` then `POST /admin/monitors/:id/delete`); the delete bumps `status_version`. Add and Edit are shown to org admins and global admins as disabled "coming soon" buttons; members do not see Add, Edit or Delete.
+- **Rule:** `GET /admin/monitors` (DS-p26-admin-monitors) lists the monitors of the user's organization, or every organization grouped by name for a global admin, each with its status (D-023), interval and last check. Any signed-in user can start quick maintenance for 15, 30 or 60 minutes (`POST /admin/monitors/:id/maintenance`, D-012, D-031). An org admin or global admin can delete a monitor after a confirmation page (`GET` then `POST /admin/monitors/:id/delete`); the delete bumps `status_version`. Add and Edit are shown to org admins and global admins as disabled "în curând" buttons (texts from `src/shared/text.ts`, D-055); members do not see Add, Edit or Delete.
 - **Why:** The user approved the plan on 2026-11-26 and confirmed the mock with a confirmation page instead of its `<dialog>`, which would need script that D-024 does not allow.
 - **Rejected:** A `<dialog>` opened by script (D-024); building Add and Edit now (not requested).
 - **Evidence:** src/web/admin/monitors.ts, src/web/views/admin/monitors.html, test/web/admin-monitors.test.ts
 - **Source:** user · confidence high
-- **Confirmed:** 2026-11-26
+- **Confirmed:** 2026-12-03
 
 ## D-038 · Writing incident updates
 - **Status:** approved
