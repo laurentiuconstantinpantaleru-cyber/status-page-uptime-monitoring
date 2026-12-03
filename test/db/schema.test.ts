@@ -112,6 +112,7 @@ describe.skipIf(!url)('MySQL schema', () => {
       '0014_public_organizations.sql',
       '0015_seed_student_projects_unispace_camin_arhivar.sql',
       '0016_tls_warnings.sql',
+      '0017_seed_student_projects_fidelizare_voluntrack.sql',
     ]);
 
     const applied = await rows<{ version: string; applied_at: Date }>(
@@ -366,6 +367,45 @@ describe.skipIf(!url)('MySQL schema', () => {
     expect(await seeded()).toEqual(expected);
 
     await conn.query(await readFile(join(MIGRATIONS_DIR, '0015_seed_student_projects_unispace_camin_arhivar.sql'), 'utf8'));
+
+    expect(await seeded()).toEqual(expected);
+    const [[{ orgs }]] = await conn.query<RowDataPacket[]>(
+      "SELECT COUNT(*) AS orgs FROM organizations WHERE slug = 'student-projects'",
+    );
+    expect(orgs).toBe(1);
+  });
+
+  it('seeds Fidelizare Poiana Avrigului and VolunTrack in the same organization, once even when run twice', async () => {
+    const urls = ['https://fidelizare-poianaavrigului.duckdns.org/', 'https://voluntrack.dev/'];
+    const seeded = () =>
+      rows(
+        conn,
+        `SELECT o.name AS org_name, m.name, m.url, m.interval_minutes, m.expected_status, m.timeout_ms,
+                m.check_tls, m.keyword, m.latency_threshold_ms
+         FROM monitors m JOIN organizations o ON o.id = m.organization_id
+         WHERE o.slug = 'student-projects' AND m.url IN (?)
+         ORDER BY m.id`,
+        [urls],
+      );
+    const monitor = (name: string, url: string, keyword: string) => ({
+      org_name: 'Student projects',
+      name,
+      url,
+      interval_minutes: 5,
+      expected_status: 200,
+      timeout_ms: 30000,
+      check_tls: 1,
+      keyword,
+      latency_threshold_ms: null,
+    });
+    const expected = [
+      monitor('Fidelizare Poiana Avrigului', urls[0], 'Poiana Avrigului'),
+      monitor('VolunTrack', urls[1], 'VolunTrack'),
+    ];
+
+    expect(await seeded()).toEqual(expected);
+
+    await conn.query(await readFile(join(MIGRATIONS_DIR, '0017_seed_student_projects_fidelizare_voluntrack.sql'), 'utf8'));
 
     expect(await seeded()).toEqual(expected);
     const [[{ orgs }]] = await conn.query<RowDataPacket[]>(
