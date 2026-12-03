@@ -60,6 +60,7 @@
 - D-023 · Public status of a monitor and of each day
 - D-026 · HTTP client behaviour of a check
 - D-045 · What a check roll-up holds, how the job fills it, and when raw checks go
+- D-054 · One organization per student project
 
 ### [Reporting](decisions/reporting.md)
 - D-019 · Monthly uptime report: schedule, recipients, format, and idempotency

@@ -14,6 +14,8 @@ Live monitoring targets for the project: 13 monitors (11 student projects + 2 lo
 
 ## Student Projects (11/10 Confirmed)
 
+Each project is its own organization with its page at `/status/<slug>` (D-054): peer-review, p23-sneaker-price-monitor, studride, portal-practica-inginerie, web2-lab-demo, evaluare-digitala, unispace, app-camin, arhivar, fidelizare-poiana-avrigului, voluntrack.
+
 | # | Project Name / Colleague | URL | Interval | Check Types | Agreement Date |
 |---|---|---|---|---|---|
 | 1 | Peer review | https://peer-review-double-blind-pentru-proiecte.onrender.com/ | 5 min | HTTP 200, TLS, keyword "Peer review", timeout 30 s | Agreed (reported 2026-11-27) |

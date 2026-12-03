@@ -69,3 +69,13 @@
 - **Evidence:** db/migrations/0012_check_rollups.sql, src/shared/rollup.ts, src/web/rollups/job.ts, src/web/rollups/store.ts, src/web/reports/store.ts, src/web/status/data.ts, test/shared/rollup.test.ts, test/web/rollup-job.test.ts, test/db/schema.test.ts
 - **Source:** user · confidence high
 - **Confirmed:** 2026-11-30
+
+## D-054 · One organization per student project
+- **Status:** approved
+- **Date:** 2026-12-03
+- **Rule:** Each student project is its own organization: slug made from the project's name (lower case, no diacritics, hyphens), the project's name as the organization's name, public, with the escalation timeout of `student-projects`. Migration 0018 creates the 11 organizations, moves each monitor by url out of `student-projects` (its checks, incidents, alerts, maintenance and roll-ups follow through `monitor_id`), copies the alert contacts of `student-projects` to each new organization with their priority, and sets `student-projects` to `is_public = FALSE`; the organization stays for its monthly reports and sent alerts. A new student project is seeded into its own organization. A colleague's own contact is added with `npm run contact:add -- --org <slug>`. The seed tests of 0011, 0013, 0015 and 0017 find their monitors by url and expect the project's organization; only 0018 is tested for a second run.
+- **Why:** The user asked on 2026-12-03 that each colleague gets only the alerts of their project; contacts are per organization (D-044), and each organization gets its page at `/status/<slug>` (D-046). Approved with the recommendations: keep `student-projects` not public, accept one repeated TLS warning per certificate already warned (D-050 keys warnings by contact).
+- **Rejected:** Deleting `student-projects` (its monthly reports and sent alerts point to it); contacts per monitor (changes D-044 and the schema); copying the sent `tls_warnings` rows (at most one repeated warning per certificate); bumping `status_version` in the migration (migrations run before the web process starts with an empty cache, and the schema test expects the version to start at 0).
+- **Evidence:** db/migrations/0018_student_projects_own_organizations.sql, test/db/schema.test.ts
+- **Source:** user · confidence high
+- **Confirmed:** 2026-12-03

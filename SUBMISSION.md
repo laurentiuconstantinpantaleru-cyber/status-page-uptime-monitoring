@@ -71,7 +71,9 @@ Detaliile sunt în `INTERVIEW.md`, `MONITORS.md` și `docs/survey-results.md`.
 - **Proiecte ale colegilor:** 11 confirmate (`MONITORS.md`, „Student Projects (11/10
   Confirmed)”), în migrările `db/migrations/0011_seed_student_projects.sql`,
   `0013_seed_more_student_projects.sql`, `0015_seed_student_projects_unispace_camin_arhivar.sql`
-  și `0017_seed_student_projects_fidelizare_voluntrack.sql`.
+  și `0017_seed_student_projects_fidelizare_voluntrack.sql`. Din 03.12.2026 fiecare proiect e o
+  organizație proprie, cu pagina `/status/<slug>` și doar alertele lui
+  (`0018_student_projects_own_organizations.sql`, D-054).
 
 ## Variabilele mele
 
