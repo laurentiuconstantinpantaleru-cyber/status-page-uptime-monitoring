@@ -1,6 +1,6 @@
 # MONITORS — Monitor targets
 
-Live monitoring targets for the project. Minimum 12 monitors required (10 student projects + 2 local companies), monitored for at least 14 days before delivery.
+Live monitoring targets for the project: 13 monitors (11 student projects + 2 local companies). Minimum 12 monitors required (10 student projects + 2 local companies), monitored for at least 14 days before delivery.
 
 ## Local Companies (2/2 Confirmed)
 
@@ -12,7 +12,7 @@ Live monitoring targets for the project. Minimum 12 monitors required (10 studen
 | 2 | Cafe Wien Sibiu | http://cafewien.ro/ | 25.11.2026, telefon | HTTP 200, timp de răspuns | 5 min |
 
 
-## Student Projects (9/10 Confirmed — In Progress)
+## Student Projects (11/10 Confirmed)
 
 | # | Project Name / Colleague | URL | Interval | Check Types | Agreement Date |
 |---|---|---|---|---|---|
@@ -25,4 +25,5 @@ Live monitoring targets for the project. Minimum 12 monitors required (10 studen
 | 7 | UniSpace | https://unispace-ulbs.duckdns.org/ | 5 min | HTTP 200 (after the redirect to /login), TLS, keyword "UniSpace", timeout 30 s | Agreed (reported 2026-12-02) |
 | 8 | App Cămin | https://app-camin-rehearsal.vercel.app/ | 5 min | HTTP 200, TLS, keyword "Căminul Meu", timeout 30 s | Agreed (reported 2026-12-02) |
 | 9 | Arhivar | http://arhivar.swedencentral.cloudapp.azure.com/ | 5 min | HTTP 200 (the site redirects to https), no TLS check, keyword "Arhivă digitală", timeout 30 s | Agreed (reported 2026-12-02) |
-| 10 | Pending | TBD | 5 min | HTTP, TLS, Latency | Pending |
+| 10 | Fidelizare Poiana Avrigului | https://fidelizare-poianaavrigului.duckdns.org/ | 5 min | HTTP 200, TLS, keyword "Poiana Avrigului", timeout 30 s | Agreed (reported 2026-12-03) |
+| 11 | VolunTrack | https://voluntrack.dev/ | 5 min | HTTP 200, TLS, keyword "VolunTrack", timeout 30 s | Agreed (reported 2026-12-03) |
